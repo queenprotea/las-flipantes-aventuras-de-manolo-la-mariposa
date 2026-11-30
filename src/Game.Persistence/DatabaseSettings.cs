@@ -9,7 +9,6 @@ namespace Game.Persistence
 {
     public sealed class DatabaseSettings
     {
-        private const string ConnectionVariable = "TORRES_DB_CONNECTION";
         private const string MissingConnectionMessage = "The environment variable TORRES_DB_CONNECTION is not set.";
 
         private readonly string _connectionString;
@@ -19,9 +18,8 @@ namespace Game.Persistence
             _connectionString = connectionString;
         }
 
-        public static DatabaseSettings ReadFromEnvironment()
+        public static DatabaseSettings FromConnectionString(string? connectionString)
         {
-            string? connectionString = Environment.GetEnvironmentVariable(ConnectionVariable);
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException(MissingConnectionMessage);

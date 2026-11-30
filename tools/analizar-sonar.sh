@@ -38,9 +38,12 @@ src/Torres.Client/Localization/ComputedLabel.cs,src/Torres.Client/Localization/L
 src/Torres.Client/Localization/LabeledTextBox.cs,src/Torres.Client/Localization/Localized*.cs,\
 src/Torres.Client/Program.cs,src/Torres.Client/TorresGame.cs,src/Torres.Client/SettingsFailureGame.cs,\
 src/Torres.Client/DoomLauncher.cs"
-# El arranque del servidor, los repositorios de EF Core (necesitan PostgreSQL) y
-# el canal que lee el OperationContext de CoreWCF (solo existe dentro de una llamada real).
-SERVER_COVERAGE_EXCLUSIONS="src/Game.Server/**,src/Game.Persistence/**,src/Game.Services/Session/CallerChannel.cs"
+# El arranque del servidor (Program, ServerHost, ServerEndpoints, ServerStartup y
+# HostSettings, que lee las variables de entorno) y el canal que lee el
+# OperationContext de CoreWCF (solo existe dentro de una llamada real).
+SERVER_COVERAGE_EXCLUSIONS="src/Game.Server/Program.cs,src/Game.Server/Hosting/ServerHost.cs,\
+src/Game.Server/Hosting/ServerEndpoints.cs,src/Game.Server/Hosting/ServerStartup.cs,\
+src/Game.Server/Settings/HostSettings.cs,src/Game.Services/Session/CallerChannel.cs"
 
 case "$TARGET" in
   cliente)

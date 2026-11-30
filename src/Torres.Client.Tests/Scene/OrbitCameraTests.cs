@@ -18,7 +18,9 @@ namespace Torres.Client.Tests
         private const float HeightAtTheMaximumPitch = 17.4334f;
         private const float HeightAtTheMinimumPitch = 4.5293f;
         private const float SquareAspectRatio = 1f;
-        private const float SquareFocalScale = 3.1716f;
+        private const float WideAspectRatio = 2f;
+        private const float WidenedHorizontalFocalScale = 1.7818f;
+        private const float CameraVerticalFocalScale = 3.1716f;
 
         private static readonly Vector3 _orbitCenter = new Vector3(0f, 0f, 1.15f);
         private static readonly Vector2 _farDragUp = new Vector2(0f, FarDragPixels);
@@ -72,11 +74,19 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_CreateProjectionMatrix_OfASquareWindow_UsesTheFieldOfViewOfTheCamera()
+        public void Test_CreateProjectionMatrix_OfASquareWindow_KeepsTheWidthOfAWideScreen()
         {
             Matrix projectionMatrix = OrbitCamera.CreateProjectionMatrix(SquareAspectRatio);
 
-            Assert.Equal(SquareFocalScale, projectionMatrix.M11, Precision);
+            Assert.Equal(WidenedHorizontalFocalScale, projectionMatrix.M11, Precision);
+        }
+
+        [Fact]
+        public void Test_CreateProjectionMatrix_OfAWideWindow_UsesTheFieldOfViewOfTheCamera()
+        {
+            Matrix projectionMatrix = OrbitCamera.CreateProjectionMatrix(WideAspectRatio);
+
+            Assert.Equal(CameraVerticalFocalScale, projectionMatrix.M22, Precision);
         }
 
         private static Vector3 FindCameraPosition(Matrix viewMatrix)

@@ -2,8 +2,6 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 
-using Game.Persistence;
-
 using Microsoft.Extensions.Time.Testing;
 
 using Xunit;

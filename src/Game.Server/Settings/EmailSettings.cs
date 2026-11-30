@@ -9,8 +9,6 @@ namespace Game.Server
     public sealed class EmailSettings
     {
         private const string SectionName = "Email";
-        private const string SmtpUserVariable = "TORRES_SMTP_USER";
-        private const string SmtpPasswordVariable = "TORRES_SMTP_PASSWORD";
         private const string InvalidEmailSettingsMessage = "The Email section of appsettings.json needs a SenderAddress, a SenderName, a positive SendTimeoutSeconds, and a Host and a positive Port for the chosen server.";
         private const string MissingCredentialsMessage = "The real email server needs the environment variables TORRES_SMTP_USER and TORRES_SMTP_PASSWORD.";
 
@@ -41,9 +39,9 @@ namespace Game.Server
             return settings;
         }
 
-        public EmailSender CreateSender()
+        public EmailSender CreateSender(string? smtpUserName, string? smtpPassword)
         {
-            MailCredentials? credentials = UsesRealServer ? ReadCredentials() : null;
+            MailCredentials? credentials = UsesRealServer ? CreateCredentials(smtpUserName, smtpPassword) : null;
             EmailServerSetting chosenServer = FindChosenServer();
             var mailServer = new MailServer(chosenServer.Host, chosenServer.Port, chosenServer.UsesStartTls, chosenServer.ChecksCertificateRevocation, credentials);
             var mailSender = new MailSender(SenderAddress, SenderName);
@@ -68,10 +66,8 @@ namespace Game.Server
             return chosenServer;
         }
 
-        private static MailCredentials ReadCredentials()
+        private static MailCredentials CreateCredentials(string? userName, string? password)
         {
-            string? userName = Environment.GetEnvironmentVariable(SmtpUserVariable);
-            string? password = Environment.GetEnvironmentVariable(SmtpPasswordVariable);
             if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
             {
                 throw new InvalidOperationException(MissingCredentialsMessage);

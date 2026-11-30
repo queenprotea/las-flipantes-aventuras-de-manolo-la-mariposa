@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 using Game.Contracts;
@@ -10,16 +11,21 @@ namespace Game.Server
 {
     public sealed class HostSettings
     {
+        private const string DatabaseConnectionVariable = "TORRES_DB_CONNECTION";
+        private const string SigningKeyVariable = "TORRES_SESSION_KEY";
+        private const string SmtpUserVariable = "TORRES_SMTP_USER";
+        private const string SmtpPasswordVariable = "TORRES_SMTP_PASSWORD";
+
         private HostSettings(IConfiguration configuration)
         {
-            Database = DatabaseSettings.ReadFromEnvironment();
-            SessionSigningKey = SessionSettings.ReadSigningKey();
+            Database = DatabaseSettings.FromConnectionString(Environment.GetEnvironmentVariable(DatabaseConnectionVariable));
+            SessionSigningKey = SessionSettings.DecodeSigningKey(Environment.GetEnvironmentVariable(SigningKeyVariable));
             Server = ServerSettings.Read(configuration);
             Session = SessionSettings.Read(configuration);
             History = HistorySettings.Read(configuration);
             Avatar = AvatarSettings.Read(configuration);
             Email = EmailSettings.Read(configuration);
-            EmailSender = Email.CreateSender();
+            EmailSender = Email.CreateSender(Environment.GetEnvironmentVariable(SmtpUserVariable), Environment.GetEnvironmentVariable(SmtpPasswordVariable));
             StartingFlowerCells = MatchBoardSettings.ReadFromConfiguration(configuration).ToStartingCells();
         }
 

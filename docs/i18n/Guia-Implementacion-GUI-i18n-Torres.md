@@ -1,6 +1,6 @@
 # Cómo implementar las GUI internacionalizadas de Torres
 
-**Para qué es esta guía.** El código de `code/src/Torres.Client/` no lleva comentarios, por acuerdo del equipo y conforme a la regla 7.3 del estándar. El *porqué* de cada decisión vive aquí. Sigue los pasos en orden y acabas con lo mismo que ya está construido, sabiendo por qué está así.
+**Para qué es esta guía.** El código de `code/src/Torres.Client/` no lleva comentarios, por acuerdo del equipo y conforme a la regla 7.1 del estándar. El *porqué* de cada decisión vive aquí. Sigue los pasos en orden y acabas con lo mismo que ya está construido, sabiendo por qué está así.
 
 **Antes de empezar necesitas:** .NET SDK 10, el diccionario `Diccionario-i18n-Torres.xlsx` y Python 3 con `openpyxl` (solo para el generador).
 
@@ -261,112 +261,98 @@ int textWidth = (int)font.MeasureString(LocalizedText.Get(_textKey)).X;
 
 ## Paso 9. Una pantalla completa, de principio a fin
 
-La más corta es `AccountSettingsScreen` (PT-08). Tiene las cuatro partes que tienen todas:
+Desde la versión 13 del estándar (regla 5.11), cada pantalla del cliente se reparte en tres carpetas de primer nivel:
+
+| Carpeta | Espacio de nombres | Qué hace |
+|---|---|---|
+| `Screens/` | `Torres.Client.Screens` | La pantalla: arma sus controles, recibe los clics, pasa la intención a su flujo y le pregunta en cada `Update` qué mostrar. Traduce y formatea |
+| `Flows/` | `Torres.Client.Flows` | El flujo: valida, llama al servidor, interpreta los códigos, actualiza la sesión y decide a qué pantalla ir. No conoce Myra ni MonoGame |
+| `Widgets/` | `Torres.Client.Widgets` | Los controles que usan varias pantallas (`NoticeBox`, `TopBarView`, `ChatView`…) y las fábricas `ButtonFactory`, `LabelFactory` y `PanelFactory` |
+
+El ejemplo de referencia es el inicio de sesión: `Screens/Account/LoginScreen.cs` y `Flows/Account/LoginFlow.cs`.
+
+**La pantalla** recibe su flujo por el constructor. Los controles son campos `readonly`, construidos con las fábricas y con su clave:
 
 ```csharp
-internal sealed class AccountSettingsScreen : Screen
+private readonly LocalizedButton _logInButton = ButtonFactory.CreatePrimaryButton(TextKeys.Login.LogInButton);
+```
+
+El clic pasa la intención al flujo y solo muestra el error de validación, si lo hay:
+
+```csharp
+private void LogInButtonOnClick(object sender, Myra.Events.MyraEventArgs e)
 {
-    private const int CardHeight = 220;
-
-    private readonly TextButton _deleteAccountButton =
-        new TextButton(TextKeys.AccountSettings.DeleteAccountButton, ButtonStyle.Destructive);
-    private readonly TextButton _backButton =
-        new TextButton(TextKeys.AccountSettings.BackToProfileButton, ButtonStyle.Secondary);
-
-    internal AccountSettingsScreen()
-        : base(TextKeys.AccountSettings.HeaderLabel, true)
+    _errorLabel.Visible = false;
+    _confirmationLabel.Visible = false;
+    _banNotice.Hide();
+    string? errorKey = _loginFlow.StartLogin(_usernameField.Value, _passwordField.Value);
+    if (errorKey is not null)
     {
-    }
-
-    internal override void Update(GameTime gameTime, InputState input, SpriteFont font)
-    {
-        Rectangle card = CardBounds(CardHeight);
-        _deleteAccountButton.PlaceAt(card.X + Theme.Margin, card.Bottom - Theme.Margin - Theme.ButtonHeight);
-        _backButton.PlaceAt(card.X + Theme.Margin, card.Bottom + 20);
-
-        _deleteAccountButton.Update(input, font);
-        _backButton.Update(input, font);
-
-        if (_backButton.WasClicked)
-        {
-            RequestedScreen = ScreenId.Profile;
-        }
-    }
-
-    internal override void Draw(Painter painter)
-    {
-        Vector2 content = DrawCard(painter, CardHeight);
-        content.Y += DrawTitle(painter, TextKeys.AccountSettings.DeleteAccountTitle, content);
-
-        painter.DrawWrappedText(
-            LocalizedText.Get(TextKeys.AccountSettings.DeleteAccountHint),
-            content,
-            Theme.CardWidth - (2 * Theme.Margin),
-            Theme.MutedText);
-
-        _deleteAccountButton.Draw(painter);
-        _backButton.Draw(painter);
+        ShowError(errorKey);
     }
 }
 ```
 
-Léelo así:
+En cada `Update`, la pantalla le pregunta al flujo si hay algo nuevo y activa los botones según si está esperando:
 
-1. **Los controles son campos `readonly`** y se construyen con su clave. Nada más: ni texto, ni posición.
-2. **El constructor pasa a la base la clave del subtítulo** de la barra superior y si esa barra se dibuja.
-3. **`Update` coloca, actualiza y navega**, en ese orden. Colocar antes de actualizar importa: el botón calcula su área con el texto del idioma activo, y el clic se comprueba contra esa área.
-4. **`Draw` solo dibuja.** Ninguna decisión, ningún texto literal: todo sale de `TextKeys`.
+```csharp
+internal override void Update(GameTime gameTime)
+{
+    LoginOutcome? outcome = _loginFlow.TakeOutcome();
+    if (outcome is not null)
+    {
+        Show(outcome);
+    }
 
-**Por qué la navegación es `RequestedScreen` y no un `Action`:** la regla 6.30 del estándar prohíbe guardar lambdas en campos para invocarlas después. La pantalla apunta a dónde quiere ir y el juego lo lee al final del cuadro. Lo mismo con los clics: el botón expone `WasClicked` en vez de recibir un delegado.
+    _logInButton.Enabled = !_loginFlow.IsWaiting;
+}
+```
+
+**El flujo** guarda cada llamada en un `PendingRequest<TReply>` (`Threading/`). `TakeFinished()` devuelve el resultado cuando la llamada terminó, ya comprobado con `IsCompletedSuccessfully`, y el flujo lo convierte en un resultado propio, `LoginOutcome`, con una clave de texto o la pantalla siguiente. Nunca devuelve textos traducidos: el idioma solo existe en la pantalla.
+
+**Por qué no hay eventos ni delegados entre la pantalla y el flujo:** la pantalla pregunta en cada cuadro, igual que hacía antes con el `Task` (regla 3.12). Así todo ocurre en el hilo del juego, que es donde Myra admite cambios, y la regla 6.29 sigue cumpliéndose: no se guardan lambdas en campos. Por lo mismo, la navegación es `RequestedScreen` y no un `Action`: la pantalla apunta a dónde quiere ir y el juego lo lee al final del cuadro.
+
+Una pantalla que no llama al servidor ni usa la sesión, como `AccountSettingsScreen` o `LanguageScreen`, no necesita flujo.
 
 ---
 
-## Paso 10. Conectar la pantalla al juego
+## Paso 10. Conectar la pantalla y su flujo al juego
 
-En `TorresGame`, tres sitios:
+En `TorresGame.RegisterScreens`, el juego crea el flujo con sus dependencias y se lo pasa a la pantalla:
 
 ```csharp
-_screensById.Add(ScreenId.AccountSettings, new AccountSettingsScreen());
+_loginScreen = new LoginScreen(new LoginFlow(new AccountConnection(_accountChannelFactory), _gameSessionConnection, _playerSession));
+_screensById.Add(ScreenId.Login, _loginScreen);
 ```
 
-```csharp
-screen.Update(gameTime, _input, _font!);
-```
+En cada cuadro, `TorresGame.Update` llama al `Update` de la pantalla abierta y, al final, lee su `RequestedScreen`:
 
 ```csharp
-if (screen.RequestedScreen is ScreenId requested)
+if (openScreen.RequestedScreen is ScreenId requestedScreen)
 {
-    screen.RequestedScreen = null;
-    _openScreen = requested;
+    openScreen.RequestedScreen = null;
+    ShowScreen(requestedScreen);
 }
 ```
 
-El cambio de pantalla ocurre **al final del cuadro**, después de `Update`. Así la pantalla que se abre empieza con el ratón ya soltado y no hereda el clic que la abrió.
+El cambio de pantalla ocurre **al final del cuadro**, después de `Update`. Así la pantalla que se abre no hereda el clic que la abrió.
 
-Y el título de la ventana también es un texto del diccionario:
+Y el título de la ventana también es un texto del diccionario, que se relee en cada cuadro:
 
 ```csharp
-string title = LocalizedText.Get(TextKeys.Common.WindowTitle);
-if (Window.Title != title)
-{
-    Window.Title = title;
-}
+Window.Title = LocalizedText.Get(TextKeys.Common.WindowTitle);
 ```
-
-Se relee cada cuadro, como todo lo demás, y solo se asigna si cambió.
 
 ---
 
 ## La receta: añadir una pantalla nueva tú mismo
 
-Seis pasos, siempre los mismos:
-
 1. **Busca sus claves en el Excel**, filtrando la columna Pantalla. No inventes textos: si falta uno, se añade primero al diccionario y se regenera.
-2. **Añade su valor a `ScreenId`.**
-3. **Crea la clase** que hereda de `Screen`, con un campo `readonly` por control, cada uno con su clave.
-4. **Escribe `Update`**: colocar, actualizar, navegar.
-5. **Escribe `Draw`**: solo dibujo, todo desde `TextKeys`.
-6. **Regístrala en `TorresGame`** y dale una entrada desde otra pantalla, o no se podrá abrir.
+2. **Añade su valor a `ScreenId`**, en la raíz del proyecto.
+3. **Crea el flujo** en `Flows/<Área>/`, si la pantalla llama al servidor o usa la sesión: un `PendingRequest<TReply>` por llamada, un método por intención del jugador y un `TakeOutcome()` que devuelva un `sealed record` con claves y datos.
+4. **Crea la pantalla** en `Screens/<Área>/`, derivada de `Screen`, con un campo `readonly` por control, construido con las fábricas de `Widgets/Common/`.
+5. **Escribe `Build`** (el árbol de controles) y **`Update`** (preguntar al flujo y mostrar).
+6. **Regístralas en `TorresGame`** y dale una entrada desde otra pantalla, o no se podrá abrir.
 
 ---
 

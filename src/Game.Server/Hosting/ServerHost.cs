@@ -38,7 +38,7 @@ namespace Game.Server
             }
         }
 
-        private HostSettings? ReadSettings(WebApplicationBuilder builder)
+        private static HostSettings? ReadSettings(WebApplicationBuilder builder)
         {
             HostSettings? hostSettings = null;
             try
@@ -53,7 +53,7 @@ namespace Game.Server
             return hostSettings;
         }
 
-        private async Task RunWithSettingsAsync(WebApplicationBuilder builder, HostSettings hostSettings)
+        private static async Task RunWithSettingsAsync(WebApplicationBuilder builder, HostSettings hostSettings)
         {
             var serverEndpoints = new ServerEndpoints(hostSettings.Server, hostSettings.Session);
             serverEndpoints.ConfigureHost(builder);

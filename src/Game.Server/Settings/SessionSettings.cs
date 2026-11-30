@@ -10,7 +10,6 @@ namespace Game.Server
     public sealed class SessionSettings
     {
         private const string SectionName = "Session";
-        private const string SigningKeyVariable = "TORRES_SESSION_KEY";
         private const string InvalidTimesMessage = "The Session section of appsettings.json needs a positive MaintenancePeriodSeconds, ReceiveTimeoutMinutes and SendTimeoutSeconds.";
         private const string MissingKeyMessage = "The environment variable TORRES_SESSION_KEY is not set, is not valid base64 or is shorter than {0} bytes.";
 
@@ -37,11 +36,11 @@ namespace Game.Server
             return settings;
         }
 
-        public static byte[] ReadSigningKey()
+        public static byte[] DecodeSigningKey(string? encodedKey)
         {
-            string encodedKey = Environment.GetEnvironmentVariable(SigningKeyVariable) ?? string.Empty;
-            byte[] keyBuffer = new byte[encodedKey.Length];
-            bool isValidKey = Convert.TryFromBase64String(encodedKey, keyBuffer, out int keyLength) && (keyLength >= SessionTokenIssuer.ShortestSigningKeyBytes);
+            string presentKey = encodedKey ?? string.Empty;
+            byte[] keyBuffer = new byte[presentKey.Length];
+            bool isValidKey = Convert.TryFromBase64String(presentKey, keyBuffer, out int keyLength) && (keyLength >= SessionTokenIssuer.ShortestSigningKeyBytes);
             if (!isValidKey)
             {
                 throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture, MissingKeyMessage, SessionTokenIssuer.ShortestSigningKeyBytes));
