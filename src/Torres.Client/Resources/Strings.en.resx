@@ -41,25 +41,19 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Common.WindowTitle" xml:space="preserve">
-    <value>Torres — desktop client</value>
+    <value>Towers — desktop client</value>
   </data>
   <data name="Common.GameName" xml:space="preserve">
-    <value>TORRES</value>
+    <value>Towers</value>
   </data>
   <data name="Common.ConnectedStatus" xml:space="preserve">
     <value>Connected</value>
-  </data>
-  <data name="Common.ConnectingStatus" xml:space="preserve">
-    <value>Connecting</value>
   </data>
   <data name="Common.OfflineStatus" xml:space="preserve">
     <value>No connection</value>
   </data>
   <data name="Common.LogInButton" xml:space="preserve">
     <value>Log in</value>
-  </data>
-  <data name="Common.ProfileMenuItem" xml:space="preserve">
-    <value>Profile</value>
   </data>
   <data name="Common.RegisteredRole" xml:space="preserve">
     <value>Registered</value>
@@ -90,9 +84,6 @@
   </data>
   <data name="Common.CancelButton" xml:space="preserve">
     <value>Cancel</value>
-  </data>
-  <data name="Common.GotItButton" xml:space="preserve">
-    <value>Got it</value>
   </data>
   <data name="Common.YouTag" xml:space="preserve">
     <value>you</value>
@@ -127,9 +118,6 @@
   <data name="Startup.SettingsError" xml:space="preserve">
     <value>The game settings file is missing or badly written.</value>
   </data>
-  <data name="MainMenu.HeaderLabel" xml:space="preserve">
-    <value>main menu</value>
-  </data>
   <data name="MainMenu.RoomsButton" xml:space="preserve">
     <value>Rooms</value>
   </data>
@@ -152,13 +140,7 @@
     <value>Language · {0}</value>
   </data>
   <data name="Language.HeaderLabel" xml:space="preserve">
-    <value>language</value>
-  </data>
-  <data name="Language.Title" xml:space="preserve">
-    <value>Interface language</value>
-  </data>
-  <data name="Language.Hint" xml:space="preserve">
-    <value>Applied immediately to every screen.</value>
+    <value>Language</value>
   </data>
   <data name="Language.SpanishOption" xml:space="preserve">
     <value>Español</value>
@@ -166,20 +148,11 @@
   <data name="Language.EnglishOption" xml:space="preserve">
     <value>English</value>
   </data>
-  <data name="Language.SavedHint" xml:space="preserve">
-    <value>The preference is saved on this device, not in your account.</value>
-  </data>
   <data name="Language.SaveError" xml:space="preserve">
     <value>The language was changed, but it could not be saved for next time.</value>
   </data>
   <data name="Login.HeaderLabel" xml:space="preserve">
-    <value>log in</value>
-  </data>
-  <data name="Login.Title" xml:space="preserve">
     <value>Log in</value>
-  </data>
-  <data name="Login.Hint" xml:space="preserve">
-    <value>Sign in with your account to play and save your results.</value>
   </data>
   <data name="Login.UsernameLabel" xml:space="preserve">
     <value>Username</value>
@@ -215,19 +188,10 @@
     <value>Your password was changed. You can log in now.</value>
   </data>
   <data name="Register.HeaderLabel" xml:space="preserve">
-    <value>create account</value>
-  </data>
-  <data name="Register.Title" xml:space="preserve">
     <value>Create account</value>
-  </data>
-  <data name="Register.Hint" xml:space="preserve">
-    <value>This lets you play, add friends, and appear on the ranking.</value>
   </data>
   <data name="Register.UsernameLabel" xml:space="preserve">
     <value>Username</value>
-  </data>
-  <data name="Register.UsernameAvailable" xml:space="preserve">
-    <value>Available. 3 to 20 characters: letters, numbers, and underscore.</value>
   </data>
   <data name="Register.UsernameUnavailable" xml:space="preserve">
     <value>Not available, an account with that name already exists.</value>
@@ -269,13 +233,10 @@
     <value>That code isn't valid or has expired.</value>
   </data>
   <data name="PasswordRecovery.HeaderLabel" xml:space="preserve">
-    <value>recover access</value>
+    <value>Recover access</value>
   </data>
   <data name="PasswordRecovery.Step1Title" xml:space="preserve">
     <value>1 · Your email</value>
-  </data>
-  <data name="PasswordRecovery.Step1Hint" xml:space="preserve">
-    <value>We'll send you a code.</value>
   </data>
   <data name="PasswordRecovery.EmailLabel" xml:space="preserve">
     <value>Email</value>
@@ -289,9 +250,6 @@
   <data name="PasswordRecovery.Step2Title" xml:space="preserve">
     <value>2 · The code</value>
   </data>
-  <data name="PasswordRecovery.Step2Hint" xml:space="preserve">
-    <value>Enter the one you received.</value>
-  </data>
   <data name="PasswordRecovery.CodeLabel" xml:space="preserve">
     <value>Code</value>
   </data>
@@ -303,9 +261,6 @@
   </data>
   <data name="PasswordRecovery.Step3Title" xml:space="preserve">
     <value>3 · New password</value>
-  </data>
-  <data name="PasswordRecovery.Step3Hint" xml:space="preserve">
-    <value>You'll use this to log back in.</value>
   </data>
   <data name="PasswordRecovery.NewPasswordLabel" xml:space="preserve">
     <value>New password</value>
@@ -326,19 +281,10 @@
     <value>Use 8 to 20 characters, including uppercase and lowercase letters, numbers, and special characters.</value>
   </data>
   <data name="GuestAccess.HeaderLabel" xml:space="preserve">
-    <value>play as guest</value>
-  </data>
-  <data name="GuestAccess.Title" xml:space="preserve">
     <value>Play as guest</value>
-  </data>
-  <data name="GuestAccess.Hint" xml:space="preserve">
-    <value>No account, just for this session.</value>
   </data>
   <data name="GuestAccess.MatchNameLabel" xml:space="preserve">
     <value>Your name in the game</value>
-  </data>
-  <data name="GuestAccess.RepeatableName" xml:space="preserve">
-    <value>It can be repeated: you'll be told apart by your color in the room.</value>
   </data>
   <data name="GuestAccess.Limitations" xml:space="preserve">
     <value>As a guest your progress isn't saved: you won't have history or ranking, you can't have friends or send invitations, and you can't report or be reported.</value>
@@ -347,7 +293,7 @@
     <value>Enter</value>
   </data>
   <data name="Profile.HeaderLabel" xml:space="preserve">
-    <value>profile</value>
+    <value>Profile</value>
   </data>
   <data name="Profile.ChangeAvatarButton" xml:space="preserve">
     <value>Change avatar</value>
@@ -373,9 +319,6 @@
   <data name="Profile.AccountTitle" xml:space="preserve">
     <value>Your account</value>
   </data>
-  <data name="Profile.AccountHint" xml:space="preserve">
-    <value>This is how other players see you.</value>
-  </data>
   <data name="Profile.UsernameLabel" xml:space="preserve">
     <value>Username</value>
   </data>
@@ -387,9 +330,6 @@
   </data>
   <data name="Profile.SaveButton" xml:space="preserve">
     <value>Save</value>
-  </data>
-  <data name="Profile.AccountSettingsButton" xml:space="preserve">
-    <value>Account settings</value>
   </data>
   <data name="Profile.LogOutButton" xml:space="preserve">
     <value>Log out</value>
@@ -406,9 +346,6 @@
   <data name="Profile.GuestCreateAccountButton" xml:space="preserve">
     <value>Create account</value>
   </data>
-  <data name="AccountSettings.HeaderLabel" xml:space="preserve">
-    <value>account settings</value>
-  </data>
   <data name="AccountSettings.DeleteAccountTitle" xml:space="preserve">
     <value>Delete account</value>
   </data>
@@ -418,14 +355,11 @@
   <data name="AccountSettings.DeleteAccountButton" xml:space="preserve">
     <value>Delete account</value>
   </data>
-  <data name="AccountSettings.BackToProfileButton" xml:space="preserve">
-    <value>Back to profile</value>
-  </data>
   <data name="AccountSettings.MatchInProgress" xml:space="preserve">
     <value>You can't delete your account while a match is in progress.</value>
   </data>
   <data name="Friends.HeaderLabel" xml:space="preserve">
-    <value>friends</value>
+    <value>Friends</value>
   </data>
   <data name="Friends.FriendsTab" xml:space="preserve">
     <value>Friends</value>
@@ -436,9 +370,6 @@
   <data name="Friends.SentTab" xml:space="preserve">
     <value>Sent</value>
   </data>
-  <data name="Friends.SearchTab" xml:space="preserve">
-    <value>Search</value>
-  </data>
   <data name="Friends.EmptyStateTitle" xml:space="preserve">
     <value>You don't have any friends yet</value>
   </data>
@@ -447,9 +378,6 @@
   </data>
   <data name="Friends.RemoveFriendButton" xml:space="preserve">
     <value>Remove</value>
-  </data>
-  <data name="Friends.RemoveFriendToolTip" xml:space="preserve">
-    <value>Remove from friends</value>
   </data>
   <data name="Friends.RequestsTitle" xml:space="preserve">
     <value>Friend requests</value>
@@ -466,9 +394,6 @@
   <data name="Friends.NoReceivedTitle" xml:space="preserve">
     <value>You have no requests</value>
   </data>
-  <data name="Friends.NoReceivedHint" xml:space="preserve">
-    <value>Friend requests sent to you will appear here.</value>
-  </data>
   <data name="Friends.AwaitingResponseMessage" xml:space="preserve">
     <value>awaiting response</value>
   </data>
@@ -477,9 +402,6 @@
   </data>
   <data name="Friends.NoSentTitle" xml:space="preserve">
     <value>You haven't sent any requests</value>
-  </data>
-  <data name="Friends.NoSentHint" xml:space="preserve">
-    <value>Requests you send will appear here until they're answered.</value>
   </data>
   <data name="Friends.SearchPlaceholder" xml:space="preserve">
     <value>USERNAME</value>
@@ -499,9 +421,6 @@
   <data name="Friends.RequestReceivedStatus" xml:space="preserve">
     <value>Sent you a request</value>
   </data>
-  <data name="Friends.SelfExcludedHint" xml:space="preserve">
-    <value>Your own username doesn't appear in the results: you can't add yourself.</value>
-  </data>
   <data name="Friends.NoResultsTitle" xml:space="preserve">
     <value>We couldn't find anyone with that username</value>
   </data>
@@ -515,13 +434,10 @@
     <value>Offline</value>
   </data>
   <data name="Invitations.HeaderLabel" xml:space="preserve">
-    <value>invitations</value>
+    <value>Invitations</value>
   </data>
   <data name="Invitations.EmptyStateTitle" xml:space="preserve">
     <value>You have no invitations</value>
-  </data>
-  <data name="Invitations.EmptyStateHint" xml:space="preserve">
-    <value>Room invitations from your friends will appear here.</value>
   </data>
   <data name="Invitations.InvitedByMessage" xml:space="preserve">
     <value>invited you to their room</value>
@@ -536,7 +452,7 @@
     <value>Decline</value>
   </data>
   <data name="InvitePlayers.HeaderLabel" xml:space="preserve">
-    <value>invite to room {0}</value>
+    <value>Invite to room {0}</value>
   </data>
   <data name="InvitePlayers.MyFriendsTab" xml:space="preserve">
     <value>My friends</value>
@@ -557,13 +473,10 @@
     <value>In the room</value>
   </data>
   <data name="History.HeaderLabel" xml:space="preserve">
-    <value>history</value>
+    <value>History</value>
   </data>
   <data name="History.EmptyStateTitle" xml:space="preserve">
     <value>You haven't finished any games yet</value>
-  </data>
-  <data name="History.EmptyStateHint" xml:space="preserve">
-    <value>Your results will appear here.</value>
   </data>
   <data name="History.DateColumn" xml:space="preserve">
     <value>Date</value>
@@ -611,7 +524,7 @@
     <value>Page {0} of {1}</value>
   </data>
   <data name="MatchDetail.HeaderLabel" xml:space="preserve">
-    <value>match details</value>
+    <value>Match details</value>
   </data>
   <data name="MatchDetail.SummaryLabel" xml:space="preserve">
     <value>{0} players · {1} minutes</value>
@@ -644,13 +557,10 @@
     <value>{0} guests also played; guests are not kept in the history.</value>
   </data>
   <data name="GlobalRanking.HeaderLabel" xml:space="preserve">
-    <value>ranking</value>
+    <value>Ranking</value>
   </data>
   <data name="GlobalRanking.EmptyStateTitle" xml:space="preserve">
     <value>No finished games yet</value>
-  </data>
-  <data name="GlobalRanking.EmptyStateHint" xml:space="preserve">
-    <value>The ranking is calculated from finished games.</value>
   </data>
   <data name="GlobalRanking.RowNumberColumn" xml:space="preserve">
     <value>#</value>
@@ -671,7 +581,7 @@
     <value>Loading ranking...</value>
   </data>
   <data name="Rooms.HeaderLabel" xml:space="preserve">
-    <value>rooms</value>
+    <value>Rooms</value>
   </data>
   <data name="Rooms.SearchPlaceholder" xml:space="preserve">
     <value>ROOM CODE</value>
@@ -719,13 +629,7 @@
     <value>You are already in another room.</value>
   </data>
   <data name="CreateRoom.HeaderLabel" xml:space="preserve">
-    <value>create room</value>
-  </data>
-  <data name="CreateRoom.Title" xml:space="preserve">
-    <value>New room</value>
-  </data>
-  <data name="CreateRoom.Hint" xml:space="preserve">
-    <value>Choose how you want your room to be.</value>
+    <value>Create room</value>
   </data>
   <data name="CreateRoom.PublicOption" xml:space="preserve">
     <value>Public</value>
@@ -739,17 +643,14 @@
   <data name="CreateRoom.PrivateOptionHint" xml:space="preserve">
     <value>Doesn't show up: join with the code.</value>
   </data>
-  <data name="CreateRoom.SharedRulesHint" xml:space="preserve">
-    <value>Everything else is the same: same four-player maximum and the same four-character code.</value>
-  </data>
   <data name="CreateRoom.CreateRoomButton" xml:space="preserve">
     <value>Create room</value>
   </data>
   <data name="Room.HeaderLabel" xml:space="preserve">
-    <value>room</value>
+    <value>Room</value>
   </data>
-  <data name="Room.CopyButton" xml:space="preserve">
-    <value>Copy</value>
+  <data name="Room.CodeCopiedNotice" xml:space="preserve">
+    <value>Code copied!</value>
   </data>
   <data name="Room.PublicBadge" xml:space="preserve">
     <value>Public</value>
@@ -765,9 +666,6 @@
   </data>
   <data name="Room.StartMatchButton" xml:space="preserve">
     <value>Start game</value>
-  </data>
-  <data name="Room.PlayersTitle" xml:space="preserve">
-    <value>Players</value>
   </data>
   <data name="Room.OccupancyLabel" xml:space="preserve">
     <value>{0} of {1}</value>
@@ -795,9 +693,6 @@
   </data>
   <data name="Room.EmptyRankingTitle" xml:space="preserve">
     <value>No games yet</value>
-  </data>
-  <data name="Room.EmptyRankingHint" xml:space="preserve">
-    <value>Once games finish in this room, you'll see each player's points here.</value>
   </data>
   <data name="Room.NotEnoughPlayersNotice" xml:space="preserve">
     <value>At least two active players are needed to start the game.</value>
@@ -834,9 +729,6 @@
   </data>
   <data name="Chat.SendToolTip" xml:space="preserve">
     <value>Send</value>
-  </data>
-  <data name="Alerts.HeaderLabel" xml:space="preserve">
-    <value>notices</value>
   </data>
   <data name="Alerts.LeaveRoomTitle" xml:space="preserve">
     <value>Leave the room</value>
@@ -919,9 +811,6 @@
   <data name="Alerts.ForfeitConfirmButton" xml:space="preserve">
     <value>Forfeit</value>
   </data>
-  <data name="Alerts.EmailFailedTitle" xml:space="preserve">
-    <value>We couldn't send the email</value>
-  </data>
   <data name="Alerts.EmailFailedBody" xml:space="preserve">
     <value>We couldn't send the email right now. Try again later.</value>
   </data>
@@ -952,9 +841,6 @@
   <data name="InitialPlacement.HeaderLabel" xml:space="preserve">
     <value>initial placement</value>
   </data>
-  <data name="InitialPlacement.PlayersLabel" xml:space="preserve">
-    <value>Players</value>
-  </data>
   <data name="InitialPlacement.TurnOrderLabel" xml:space="preserve">
     <value>Turn order</value>
   </data>
@@ -984,9 +870,6 @@
   </data>
   <data name="Match.HeaderLabel" xml:space="preserve">
     <value>match · room {0}</value>
-  </data>
-  <data name="Match.PlayersLabel" xml:space="preserve">
-    <value>Players</value>
   </data>
   <data name="Match.YourCaterpillarsLabel" xml:space="preserve">
     <value>Your caterpillars</value>
@@ -1020,9 +903,6 @@
   </data>
   <data name="Match.EndTurnButton" xml:space="preserve">
     <value>End turn</value>
-  </data>
-  <data name="Match.MatchLabel" xml:space="preserve">
-    <value>Game</value>
   </data>
   <data name="Match.ForfeitButton" xml:space="preserve">
     <value>Forfeit</value>
@@ -1080,9 +960,6 @@
   </data>
   <data name="Match.JoinsPlantersNotice" xml:space="preserve">
     <value>That flower would join two planters.</value>
-  </data>
-  <data name="Match.CardsLabel" xml:space="preserve">
-    <value>Your cards</value>
   </data>
   <data name="Match.DeckCountLabel" xml:space="preserve">
     <value>{0} left</value>
@@ -1221,9 +1098,6 @@
   </data>
   <data name="Result.TotalColumn" xml:space="preserve">
     <value>Total</value>
-  </data>
-  <data name="Result.RoomStillOpenHint" xml:space="preserve">
-    <value>The room is still open: you can play another game without inviting anyone again.</value>
   </data>
   <data name="Disconnection.HeaderLabel" xml:space="preserve">
     <value>match</value>

@@ -11,8 +11,6 @@ namespace Torres.Client.Screens
 {
     internal sealed class LanguageScreen : Screen
     {
-        private const int NoteSpacing = 10;
-
         private readonly LanguagePreference _languagePreference;
         private readonly LocalizedButton _spanishOption = CreateLanguageOptionButton(LanguagePreference.Spanish.NameKey);
         private readonly LocalizedButton _englishOption = CreateLanguageOptionButton(LanguagePreference.English.NameKey);
@@ -28,6 +26,8 @@ namespace Torres.Client.Screens
             _englishMark = _englishOption.SetTrailingMark(DisplaySymbols.CheckMark, Theme.MintInk);
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal override void Update(GameTime gameTime)
         {
             _saveErrorMessage.Visible = _languagePreference.HasSaveFailed;
@@ -36,7 +36,8 @@ namespace Torres.Client.Screens
         protected override Widget Build()
         {
             VerticalStackPanel card = PanelFactory.CreateCard(Sizes.LanguageCardWidth);
-            card.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.Language.Title, TextKeys.Language.Hint));
+            card.HorizontalAlignment = HorizontalAlignment.Center;
+            card.VerticalAlignment = VerticalAlignment.Center;
 
             _spanishOption.Click += SpanishOptionOnClick;
             _englishOption.Click += EnglishOptionOnClick;
@@ -45,35 +46,32 @@ namespace Torres.Client.Screens
             languageOptions.Widgets.Add(_spanishOption);
             languageOptions.Widgets.Add(_englishOption);
             card.Widgets.Add(languageOptions);
-
-            LocalizedLabel savedHint = LabelFactory.CreateHint(TextKeys.Language.SavedHint);
-            savedHint.Margin = new Thickness(0, NoteSpacing, 0, 0);
-            card.Widgets.Add(savedHint);
             card.Widgets.Add(_saveErrorMessage);
-
-            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
-            backButton.Click += BackButtonOnClick;
-            HorizontalStackPanel navigationActions = PanelFactory.CreateButtonRow();
-            navigationActions.Widgets.Add(backButton);
-            card.Widgets.Add(navigationActions);
 
             UpdateSelectionMarks();
 
-            return card;
+            var menuFrame = new MenuFrame(card, true);
+            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
+            backButton.Click += BackButtonOnClick;
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
+
+            return menuLayout;
         }
 
         private static LocalizedButton CreateLanguageOptionButton(string textKey)
         {
+            VolumeTextures volumeTextures = MenuLook.GetTextures();
             var languageOptionButton = new LocalizedButton(textKey)
             {
                 LabelColor = Theme.Ink,
-                LabelFont = Fonts.Control,
-                Padding = Metrics.ListItemPadding,
-                Background = Theme.SurfaceBrush,
-                OverBackground = Theme.MintTintBrush,
-                PressedBackground = Theme.MintTintBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
+                LabelFont = Fonts.Body,
+                Padding = MenuLayout.SidePillPadding,
+                Background = volumeTextures.PillBrush,
+                OverBackground = volumeTextures.HoveredPillBrush,
+                PressedBackground = volumeTextures.HoveredPillBrush,
+                Border = null,
+                BorderThickness = new Thickness(0),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
 
@@ -89,9 +87,9 @@ namespace Torres.Client.Screens
 
         private static void ApplySelection(LocalizedButton optionButton, Label selectionMark, bool isSelected)
         {
+            VolumeTextures volumeTextures = MenuLook.GetTextures();
             selectionMark.Visible = isSelected;
-            optionButton.Background = isSelected ? Theme.MintTintBrush : Theme.SurfaceBrush;
-            optionButton.Border = isSelected ? Theme.MintLineBrush : Theme.LineBrush;
+            optionButton.Background = isSelected ? volumeTextures.ActivePillBrush : volumeTextures.PillBrush;
         }
 
         private void SpanishOptionOnClick(object sender, Myra.Events.MyraEventArgs e)

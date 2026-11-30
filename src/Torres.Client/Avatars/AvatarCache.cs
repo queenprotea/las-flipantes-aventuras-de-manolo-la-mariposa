@@ -233,6 +233,7 @@ namespace Torres.Client.Avatars
             if (!finishedDecoding.IsCompletedSuccessfully)
             {
                 RecordUnreadable(avatarReference, wasDownloaded);
+
                 return;
             }
 

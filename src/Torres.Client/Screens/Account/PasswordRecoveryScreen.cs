@@ -36,6 +36,10 @@ namespace Torres.Client.Screens
             _recoveryFlow = recoveryFlow;
         }
 
+        internal override bool UsesMenuLook => true;
+
+        internal override bool ShowsAccount => false;
+
         internal bool WasServerUnreachable { get; private set; }
 
         internal bool WasPasswordReset { get; private set; }
@@ -70,32 +74,31 @@ namespace Torres.Client.Screens
 
         protected override Widget Build()
         {
-            var screenLayout = new Panel
+            var steps = new Panel
             {
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalAlignment = VerticalAlignment.Top,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
             };
-            screenLayout.Widgets.Add(BuildEmailStep());
-            screenLayout.Widgets.Add(BuildCodeStep());
-            screenLayout.Widgets.Add(BuildPasswordStep());
-
+            steps.Widgets.Add(BuildEmailStep());
+            steps.Widgets.Add(BuildCodeStep());
+            steps.Widgets.Add(BuildPasswordStep());
             ShowStep(_emailStep);
 
-            return screenLayout;
+            var menuFrame = new MenuFrame(steps, true);
+            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.PasswordRecovery.BackToLoginButton);
+            backButton.Click += BackButtonOnClick;
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
+
+            return menuLayout;
         }
 
         private VerticalStackPanel BuildEmailStep()
         {
             _sendCodeButton.Click += SendCodeButtonOnClick;
-            _sendCodeButton.HorizontalAlignment = HorizontalAlignment.Left;
-            VerticalStackPanel stepActions = PanelFactory.CreateWrappedButtonRow();
-            stepActions.Widgets.Add(_sendCodeButton);
-            stepActions.Widgets.Add(BackToLoginButton());
-
-            _emailStep.HorizontalAlignment = HorizontalAlignment.Left;
-            _emailStep.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.PasswordRecovery.Step1Title, TextKeys.PasswordRecovery.Step1Hint));
+            _emailStep.Widgets.Add(LabelFactory.CreateTitle(TextKeys.PasswordRecovery.Step1Title));
             _emailStep.Widgets.Add(BuildField(_emailField, _emailError));
-            _emailStep.Widgets.Add(stepActions);
+            _emailStep.Widgets.Add(StretchButton(_sendCodeButton));
 
             return _emailStep;
         }
@@ -105,15 +108,11 @@ namespace Torres.Client.Screens
             LocalizedButton newCodeButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
             _verifyButton.Click += VerifyButtonOnClick;
             newCodeButton.Click += NewCodeButtonOnClick;
-            HorizontalStackPanel stepActions = PanelFactory.CreateButtonRow();
-            stepActions.Widgets.Add(_verifyButton);
-            stepActions.Widgets.Add(newCodeButton);
 
-            _codeStep.HorizontalAlignment = HorizontalAlignment.Left;
             _codeStep.Visible = false;
-            _codeStep.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.PasswordRecovery.Step2Title, TextKeys.PasswordRecovery.Step2Hint));
+            _codeStep.Widgets.Add(LabelFactory.CreateTitle(TextKeys.PasswordRecovery.Step2Title));
             _codeStep.Widgets.Add(BuildField(_codeField, _codeError));
-            _codeStep.Widgets.Add(stepActions);
+            _codeStep.Widgets.Add(PanelFactory.CreateSharedButtonRow(_verifyButton, newCodeButton, Sizes.RecoveryCardWidth));
 
             return _codeStep;
         }
@@ -121,17 +120,11 @@ namespace Torres.Client.Screens
         private VerticalStackPanel BuildPasswordStep()
         {
             _saveButton.Click += SaveButtonOnClick;
-            _saveButton.HorizontalAlignment = HorizontalAlignment.Left;
-            VerticalStackPanel stepActions = PanelFactory.CreateWrappedButtonRow();
-            stepActions.Widgets.Add(_saveButton);
-            stepActions.Widgets.Add(BackToLoginButton());
-
-            _passwordStep.HorizontalAlignment = HorizontalAlignment.Left;
             _passwordStep.Visible = false;
-            _passwordStep.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.PasswordRecovery.Step3Title, TextKeys.PasswordRecovery.Step3Hint));
+            _passwordStep.Widgets.Add(LabelFactory.CreateTitle(TextKeys.PasswordRecovery.Step3Title));
             _passwordStep.Widgets.Add(_newPasswordField);
             _passwordStep.Widgets.Add(BuildField(_repeatPasswordField, _passwordError));
-            _passwordStep.Widgets.Add(stepActions);
+            _passwordStep.Widgets.Add(StretchButton(_saveButton));
 
             return _passwordStep;
         }
@@ -145,13 +138,12 @@ namespace Torres.Client.Screens
             return fieldGroup;
         }
 
-        private LocalizedButton BackToLoginButton()
+        private static LocalizedButton StretchButton(LocalizedButton stepButton)
         {
-            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.PasswordRecovery.BackToLoginButton);
-            backButton.HorizontalAlignment = HorizontalAlignment.Left;
-            backButton.Click += BackButtonOnClick;
+            stepButton.HorizontalAlignment = HorizontalAlignment.Stretch;
+            stepButton.LabelAlignment = HorizontalAlignment.Center;
 
-            return backButton;
+            return stepButton;
         }
 
         private void ShowStep(VerticalStackPanel visibleStep)

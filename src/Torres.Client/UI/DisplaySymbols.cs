@@ -5,7 +5,6 @@ namespace Torres.Client.UI
         internal const string CheckMark = "✓";
         internal const string MissingValue = "—";
         internal const string BonusSign = "+";
-        internal const string MenuChevron = "›";
         internal const string CountOverflow = "9+";
         internal const string ConnectionDot = "●";
         internal const string WaitingClock = "◷";
@@ -16,5 +15,11 @@ namespace Torres.Client.UI
         internal const string SendArrow = "➤";
         internal const string MoveArrow = "↷";
         internal const string ChatTab = "✉";
+        internal const string RoomsMark = "⌂";
+        internal const string InvitationsMark = "✉";
+        internal const string FriendsMark = "☺";
+        internal const string HistoryMark = "◷";
+        internal const string RankingMark = "★";
+        internal const string RemoveMark = "✕";
     }
 }

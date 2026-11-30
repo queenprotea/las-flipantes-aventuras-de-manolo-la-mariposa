@@ -19,7 +19,7 @@ namespace Torres.Client.Screens
     internal sealed class InvitePlayersScreen : Screen
     {
         private readonly InvitePlayersFlow _invitePlayersFlow;
-        private readonly HorizontalStackPanel _tabsPlaceholder = PanelFactory.CreateButtonRow();
+        private readonly VerticalStackPanel _tabsPlaceholder = new VerticalStackPanel { Spacing = MenuLayout.SideColumnSpacing };
         private readonly HorizontalStackPanel _searchRow = PanelFactory.CreateButtonRow();
         private readonly VerticalStackPanel _tabContentPlaceholder = new VerticalStackPanel { Spacing = Metrics.FieldSpacing };
         private readonly LabeledTextBox _searchField = new LabeledTextBox(TextKeys.Friends.SearchPlaceholder, false, AccountLimits.LongestUsername);
@@ -41,6 +41,8 @@ namespace Torres.Client.Screens
             MyFriends,
             SearchByUsername,
         }
+
+        internal override bool UsesMenuLook => true;
 
         internal override void Open()
         {
@@ -69,7 +71,6 @@ namespace Torres.Client.Screens
         {
             VerticalStackPanel page = PanelFactory.CreatePage();
             page.Spacing = Metrics.FieldSpacing;
-            page.Widgets.Add(_tabsPlaceholder);
             page.Widgets.Add(BuildSearchRow());
             page.Widgets.Add(_errorLabel);
             page.Widgets.Add(_tabContentPlaceholder);
@@ -78,9 +79,12 @@ namespace Torres.Client.Screens
 
             LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToRoomButton);
             backButton.Click += BackButtonOnClick;
-            page.Widgets.Add(PanelFactory.CreateBackBar(backButton));
+            var menuFrame = new MenuFrame(page, true);
+            menuFrame.AddHeaderButton(backButton);
+            menuFrame.AddSideWidget(_tabsPlaceholder);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private void ShowOutcome(InvitePlayersOutcome outcome)
@@ -151,7 +155,8 @@ namespace Torres.Client.Screens
 
         private LocalizedButton BuildTabButton(string textKey, InviteTab tab)
         {
-            LocalizedButton tabButton = tab == _activeTab ? ButtonFactory.CreatePrimaryButton(textKey) : ButtonFactory.CreateSecondaryButton(textKey);
+            LocalizedButton tabButton = ButtonFactory.CreateSecondaryButton(textKey);
+            MenuButtonLook.ApplyTab(tabButton, tab == _activeTab);
 
             return tabButton;
         }
@@ -162,6 +167,7 @@ namespace Torres.Client.Screens
             if (friends.Count == 0)
             {
                 VerticalStackPanel noFriendsState = PanelFactory.CreateEmptyState(TextKeys.Friends.EmptyStateTitle, TextKeys.Friends.EmptyStateHint);
+
                 return noFriendsState;
             }
 
@@ -193,6 +199,7 @@ namespace Torres.Client.Screens
                 Widget noResultsContent = searchResult is null
                     ? new Panel()
                     : PanelFactory.CreateEmptyState(TextKeys.Friends.NoResultsTitle, TextKeys.Friends.NoResultsHint);
+
                 return noResultsContent;
             }
 
@@ -216,6 +223,7 @@ namespace Torres.Client.Screens
             if (_invitePlayersFlow.IsRoomMember(player.Username))
             {
                 itemRow.Widgets.Add(PanelFactory.CreateStatusBadge(TextKeys.InvitePlayers.AlreadyInRoomBadge));
+
                 return;
             }
 
@@ -226,12 +234,12 @@ namespace Torres.Client.Screens
             else
             {
                 LocalizedButton inviteButton = ButtonFactory.CreatePrimaryButton(TextKeys.InvitePlayers.InviteButton);
-                inviteButton.Click += (sender, e) => SendInvitation(player.PlayerId, false);
+                inviteButton.Click += (clickedButton, clickArguments) => SendInvitation(player.PlayerId, false);
                 itemRow.Widgets.Add(inviteButton);
             }
 
             LocalizedButton emailButton = ButtonFactory.CreateSecondaryButton(TextKeys.InvitePlayers.InviteByEmailButton);
-            emailButton.Click += (sender, e) => SendInvitation(player.PlayerId, true);
+            emailButton.Click += (clickedButton, clickArguments) => SendInvitation(player.PlayerId, true);
             itemRow.Widgets.Add(emailButton);
         }
 

@@ -31,6 +31,8 @@ namespace Torres.Client.Screens
             _roomsFlow = roomsFlow;
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal override void Open()
         {
             _noticeBox.Hide();
@@ -56,15 +58,16 @@ namespace Torres.Client.Screens
             page.Widgets.Add(_roomsPlaceholder);
             page.Widgets.Add(LabelFactory.CreateHint(TextKeys.Rooms.PrivateRoomsHint));
 
-            var filler = new Panel();
-            page.Widgets.Add(filler);
-            StackPanel.SetProportionType(filler, ProportionType.Fill);
-
+            var menuFrame = new MenuFrame(PanelFactory.CreateSheet(page), true);
             LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
             backButton.Click += BackButtonOnClick;
-            page.Widgets.Add(PanelFactory.CreateBackBar(backButton));
+            menuFrame.AddHeaderButton(backButton);
+            LocalizedButton createRoomButton = ButtonFactory.CreatePrimaryButton(TextKeys.Rooms.CreateRoomButton);
+            createRoomButton.Click += CreateRoomButtonOnClick;
+            menuFrame.SetPrimaryButton(createRoomButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private HorizontalStackPanel BuildSearchRow()
@@ -74,13 +77,9 @@ namespace Torres.Client.Screens
             LocalizedButton searchButton = ButtonFactory.CreateSecondaryButton(TextKeys.Rooms.SearchButton);
             searchButton.VerticalAlignment = VerticalAlignment.Bottom;
             searchButton.Click += SearchButtonOnClick;
-            LocalizedButton createRoomButton = ButtonFactory.CreatePrimaryButton(TextKeys.Rooms.CreateRoomButton);
-            createRoomButton.VerticalAlignment = VerticalAlignment.Bottom;
-            createRoomButton.Click += CreateRoomButtonOnClick;
 
             searchRow.Widgets.Add(_searchField);
             searchRow.Widgets.Add(searchButton);
-            searchRow.Widgets.Add(createRoomButton);
             StackPanel.SetProportionType(_searchField, ProportionType.Fill);
 
             return searchRow;
@@ -93,7 +92,7 @@ namespace Torres.Client.Screens
             LocalizedLabel title = LabelFactory.CreateTitle(TextKeys.Rooms.AvailableRoomsTitle);
             title.VerticalAlignment = VerticalAlignment.Center;
 
-            Panel publicOnlyChip = PanelFactory.CreateStatusBadge(TextKeys.Rooms.PublicOnlyBadge);
+            Panel publicOnlyChip = PanelFactory.CreateNeutralBadge(TextKeys.Rooms.PublicOnlyBadge);
 
             LocalizedButton refreshButton = ButtonFactory.CreateSmallSecondaryButton(TextKeys.Rooms.RefreshButton);
             refreshButton.VerticalAlignment = VerticalAlignment.Center;
@@ -176,7 +175,7 @@ namespace Torres.Client.Screens
             rowContent.Widgets.Add(occupancyLabel);
             rowContent.Widgets.Add(BuildJoinControl(room));
 
-            Panel roomRow = PanelFactory.CreateItemCard(rowContent);
+            Panel roomRow = PanelFactory.CreateTintedItemCard(rowContent);
 
             return roomRow;
         }
@@ -187,6 +186,7 @@ namespace Torres.Client.Screens
             if (!isJoinable)
             {
                 Panel fullBadge = PanelFactory.CreateStatusBadge(TextKeys.Rooms.FullButton);
+
                 return fullBadge;
             }
 
@@ -222,10 +222,8 @@ namespace Torres.Client.Screens
 
             var emptyStateFrame = new Panel
             {
-                Padding = Metrics.CardPadding,
-                Background = Theme.SurfaceSunkenBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
+                Padding = MenuLayout.RoundedCardPadding,
+                Background = MenuLook.GetTextures().TintedCardBrush,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             emptyStateFrame.Widgets.Add(emptyState);

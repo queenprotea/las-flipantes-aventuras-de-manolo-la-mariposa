@@ -25,6 +25,7 @@ namespace Torres.Client.Screens
         private const float UploadProgressEnd = 1f;
 
         private readonly ProfileFlow _profileFlow;
+        private readonly AccountDeletionFlow _accountDeletionFlow;
         private readonly AvatarCache _avatarCache;
         private readonly AvatarView _avatarView;
         private readonly LabeledTextBox _usernameField = new LabeledTextBox(TextKeys.Profile.UsernameLabel, false, AccountLimits.LongestUsername);
@@ -34,8 +35,15 @@ namespace Torres.Client.Screens
         private readonly LocalizedLabel _usernameErrorLabel = LabelFactory.CreateErrorMessage(TextKeys.Profile.UsernameUnavailable);
         private readonly LocalizedLabel _saveErrorLabel = LabelFactory.CreateErrorMessage(TextKeys.Common.ServerErrorTitle);
         private readonly LocalizedLabel _savedLabel = LabelFactory.CreateSuccessMessage(TextKeys.Profile.SavedMessage);
+        private readonly LocalizedLabel _deleteErrorLabel = LabelFactory.CreateErrorMessage(TextKeys.Common.ServerErrorTitle);
         private readonly HorizontalProgressBar _uploadProgressBar = new HorizontalProgressBar();
         private readonly HorizontalStackPanel _accountColumns;
+        private readonly VerticalStackPanel _accountLayout = new VerticalStackPanel
+        {
+            Spacing = Metrics.ColumnSpacing,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         private readonly HorizontalStackPanel _guestColumns;
         private readonly Panel _contentPlaceholder = new Panel
         {
@@ -44,42 +52,55 @@ namespace Torres.Client.Screens
         };
         private readonly Label _guestAliasLabel;
         private readonly LocalizedButton _saveButton;
+        private readonly LocalizedButton _deleteButton;
         private readonly LocalizedButton _logOutButton;
         private readonly LocalizedButton _backToMenuButton;
         private readonly LocalizedButton _backToRoomButton;
 
-        internal ProfileScreen(ProfileFlow profileFlow, AvatarCache avatarCache)
+        internal ProfileScreen(ProfileFlow profileFlow, AccountDeletionFlow accountDeletionFlow, AvatarCache avatarCache)
             : base(TextKeys.Profile.HeaderLabel, true)
         {
             _profileFlow = profileFlow;
+            _accountDeletionFlow = accountDeletionFlow;
             _avatarCache = avatarCache;
             _avatarView = new AvatarView(avatarCache, Sizes.LargeAvatarSize);
             _accountColumns = PanelFactory.CreateColumns();
             _guestColumns = PanelFactory.CreateColumns();
             _guestAliasLabel = LabelFactory.CreatePlayerNameLabel(string.Empty, Theme.Ink);
             _saveButton = ButtonFactory.CreatePrimaryButton(TextKeys.Profile.SaveButton);
-            _logOutButton = ButtonFactory.CreateSecondaryButton(TextKeys.Profile.LogOutButton);
+            _deleteButton = ButtonFactory.CreateDestructiveButton(TextKeys.AccountSettings.DeleteAccountButton);
+            _logOutButton = ButtonFactory.CreateDestructiveButton(TextKeys.Profile.LogOutButton);
             _backToMenuButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
             _backToRoomButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToRoomButton);
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal bool WasLogOutRequested { get; private set; }
+
+        internal bool WasAccountDeleted { get; private set; }
 
         internal override void Open()
         {
             HideConfirmation();
             bool isGuest = _profileFlow.IsGuest;
-            HorizontalStackPanel visibleColumns = isGuest ? _guestColumns : _accountColumns;
             _contentPlaceholder.Widgets.Clear();
-            _contentPlaceholder.Widgets.Add(visibleColumns);
+            if (isGuest)
+            {
+                _contentPlaceholder.Widgets.Add(_guestColumns);
+            }
+            else
+            {
+                _contentPlaceholder.Widgets.Add(_accountLayout);
+            }
+
             _logOutButton.Visible = !isGuest;
-            bool isInRoom = _profileFlow.IsInRoom;
-            _backToMenuButton.Visible = !isInRoom;
-            _backToRoomButton.Visible = isInRoom;
             _guestAliasLabel.Text = _profileFlow.DisplayName;
             _avatarView.PreviewImage = null;
             HideMessages();
             _profileFlow.Open();
+            _accountDeletionFlow.Open();
+            RefreshNavigationControls();
         }
 
         internal override void Close()
@@ -98,18 +119,32 @@ namespace Torres.Client.Screens
                 outcome = _profileFlow.TakeOutcome();
             }
 
+            AccountDeletionOutcome? deletionOutcome = _accountDeletionFlow.TakeOutcome();
+            if (deletionOutcome is not null)
+            {
+                ShowDeletion(deletionOutcome);
+            }
+
             RefreshControls();
+            RefreshNavigationControls();
         }
 
         internal void ClearRequests()
         {
             WasLogOutRequested = false;
+            WasAccountDeleted = false;
         }
 
         protected override Widget Build()
         {
             _accountColumns.Widgets.Add(BuildAvatarCard());
             _accountColumns.Widgets.Add(BuildAccountCard());
+            _accountLayout.Widgets.Add(_accountColumns);
+            _accountLayout.Widgets.Add(BuildDeleteCard());
+            _logOutButton.HorizontalAlignment = HorizontalAlignment.Center;
+            _accountLayout.Widgets.Add(_logOutButton);
+            _guestColumns.HorizontalAlignment = HorizontalAlignment.Center;
+            _guestColumns.VerticalAlignment = VerticalAlignment.Center;
             _guestColumns.Widgets.Add(BuildGuestCard());
 
             VerticalStackPanel page = PanelFactory.CreatePage();
@@ -120,12 +155,12 @@ namespace Torres.Client.Screens
             _backToMenuButton.Click += BackToMenuButtonOnClick;
             _backToRoomButton.Click += BackToRoomButtonOnClick;
             _logOutButton.Click += LogOutButtonOnClick;
-            Panel backBar = PanelFactory.CreateBackBar(_backToMenuButton, _logOutButton);
-            _backToRoomButton.HorizontalAlignment = HorizontalAlignment.Left;
-            backBar.Widgets.Add(_backToRoomButton);
-            page.Widgets.Add(backBar);
+            var menuFrame = new MenuFrame(page, true);
+            menuFrame.AddHeaderButton(_backToMenuButton);
+            menuFrame.AddHeaderButton(_backToRoomButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private VerticalStackPanel BuildAvatarCard()
@@ -164,22 +199,38 @@ namespace Torres.Client.Screens
         private VerticalStackPanel BuildAccountCard()
         {
             VerticalStackPanel card = PanelFactory.CreateCard(Sizes.ProfileAccountCardWidth);
-            card.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.Profile.AccountTitle, TextKeys.Profile.AccountHint));
+            card.Widgets.Add(LabelFactory.CreateTitle(TextKeys.Profile.AccountTitle));
             card.Widgets.Add(_usernameField);
             card.Widgets.Add(_usernameErrorLabel);
             card.Widgets.Add(_emailText);
 
+            _saveButton.HorizontalAlignment = HorizontalAlignment.Right;
             _saveButton.Click += SaveButtonOnClick;
-            LocalizedButton settingsButton = ButtonFactory.CreateSecondaryButton(TextKeys.Profile.AccountSettingsButton);
-            settingsButton.Click += SettingsButtonOnClick;
-            HorizontalStackPanel accountActions = PanelFactory.CreateButtonRow();
-            accountActions.Widgets.Add(_saveButton);
-            accountActions.Widgets.Add(settingsButton);
-            card.Widgets.Add(accountActions);
+            card.Widgets.Add(_saveButton);
             card.Widgets.Add(_savedLabel);
             card.Widgets.Add(_saveErrorLabel);
 
             return card;
+        }
+
+        private VerticalStackPanel BuildDeleteCard()
+        {
+            var deleteHeader = new VerticalStackPanel { Spacing = Metrics.CardHeaderSpacing };
+            deleteHeader.Widgets.Add(LabelFactory.CreateTitle(TextKeys.AccountSettings.DeleteAccountTitle));
+            deleteHeader.Widgets.Add(LabelFactory.CreateHint(TextKeys.AccountSettings.DeleteAccountHint));
+
+            _deleteButton.Click += DeleteButtonOnClick;
+            HorizontalStackPanel deleteRow = PanelFactory.CreateButtonRow();
+            deleteRow.HorizontalAlignment = HorizontalAlignment.Stretch;
+            deleteRow.Widgets.Add(deleteHeader);
+            deleteRow.Widgets.Add(_deleteButton);
+            StackPanel.SetProportionType(deleteHeader, ProportionType.Fill);
+
+            VerticalStackPanel deleteCard = PanelFactory.CreateCard(Sizes.ProfileAvatarCardWidth + Sizes.ProfileAccountCardWidth + Metrics.ColumnSpacing);
+            deleteCard.Widgets.Add(deleteRow);
+            deleteCard.Widgets.Add(_deleteErrorLabel);
+
+            return deleteCard;
         }
 
         private VerticalStackPanel BuildGuestCard()
@@ -198,10 +249,7 @@ namespace Torres.Client.Screens
             LocalizedButton guestCreateAccountButton = ButtonFactory.CreateSecondaryButton(TextKeys.Profile.GuestCreateAccountButton);
             guestLogInButton.Click += GuestLogInButtonOnClick;
             guestCreateAccountButton.Click += GuestCreateAccountButtonOnClick;
-            HorizontalStackPanel guestActions = PanelFactory.CreateButtonRow();
-            guestActions.Widgets.Add(guestLogInButton);
-            guestActions.Widgets.Add(guestCreateAccountButton);
-            card.Widgets.Add(guestActions);
+            card.Widgets.Add(PanelFactory.CreateSharedButtonRow(guestLogInButton, guestCreateAccountButton, Sizes.ProfileAccountCardWidth));
 
             return card;
         }
@@ -224,6 +272,19 @@ namespace Torres.Client.Screens
             }
 
             _savedLabel.Visible |= outcome.IsSaved;
+        }
+
+        private void ShowDeletion(AccountDeletionOutcome deletionOutcome)
+        {
+            if (deletionOutcome.WasDeleted)
+            {
+                WasAccountDeleted = true;
+            }
+            else if (deletionOutcome.ErrorKey is string errorKey)
+            {
+                _deleteErrorLabel.TextKey = errorKey;
+                _deleteErrorLabel.Visible = true;
+            }
         }
 
         private void ShowProfile(ProfileDetails details)
@@ -260,8 +321,18 @@ namespace Torres.Client.Screens
             _avatarMissingLabel.Visible = (_avatarView.PreviewImage is null) && _avatarCache.IsMissing(_avatarView.AvatarReference);
             bool hasChanges = _profileFlow.HasAvatarChange || !string.Equals(_usernameField.Value.Trim(), _profileFlow.SavedUsername, StringComparison.Ordinal);
             _saveButton.Enabled = hasChanges && !_profileFlow.IsSaving;
-            _backToMenuButton.Enabled = !_profileFlow.IsSaveRequestWaiting;
-            _backToRoomButton.Enabled = !_profileFlow.IsSaveRequestWaiting;
+        }
+
+        private void RefreshNavigationControls()
+        {
+            bool isInRoom = _profileFlow.IsInRoom;
+            _backToMenuButton.Visible = !isInRoom;
+            _backToRoomButton.Visible = isInRoom;
+            bool isDeleting = _accountDeletionFlow.IsDeleting;
+            bool canLeave = !_profileFlow.IsSaveRequestWaiting && !isDeleting;
+            _backToMenuButton.Enabled = canLeave;
+            _backToRoomButton.Enabled = canLeave;
+            _deleteButton.Enabled = !isDeleting;
         }
 
         private void HideMessages()
@@ -270,6 +341,7 @@ namespace Torres.Client.Screens
             _usernameErrorLabel.Visible = false;
             _saveErrorLabel.Visible = false;
             _savedLabel.Visible = false;
+            _deleteErrorLabel.Visible = false;
         }
 
         private void AskLogOutConfirmation()
@@ -281,6 +353,18 @@ namespace Torres.Client.Screens
             LocalizedButton stayButton = ButtonFactory.CreateSecondaryButton(TextKeys.Alerts.StayButton);
             stayButton.Click += StayButtonOnClick;
             AddConfirmationButtons(logOutConfirmButton, stayButton);
+        }
+
+        private void AskDeletionConfirmation()
+        {
+            _deleteErrorLabel.Visible = false;
+            ShowConfirmation(TextKeys.Alerts.DeleteAccountTitle, TextKeys.Alerts.DeleteAccountBody);
+
+            LocalizedButton deleteConfirmButton = ButtonFactory.CreateDestructiveButton(TextKeys.Alerts.DeleteConfirmButton);
+            deleteConfirmButton.Click += DeleteConfirmButtonOnClick;
+            LocalizedButton cancelButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.CancelButton);
+            cancelButton.Click += CancelButtonOnClick;
+            AddConfirmationButtons(deleteConfirmButton, cancelButton);
         }
 
         private void ChangeAvatarButtonOnClick(object sender, MyraEventArgs e)
@@ -339,9 +423,21 @@ namespace Torres.Client.Screens
             RequestedScreen = ScreenId.Register;
         }
 
-        private void SettingsButtonOnClick(object sender, MyraEventArgs e)
+        private void DeleteButtonOnClick(object sender, MyraEventArgs e)
         {
-            RequestedScreen = ProfileFlow.FindScreenToOpenSettings();
+            AskDeletionConfirmation();
+        }
+
+        private void DeleteConfirmButtonOnClick(object sender, MyraEventArgs e)
+        {
+            HideConfirmation();
+            _accountDeletionFlow.DeleteAccount();
+            RefreshNavigationControls();
+        }
+
+        private void CancelButtonOnClick(object sender, MyraEventArgs e)
+        {
+            HideConfirmation();
         }
 
         private void BackToMenuButtonOnClick(object sender, MyraEventArgs e)

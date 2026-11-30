@@ -31,6 +31,8 @@ namespace Torres.Client.Flows
 
         internal bool CanEnterAsGuest => !_playerSession.IsGuest;
 
+        internal bool IsGuest => _playerSession.IsGuest;
+
         internal static ScreenId FindScreenToCreateAccount()
         {
             ScreenId nextScreen = ScreenId.Register;
@@ -52,9 +54,9 @@ namespace Torres.Client.Flows
             return nextScreen;
         }
 
-        internal static ScreenId FindScreenToGoBack()
+        internal ScreenId FindScreenToGoBack()
         {
-            ScreenId nextScreen = ScreenId.MainMenu;
+            ScreenId nextScreen = _playerSession.IsGuest ? ScreenId.Profile : ScreenId.MainMenu;
 
             return nextScreen;
         }
@@ -155,6 +157,7 @@ namespace Torres.Client.Flows
             if ((loginResult.Player is not PlayerIdentity player) || string.IsNullOrEmpty(loginResult.SessionToken))
             {
                 _outcome = CreateFailure(TextKeys.Common.ServerErrorTitle);
+
                 return;
             }
 

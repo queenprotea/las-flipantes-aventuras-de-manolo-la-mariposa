@@ -22,6 +22,9 @@ namespace Torres.Client.Scene
         private const float UnchangedDistanceFactor = 1f;
         private const float OrbitCenterHeight = 0f;
         private const float OrbitCenterForward = 1.15f;
+        private const float HalfAngleDivisor = 2f;
+        private const float NarrowestUnwidenedAspectRatio = 1.78f;
+        private const float NoWidening = 1f;
 
         private static readonly Vector3 _orbitCenter = new Vector3(0f, OrbitCenterHeight, OrbitCenterForward);
 
@@ -60,7 +63,9 @@ namespace Torres.Client.Scene
 
         internal static Matrix CreateProjectionMatrix(float aspectRatio)
         {
-            float fieldOfViewRadians = MathHelper.ToRadians(FieldOfViewDegrees);
+            float baseHalfTangent = MathF.Tan(MathHelper.ToRadians(FieldOfViewDegrees) / HalfAngleDivisor);
+            float wideningFactor = MathF.Max(NoWidening, NarrowestUnwidenedAspectRatio / aspectRatio);
+            float fieldOfViewRadians = HalfAngleDivisor * MathF.Atan(baseHalfTangent * wideningFactor);
             Matrix projectionMatrix = Matrix.CreatePerspectiveFieldOfView(
                 fieldOfViewRadians, aspectRatio, NearPlaneDistance, FarPlaneDistance);
 

@@ -36,7 +36,7 @@ namespace Torres.Client.Screens
         private MatchView? _shownMatchView;
 
         internal RoundSummaryScreen(MatchSummaryFlow matchSummaryFlow, MatchPause matchPause, PauseCardFactory pauseCards)
-            : base(TextKeys.RoundSummary.HeaderLabel, true)
+            : base(TextKeys.RoundSummary.HeaderLabel, false)
         {
             _matchSummaryFlow = matchSummaryFlow;
             _matchPause = matchPause;
@@ -161,7 +161,6 @@ namespace Torres.Client.Screens
         private HorizontalStackPanel BuildContinueRow()
         {
             LocalizedButton continueButton = ButtonFactory.CreatePrimaryButton(TextKeys.RoundSummary.ContinueButton);
-            _pauseCards.StylePrimaryPill(continueButton);
             continueButton.Click += ContinueButtonOnClick;
 
             HorizontalStackPanel continueRow = PanelFactory.CreateButtonRow();

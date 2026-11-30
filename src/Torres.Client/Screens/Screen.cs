@@ -14,15 +14,15 @@ namespace Torres.Client.Screens
         private Widget? _rootWidget;
         private VerticalStackPanel? _confirmationPlaceholder;
 
-        protected Screen(string headerKey, bool showsTopBar)
+        protected Screen(string headerKey, bool showsHeader)
         {
             HeaderKey = headerKey;
-            ShowsTopBar = showsTopBar;
+            ShowsHeader = showsHeader;
         }
 
         internal string HeaderKey { get; }
 
-        internal bool ShowsTopBar { get; }
+        internal bool ShowsHeader { get; }
 
         internal ScreenId? RequestedScreen { get; set; }
 
@@ -32,7 +32,13 @@ namespace Torres.Client.Screens
 
         internal bool IsBuilt => _rootWidget is not null;
 
-        internal virtual bool KeepsEscapeKey => false;
+        internal virtual bool UsesMenuLook => false;
+
+        internal virtual bool ShowsAccount => true;
+
+        internal Widget? HeaderActions { get; private set; }
+
+        internal Widget? HeaderLead { get; private protected set; }
 
         protected VerticalStackPanel ConfirmationPlaceholder => _confirmationPlaceholder ??= new VerticalStackPanel
         {
@@ -57,6 +63,14 @@ namespace Torres.Client.Screens
         }
 
         protected abstract Widget Build();
+
+        protected Panel UseMenuFrame(MenuFrame menuFrame)
+        {
+            HeaderActions = menuFrame.HeaderActions;
+            Panel menuLayout = menuFrame.Root;
+
+            return menuLayout;
+        }
 
         protected NoticeBox ShowConfirmation(string titleKey, string bodyKey)
         {

@@ -13,6 +13,7 @@ namespace Torres.Client.UI
         internal const int ChatTabWidth = 34;
         internal const int ChatOverlayWidth = 222;
         internal const int RightColumnSpacing = 16;
+        internal const int RoomPillSpacing = 4;
         internal const int ChatTabHeight = 60;
         internal const int ScoreCircleSize = 26;
         internal const int FlowerClockSize = 48;
@@ -23,7 +24,6 @@ namespace Torres.Client.UI
         internal const int SideColumnWidth = 194;
         internal const int SectionLabelSpacing = 8;
         internal const int PlayerRowSpacing = 8;
-        internal const int PlayerIconSize = 20;
         internal const int PlayerIconWidth = 40;
         internal const int PlayerIconHeight = 20;
         internal const int HandSpacing = 6;
@@ -68,6 +68,5 @@ namespace Torres.Client.UI
 
         internal static Thickness PauseRowPadding { get; } = new Thickness(12, 7);
 
-        internal static Thickness PausePillPadding { get; } = new Thickness(26, 11);
     }
 }

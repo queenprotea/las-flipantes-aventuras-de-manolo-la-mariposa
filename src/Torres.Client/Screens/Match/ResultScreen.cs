@@ -38,7 +38,7 @@ namespace Torres.Client.Screens
         private readonly VerticalStackPanel _scoreRows = new VerticalStackPanel { Spacing = MatchLayout.PauseRowSpacing };
 
         internal ResultScreen(MatchSummaryFlow matchSummaryFlow, MatchPause matchPause, PauseCardFactory pauseCards)
-            : base(TextKeys.Result.HeaderLabel, true)
+            : base(TextKeys.Result.HeaderLabel, false)
         {
             _matchSummaryFlow = matchSummaryFlow;
             _matchPause = matchPause;
@@ -71,8 +71,6 @@ namespace Torres.Client.Screens
 
         protected override Widget Build()
         {
-            LocalizedLabel roomStillOpen = LabelFactory.CreateCenteredHint(TextKeys.Result.RoomStillOpenHint, MatchLayout.ResultCardWidth);
-
             var winnerHeader = new VerticalStackPanel { HorizontalAlignment = HorizontalAlignment.Center };
             winnerHeader.Widgets.Add(_winnerImage);
             winnerHeader.Widgets.Add(_winnerLabel);
@@ -82,7 +80,6 @@ namespace Torres.Client.Screens
             cardContent.Widgets.Add(winnerHeader);
             cardContent.Widgets.Add(BuildTable());
             cardContent.Widgets.Add(BuildBackButton());
-            cardContent.Widgets.Add(roomStillOpen);
             Panel cardLayer = _pauseCards.CreateCardLayer(cardContent, MatchLayout.ResultCardWidth);
 
             return cardLayer;
@@ -173,7 +170,6 @@ namespace Torres.Client.Screens
         private HorizontalStackPanel BuildBackButton()
         {
             LocalizedButton backButton = ButtonFactory.CreatePrimaryButton(TextKeys.Common.BackToRoomButton);
-            _pauseCards.StylePrimaryPill(backButton);
             backButton.Click += BackButtonOnClick;
 
             HorizontalStackPanel resultActions = PanelFactory.CreateButtonRow();

@@ -133,9 +133,9 @@ namespace Torres.Client.Widgets
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             var actionPill = new ActionPill(pillButton, nameLabel, costLabel, unitLabel, actionIcon, actionMode);
-            pillButton.Click += (sender, e) => _chosenMode = actionMode;
-            pillButton.MouseEntered += (sender, e) => _hoveredPill = actionPill;
-            pillButton.MouseLeft += (sender, e) => ForgetHoveredPill(actionPill);
+            pillButton.Click += (clickedButton, clickArguments) => _chosenMode = actionMode;
+            pillButton.MouseEntered += (enteredButton, mouseArguments) => _hoveredPill = actionPill;
+            pillButton.MouseLeft += (leftButton, mouseArguments) => ForgetHoveredPill(actionPill);
 
             return actionPill;
         }

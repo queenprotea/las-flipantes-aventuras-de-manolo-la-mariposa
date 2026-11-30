@@ -57,6 +57,12 @@ namespace Torres.Client
             base.Draw(gameTime);
         }
 
+        protected override void UnloadContent()
+        {
+            MenuLook.ReleaseTextures();
+            base.UnloadContent();
+        }
+
         private void FollowLanguageChange()
         {
             if (_languagePreference.CurrentLanguage.UICultureName == _appliedUICultureName)

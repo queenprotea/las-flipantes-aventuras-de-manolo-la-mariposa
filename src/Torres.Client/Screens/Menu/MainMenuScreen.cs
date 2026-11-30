@@ -1,3 +1,5 @@
+using FontStashSharp.RichText;
+
 using Microsoft.Xna.Framework;
 
 using Myra.Graphics2D;
@@ -18,21 +20,23 @@ namespace Torres.Client.Screens
         private readonly MainMenuFlow _mainMenuFlow;
         private LocalizedButton? _exitButton;
         private LocalizedButton? _languageButton;
-        private LocalizedButton? _roomsButton;
-        private LocalizedButton? _rankingButton;
-        private LocalizedButton? _friendsButton;
-        private LocalizedButton? _invitationsButton;
-        private LocalizedButton? _historyButton;
+        private Button? _roomsButton;
+        private Button? _rankingButton;
+        private Button? _friendsButton;
+        private Button? _invitationsButton;
+        private Button? _historyButton;
         private Label? _invitationsMark;
         private NoticeBox? _noticeBox;
         private int? _shownInvitationsRevision;
 
         internal MainMenuScreen(LanguagePreference languagePreference, MainMenuFlow mainMenuFlow)
-            : base(TextKeys.MainMenu.HeaderLabel, true)
+            : base(TextKeys.Common.GameName, true)
         {
             _languagePreference = languagePreference;
             _mainMenuFlow = mainMenuFlow;
         }
+
+        internal override bool UsesMenuLook => true;
 
         internal bool WasExitRequested { get; private set; }
 
@@ -76,74 +80,131 @@ namespace Torres.Client.Screens
 
         protected override Widget Build()
         {
-            HorizontalStackPanel columns = PanelFactory.CreateColumns();
-            columns.Spacing = Metrics.MenuRowSpacing;
-            columns.Widgets.Add(BuildMenuList());
-            columns.Widgets.Add(PanelFactory.CreateAmbiencePanel());
-            StackPanel.SetProportionType(columns.Widgets[1], ProportionType.Fill);
-
-            return columns;
-        }
-
-        private static LocalizedButton CreateMenuItem(string textKey, bool isAvailable)
-        {
-            LocalizedButton menuItem = CreateMenuButton(textKey, isAvailable);
-            menuItem.SetTrailingMark(DisplaySymbols.MenuChevron, Theme.MutedInk);
-
-            return menuItem;
-        }
-
-        private static LocalizedButton CreateMenuButton(string textKey, bool isAvailable)
-        {
-            var menuButton = new LocalizedButton(textKey)
+            var menuContent = new Panel
             {
-                LabelColor = isAvailable ? Theme.Ink : Theme.MutedInk,
-                LabelFont = Fonts.MenuItem,
-                Padding = Metrics.MenuItemPadding,
-                Background = null,
-                OverBackground = isAvailable ? Theme.MintTintBrush : null,
-                PressedBackground = isAvailable ? Theme.MintTintBrush : null,
-                Border = null,
-                BorderThickness = new Thickness(0),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch,
+            };
+            Panel ambiencePanel = PanelFactory.CreateAmbiencePanel();
+            ambiencePanel.Margin = MenuLayout.AmbienceMargin;
+            menuContent.Widgets.Add(ambiencePanel);
+            menuContent.Widgets.Add(BuildCardRow());
+
+            _noticeBox = new NoticeBox
+            {
+                Width = Metrics.NoticeWidth,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top,
+            };
+            menuContent.Widgets.Add(_noticeBox);
+
+            var menuFrame = new MenuFrame(menuContent, false);
+            menuFrame.AddSideAction(BuildLanguageButton());
+            _exitButton = ButtonFactory.CreateDestructiveButton(TextKeys.MainMenu.ExitButton);
+            _exitButton.Click += ExitButtonOnClick;
+            menuFrame.AddSideAction(_exitButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
+
+            return menuLayout;
+        }
+
+        private static Panel CreateMenuCardContent(MenuCardLook cardLook)
+        {
+            Color inkColor = cardLook.IsFeatured ? Theme.MintInk : Theme.Ink;
+            var cardSymbol = new Label
+            {
+                Text = cardLook.Symbol,
+                Font = Fonts.Heading,
+                TextColor = inkColor,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var symbolCircle = new Panel
+            {
+                Width = MenuLayout.MenuCardIconSize,
+                Height = MenuLayout.MenuCardIconSize,
+                Background = MenuLook.GetTextures().MenuIconBrush,
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            symbolCircle.Widgets.Add(cardSymbol);
+
+            var cardLabel = new LocalizedLabel(cardLook.TextKey)
+            {
+                Font = Fonts.Body,
+                TextColor = inkColor,
+                HorizontalAlignment = HorizontalAlignment.Center,
             };
 
-            return menuButton;
+            var cardCenter = new VerticalStackPanel
+            {
+                Spacing = MenuLayout.MenuCardContentSpacing,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            cardCenter.Widgets.Add(symbolCircle);
+            cardCenter.Widgets.Add(cardLabel);
+
+            var cardStripe = new Panel
+            {
+                Height = MenuLayout.MenuCardStripeHeight,
+                Background = cardLook.StripeBrush,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Bottom,
+            };
+
+            var cardContent = new Panel
+            {
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch,
+            };
+            cardContent.Widgets.Add(cardCenter);
+            cardContent.Widgets.Add(cardStripe);
+
+            return cardContent;
         }
 
-        private static void ApplyAvailability(LocalizedButton? menuItem, bool isAvailable)
+        private static Button CreateMenuCard(MenuCardLook cardLook, Widget? cornerBadge)
         {
-            if (menuItem is null)
+            Panel cardContent = CreateMenuCardContent(cardLook);
+            if (cornerBadge is not null)
+            {
+                cardContent.Widgets.Add(cornerBadge);
+            }
+
+            VolumeTextures volumeTextures = MenuLook.GetTextures();
+            IBrush restingBrush = cardLook.IsFeatured ? volumeTextures.FeaturedCardBrush : volumeTextures.CardBrush;
+            IBrush hoveredBrush = cardLook.IsFeatured ? volumeTextures.FeaturedCardBrush : volumeTextures.HoveredPillBrush;
+            var menuCard = new Button
+            {
+                Content = cardContent,
+                Width = MenuLayout.MenuCardWidth,
+                Height = MenuLayout.MenuCardHeight,
+                Padding = MenuLayout.MenuCardPadding,
+                Background = restingBrush,
+                OverBackground = hoveredBrush,
+                PressedBackground = hoveredBrush,
+                DisabledBackground = volumeTextures.CardBrush,
+                VerticalAlignment = VerticalAlignment.Bottom,
+            };
+
+            return menuCard;
+        }
+
+        private static void ApplyAvailability(Button? menuCard, bool isAvailable)
+        {
+            if (menuCard is null)
             {
                 return;
             }
 
-            menuItem.Enabled = isAvailable;
-            menuItem.LabelColor = isAvailable ? Theme.Ink : Theme.MutedInk;
-            menuItem.OverBackground = isAvailable ? Theme.MintTintBrush : null;
-            menuItem.PressedBackground = isAvailable ? Theme.MintTintBrush : null;
-        }
-
-        private static Panel BuildSeparator()
-        {
-            var separatorPanel = new Panel
-            {
-                Padding = new Thickness(Metrics.MenuSeparatorInset, Metrics.MenuSeparatorSpacing),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-            };
-            separatorPanel.Widgets.Add(PanelFactory.CreateDivider());
-
-            return separatorPanel;
+            menuCard.Enabled = isAvailable;
+            menuCard.Opacity = isAvailable ? MenuLayout.AvailableCardOpacity : MenuLayout.UnavailableCardOpacity;
         }
 
         private static string FormatInvitationCount(int invitationCount)
         {
             string countText = DisplayFormats.FormatInteger(invitationCount);
-            if (invitationCount == 0)
-            {
-                countText = DisplaySymbols.MenuChevron;
-            }
-            else if (invitationCount > MostInvitationsCounted)
+            if (invitationCount > MostInvitationsCounted)
             {
                 countText = DisplaySymbols.CountOverflow;
             }
@@ -161,7 +222,7 @@ namespace Torres.Client.Screens
 
             int invitationCount = _mainMenuFlow.CountInvitations();
             _invitationsMark.Text = FormatInvitationCount(invitationCount);
-            _invitationsMark.TextColor = invitationCount == 0 ? Theme.MutedInk : Theme.MintInk;
+            _invitationsMark.Visible = invitationCount > 0;
         }
 
         private void FollowSession()
@@ -172,59 +233,56 @@ namespace Torres.Client.Screens
             ApplyAvailability(_historyButton, canUseAccountFeatures);
         }
 
-        private VerticalStackPanel BuildMenuList()
+        private HorizontalStackPanel BuildCardRow()
         {
-            var menuList = new VerticalStackPanel
+            var cardRow = new HorizontalStackPanel
             {
-                Width = Sizes.MenuListWidth,
-                VerticalAlignment = VerticalAlignment.Top,
+                Spacing = MenuLayout.MenuCardSpacing,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom,
             };
-            _noticeBox = new NoticeBox();
-            menuList.Widgets.Add(_noticeBox);
 
-            _roomsButton = CreateMenuItem(TextKeys.MainMenu.RoomsButton, true);
+            _roomsButton = CreateMenuCard(new MenuCardLook(TextKeys.MainMenu.RoomsButton, DisplaySymbols.RoomsMark, Theme.ChosenActionLineBrush, true), null);
             _roomsButton.Click += RoomsButtonOnClick;
-            menuList.Widgets.Add(_roomsButton);
-            _invitationsButton = CreateMenuButton(TextKeys.MainMenu.InvitationsButton, true);
-            _invitationsMark = _invitationsButton.SetTrailingMark(DisplaySymbols.MenuChevron, Theme.MutedInk);
+            cardRow.Widgets.Add(_roomsButton);
+            _invitationsButton = CreateMenuCard(new MenuCardLook(TextKeys.MainMenu.InvitationsButton, DisplaySymbols.InvitationsMark, Theme.LavenderLineBrush, false), BuildInvitationsMark());
             _invitationsButton.Click += InvitationsButtonOnClick;
-            menuList.Widgets.Add(_invitationsButton);
-            _friendsButton = CreateMenuItem(TextKeys.MainMenu.FriendsButton, true);
+            cardRow.Widgets.Add(_invitationsButton);
+            _friendsButton = CreateMenuCard(new MenuCardLook(TextKeys.MainMenu.FriendsButton, DisplaySymbols.FriendsMark, Theme.BlushBrush, false), null);
             _friendsButton.Click += FriendsButtonOnClick;
-            menuList.Widgets.Add(_friendsButton);
-            _historyButton = CreateMenuItem(TextKeys.MainMenu.HistoryButton, true);
+            cardRow.Widgets.Add(_friendsButton);
+            _historyButton = CreateMenuCard(new MenuCardLook(TextKeys.MainMenu.HistoryButton, DisplaySymbols.HistoryMark, Theme.ButterLineBrush, false), null);
             _historyButton.Click += HistoryButtonOnClick;
-            menuList.Widgets.Add(_historyButton);
-            _rankingButton = CreateMenuItem(TextKeys.MainMenu.RankingButton, true);
+            cardRow.Widgets.Add(_historyButton);
+            _rankingButton = CreateMenuCard(new MenuCardLook(TextKeys.MainMenu.RankingButton, DisplaySymbols.RankingMark, Theme.MintLineBrush, false), null);
             _rankingButton.Click += RankingButtonOnClick;
-            menuList.Widgets.Add(_rankingButton);
+            cardRow.Widgets.Add(_rankingButton);
 
-            menuList.Widgets.Add(BuildSeparator());
+            return cardRow;
+        }
 
-            _exitButton = CreateMenuItem(TextKeys.MainMenu.ExitButton, true);
-            _exitButton.Click += ExitButtonOnClick;
-            menuList.Widgets.Add(_exitButton);
+        private Label BuildInvitationsMark()
+        {
+            var invitationsMark = new Label
+            {
+                Width = MenuLayout.MenuCardBadgeSize,
+                Height = MenuLayout.MenuCardBadgeSize,
+                Font = Fonts.Small,
+                TextColor = Theme.BlushInk,
+                Background = MenuLook.GetTextures().MenuBadgeBrush,
+                TextAlign = TextHorizontalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Visible = false,
+            };
+            _invitationsMark = invitationsMark;
 
-            menuList.Widgets.Add(BuildLanguageButton());
-
-            return menuList;
+            return invitationsMark;
         }
 
         private LocalizedButton BuildLanguageButton()
         {
-            _languageButton = new LocalizedButton(TextKeys.MainMenu.LanguageButton)
-            {
-                LabelColor = Theme.SoftInk,
-                LabelFont = Fonts.Control,
-                Padding = Metrics.ListItemPadding,
-                Background = Theme.SurfaceAltBrush,
-                OverBackground = Theme.SurfaceAltBrush,
-                PressedBackground = Theme.SurfaceAltBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, Metrics.ListSpacing, 0, 0),
-            };
+            _languageButton = ButtonFactory.CreateSecondaryButton(TextKeys.MainMenu.LanguageButton);
             _languageButton.TextArgumentKey = _languagePreference.CurrentLanguage.NameKey;
             _languageButton.RefreshText();
             _languageButton.Click += LanguageButtonOnClick;

@@ -28,6 +28,8 @@ namespace Torres.Client.Screens
             _startupFlow = startupFlow;
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal bool WasExitRequested { get; private set; }
 
         internal override void Update(GameTime gameTime)
@@ -54,7 +56,7 @@ namespace Torres.Client.Screens
             _statusLabel = new LocalizedLabel(TextKeys.Startup.ConnectingStatus)
             {
                 Font = Fonts.Body,
-                TextColor = Theme.MutedInk,
+                TextColor = Theme.BoardSoftInk,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, StatusSpacing, 0, 0),
             };
@@ -69,7 +71,10 @@ namespace Torres.Client.Screens
             startupLayout.Widgets.Add(_statusLabel);
             startupLayout.Widgets.Add(_failureNotice);
 
-            return startupLayout;
+            var menuFrame = new MenuFrame(startupLayout, true);
+            Panel menuLayout = UseMenuFrame(menuFrame);
+
+            return menuLayout;
         }
 
         private VerticalStackPanel BuildFailureNotice()

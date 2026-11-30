@@ -41,14 +41,6 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_FindScreenToOpenSettings_FromTheProfile_ReturnsAccountSettings()
-        {
-            ScreenId nextScreen = ProfileFlow.FindScreenToOpenSettings();
-
-            Assert.Equal(ScreenId.AccountSettings, nextScreen);
-        }
-
-        [Fact]
         public void Test_TakeOutcome_AfterOpening_ShowsTheUsernameOfTheSession()
         {
             _profileFlow.Open();

@@ -30,7 +30,7 @@ namespace Torres.Client.Screens
         private readonly LocalizedButton _retryButton = ButtonFactory.CreatePrimaryButton(TextKeys.Disconnection.RetryButton);
 
         internal DisconnectionScreen(DisconnectionFlow disconnectionFlow, MatchPause matchPause, PauseCardFactory pauseCards)
-            : base(TextKeys.Disconnection.HeaderLabel, true)
+            : base(TextKeys.Disconnection.HeaderLabel, false)
         {
             _disconnectionFlow = disconnectionFlow;
             _matchPause = matchPause;
@@ -123,8 +123,6 @@ namespace Torres.Client.Screens
         private HorizontalStackPanel BuildActions()
         {
             LocalizedButton exitButton = ButtonFactory.CreateSecondaryButton(TextKeys.Disconnection.ExitMatchButton);
-            _pauseCards.StyleSecondaryPill(exitButton);
-            _pauseCards.StylePrimaryPill(_retryButton);
             exitButton.Click += ExitButtonOnClick;
             HorizontalStackPanel actionButtons = PanelFactory.CreateButtonRow();
             actionButtons.HorizontalAlignment = HorizontalAlignment.Center;

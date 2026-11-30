@@ -24,7 +24,7 @@ namespace Torres.Client.Localization
             Spacing = Metrics.FieldLabelSpacing;
 
             _label.Font = Fonts.Label;
-            _label.TextColor = Theme.MutedInk;
+            _label.TextColor = Theme.SoftInk;
 
             _limitNotice.Font = Fonts.Small;
             _limitNotice.TextColor = Theme.BlushInk;
@@ -35,10 +35,10 @@ namespace Torres.Client.Localization
             Box.Font = Fonts.Control;
             Box.TextColor = Theme.Ink;
             Box.Padding = Metrics.InputPadding;
-            Box.Background = Theme.SurfaceSunkenBrush;
-            Box.FocusedBackground = Theme.SurfaceBrush;
-            Box.Border = Theme.StrongLineBrush;
-            Box.BorderThickness = Sizes.Border;
+            VolumeTextures volumeTextures = MenuLook.GetTextures();
+            Box.Background = volumeTextures.FieldBrush;
+            Box.FocusedBackground = volumeTextures.FocusedFieldBrush;
+            Box.Border = null;
             Box.HorizontalAlignment = HorizontalAlignment.Stretch;
             Box.TextChanged += BoxOnTextChanged;
             Box.LimitReached += BoxOnLimitReached;

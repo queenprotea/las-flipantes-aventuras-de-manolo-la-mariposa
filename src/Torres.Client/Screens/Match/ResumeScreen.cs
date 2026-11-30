@@ -25,7 +25,7 @@ namespace Torres.Client.Screens
         private MatchView? _shownMatchView;
 
         internal ResumeScreen(ResumeFlow resumeFlow, MatchPause matchPause, PauseCardFactory pauseCards)
-            : base(TextKeys.Resume.HeaderLabel, true)
+            : base(TextKeys.Resume.HeaderLabel, false)
         {
             _resumeFlow = resumeFlow;
             _matchPause = matchPause;

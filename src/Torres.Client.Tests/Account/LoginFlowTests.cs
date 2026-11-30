@@ -123,7 +123,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_FindScreenToGoBack_FromTheLogin_ReturnsMainMenu()
         {
-            ScreenId nextScreen = LoginFlow.FindScreenToGoBack();
+            ScreenId nextScreen = _loginFlow.FindScreenToGoBack();
 
             Assert.Equal(ScreenId.MainMenu, nextScreen);
         }

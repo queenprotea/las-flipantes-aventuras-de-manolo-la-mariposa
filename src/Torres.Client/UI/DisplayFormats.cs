@@ -9,7 +9,6 @@ namespace Torres.Client.UI
     {
         private const string ThousandsSeparatedPattern = "N0";
         private const string ClockPattern = "{0}:{1:00}";
-        private const string ActionCostPattern = "· {0}";
         private const string PointsPreviewPattern = "{0} → {1}";
         private const string LabeledCountPattern = ": {0}";
         private const int SecondsPerMinute = 60;
@@ -47,13 +46,6 @@ namespace Torres.Client.UI
             }
 
             return butterflyText;
-        }
-
-        internal static string FormatActionCost(int actionPointCost)
-        {
-            string costText = string.Format(CultureInfo.CurrentCulture, ActionCostPattern, actionPointCost);
-
-            return costText;
         }
 
         internal static string FormatPointsPreview(int currentPoints, int remainingPoints)

@@ -198,6 +198,16 @@ namespace Torres.Client.Tests
             Assert.Contains(CloseSessionCall, _gameSessionConnection.CalledMethods);
         }
 
+        [Fact]
+        public void Test_FindScreenToCancel_AsAGuest_ReturnsProfile()
+        {
+            _playerSession.StartAsGuest(SampleClients.GuestAlias);
+
+            ScreenId nextScreen = _registerFlow.FindScreenToCancel();
+
+            Assert.Equal(ScreenId.Profile, nextScreen);
+        }
+
         private void RequestCodeWith(RegistrationResult requestResult)
         {
             _accountConnection.RequestRegistrationCodeReply = Task.FromResult(requestResult);

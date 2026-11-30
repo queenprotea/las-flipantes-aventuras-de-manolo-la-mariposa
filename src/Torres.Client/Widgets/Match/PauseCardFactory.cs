@@ -18,17 +18,11 @@ namespace Torres.Client.Widgets
     {
         private readonly VolumeTextures _volumeTextures;
         private readonly FigureIcons _figureIcons;
-        private readonly PillStyle _primaryPillStyle;
-        private readonly PillStyle _secondaryPillStyle;
-        private readonly PillStyle _destructivePillStyle;
 
         internal PauseCardFactory(VolumeTextures volumeTextures, FigureIcons figureIcons)
         {
             _volumeTextures = volumeTextures;
             _figureIcons = figureIcons;
-            _primaryPillStyle = new PillStyle(volumeTextures.ChosenPillBrush, volumeTextures.ChosenPillBrush, Theme.Surface);
-            _secondaryPillStyle = new PillStyle(volumeTextures.PillBrush, volumeTextures.HoveredPillBrush, Theme.Ink);
-            _destructivePillStyle = new PillStyle(volumeTextures.PillBrush, volumeTextures.PillBrush, Theme.BlushInk);
         }
 
         internal static LocalizedLabel CreateHeaderCell(string textKey)
@@ -155,32 +149,6 @@ namespace Torres.Client.Widgets
             totalCell.Widgets.Add(totalCircle);
 
             return totalCell;
-        }
-
-        internal void StylePrimaryPill(LocalizedButton pillButton)
-        {
-            StylePill(pillButton, _primaryPillStyle);
-            pillButton.DisabledBackground = _volumeTextures.HoveredPillBrush;
-        }
-
-        internal void StyleSecondaryPill(LocalizedButton pillButton)
-        {
-            StylePill(pillButton, _secondaryPillStyle);
-        }
-
-        internal void StyleDestructivePill(LocalizedButton pillButton)
-        {
-            StylePill(pillButton, _destructivePillStyle);
-        }
-
-        private static void StylePill(LocalizedButton pillButton, PillStyle pillStyle)
-        {
-            pillButton.Background = pillStyle.RestingBrush;
-            pillButton.OverBackground = pillStyle.HoveredBrush;
-            pillButton.PressedBackground = pillStyle.HoveredBrush;
-            pillButton.Border = null;
-            pillButton.Padding = MatchLayout.PausePillPadding;
-            pillButton.LabelColor = pillStyle.LabelColor;
         }
     }
 }

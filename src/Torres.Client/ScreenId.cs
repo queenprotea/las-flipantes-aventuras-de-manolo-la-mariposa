@@ -15,9 +15,7 @@ namespace Torres.Client
         GuestAccess,
 
         Profile,
-
-        AccountSettings,
-
+        
         Language,
 
         Rooms,

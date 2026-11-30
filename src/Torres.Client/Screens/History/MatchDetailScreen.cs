@@ -62,6 +62,8 @@ namespace Torres.Client.Screens
             _failureNotice = PanelFactory.CreateFailureNotice(retryButton);
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal override void Open()
         {
             _matchPlaceholder.Widgets.Clear();
@@ -71,6 +73,7 @@ namespace Torres.Client.Screens
             if (!canShowMatch)
             {
                 RequestedScreen = ScreenId.History;
+
                 return;
             }
 
@@ -98,18 +101,17 @@ namespace Torres.Client.Screens
 
         protected override Widget Build()
         {
-            VerticalStackPanel page = PanelFactory.CreatePage();
-
             VerticalStackPanel card = PanelFactory.CreateCard(CardWidth);
-            card.HorizontalAlignment = HorizontalAlignment.Left;
+            card.HorizontalAlignment = HorizontalAlignment.Center;
             card.Widgets.Add(_loadingLabel);
             card.Widgets.Add(_matchPlaceholder);
             card.Widgets.Add(_failureNotice);
-            card.Widgets.Add(BuildBackButton());
 
-            page.Widgets.Add(card);
+            var menuFrame = new MenuFrame(card, true);
+            menuFrame.AddHeaderButton(BuildBackButton());
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private void FollowDetailStart(bool isStarted)
@@ -332,7 +334,6 @@ namespace Torres.Client.Screens
         private LocalizedButton BuildBackButton()
         {
             LocalizedButton backToHistoryButton = ButtonFactory.CreateSecondaryButton(TextKeys.MatchDetail.BackToHistoryButton);
-            backToHistoryButton.HorizontalAlignment = HorizontalAlignment.Left;
             backToHistoryButton.Click += BackToHistoryButtonOnClick;
 
             return backToHistoryButton;

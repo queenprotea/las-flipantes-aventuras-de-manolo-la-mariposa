@@ -38,7 +38,7 @@ namespace Torres.Client.Screens
         private double _secondsShown;
 
         internal MatchPreparationScreen(MatchSummaryFlow matchSummaryFlow, MatchPause matchPause, PauseCardFactory pauseCards)
-            : base(TextKeys.MatchPreparation.HeaderLabel, true)
+            : base(TextKeys.MatchPreparation.HeaderLabel, false)
         {
             _matchSummaryFlow = matchSummaryFlow;
             _matchPause = matchPause;

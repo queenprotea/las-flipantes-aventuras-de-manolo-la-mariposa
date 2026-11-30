@@ -50,12 +50,13 @@ namespace Torres.Client.Screens
         };
         private readonly Panel _instructionPill;
         private readonly MatchTableFrame _tableFrame;
+        private readonly RoomCodePill _roomPill;
 
         private MatchView? _shownMatchView;
         private TimeSpan _shownStepTime;
 
         internal InitialPlacementScreen(GraphicsDevice graphicsDevice, InitialPlacementFlow initialPlacementFlow, ForfeitFlow forfeitFlow, ChatFlow chatFlow, DoomLauncher doomLauncher, MatchPause matchPause)
-            : base(TextKeys.InitialPlacement.HeaderLabel, true)
+            : base(TextKeys.InitialPlacement.HeaderLabel, false)
         {
             _initialPlacementFlow = initialPlacementFlow;
             _doomLauncher = doomLauncher;
@@ -65,6 +66,7 @@ namespace Torres.Client.Screens
             _figureIcons = matchPause.FigureIcons;
             _volumeTextures = matchPause.VolumeTextures;
             _tableFrame = new MatchTableFrame(_volumeTextures, _chatSection.Root, _noticeBox);
+            _roomPill = new RoomCodePill(_volumeTextures);
             _playersBar = new MatchPlayersBarView(_figureIcons, _volumeTextures);
             _flowerClock = new FlowerClock(_volumeTextures) { VerticalAlignment = VerticalAlignment.Center };
             _instructionPill = _tableFrame.CreateHintPill(_instructionLabel);
@@ -76,6 +78,7 @@ namespace Torres.Client.Screens
             _forfeitSection.Reset();
             _chatSection.Open();
             _shownMatchView = null;
+            _roomPill.ShowRoomCode(_initialPlacementFlow.RoomCode);
             RequestedScreen = _initialPlacementFlow.Open();
         }
 
@@ -193,18 +196,24 @@ namespace Torres.Client.Screens
                 Background = _volumeTextures.CardBrush,
             };
             turnOrderCard.Widgets.Add(PanelFactory.CreateGameSection(TextKeys.InitialPlacement.TurnOrderLabel, _turnOrderPanel));
-            _forfeitSection.Root.HorizontalAlignment = HorizontalAlignment.Right;
-            var rightColumn = new VerticalStackPanel
+            var actionColumn = new VerticalStackPanel
             {
                 Spacing = MatchLayout.RightColumnSpacing,
                 Width = MatchLayout.ActionColumnWidth,
                 HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            actionColumn.Widgets.Add(turnOrderCard);
+            actionColumn.Widgets.Add(_tableFrame.ChatTabButton);
+
+            var rightColumn = new VerticalStackPanel
+            {
+                Spacing = MatchLayout.RightColumnSpacing,
+                HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = MatchLayout.RightColumnMargin,
             };
-            rightColumn.Widgets.Add(_forfeitSection.Root);
-            rightColumn.Widgets.Add(turnOrderCard);
-            rightColumn.Widgets.Add(_tableFrame.ChatTabButton);
+            rightColumn.Widgets.Add(_roomPill.CreateForfeitRow(_forfeitSection.Root));
+            rightColumn.Widgets.Add(actionColumn);
 
             return rightColumn;
         }

@@ -15,6 +15,7 @@ namespace Torres.Client.Widgets
     internal static class PanelFactory
     {
         private const int FailureNoticeTopSpacing = 14;
+        private const int ButtonsPerSharedRow = 2;
 
         internal static VerticalStackPanel CreatePage()
         {
@@ -45,10 +46,8 @@ namespace Torres.Client.Widgets
             {
                 Spacing = Metrics.FieldSpacing,
                 Width = width,
-                Padding = Metrics.CardPadding,
-                Background = Theme.SurfaceBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
+                Padding = MenuLayout.RoundedCardPadding,
+                Background = MenuLook.GetTextures().CardBrush,
                 VerticalAlignment = VerticalAlignment.Top,
             };
 
@@ -71,15 +70,20 @@ namespace Torres.Client.Widgets
             return buttonRow;
         }
 
-        internal static VerticalStackPanel CreateWrappedButtonRow()
+        internal static HorizontalStackPanel CreateSharedButtonRow(LocalizedButton firstButton, LocalizedButton secondButton, int cardWidth)
         {
-            var wrappedButtonRow = new VerticalStackPanel
-            {
-                Spacing = Metrics.ButtonSpacing,
-                HorizontalAlignment = HorizontalAlignment.Left,
-            };
+            int rowWidth = cardWidth - MenuLayout.RoundedCardPadding.Left - MenuLayout.RoundedCardPadding.Right;
+            int buttonWidth = (rowWidth - Metrics.ButtonSpacing) / ButtonsPerSharedRow;
+            firstButton.Width = buttonWidth;
+            firstButton.LabelAlignment = HorizontalAlignment.Center;
+            secondButton.Width = buttonWidth;
+            secondButton.LabelAlignment = HorizontalAlignment.Center;
 
-            return wrappedButtonRow;
+            HorizontalStackPanel sharedRow = CreateButtonRow();
+            sharedRow.Widgets.Add(firstButton);
+            sharedRow.Widgets.Add(secondButton);
+
+            return sharedRow;
         }
 
         internal static HorizontalStackPanel CreateBackBar(LocalizedButton backButton)
@@ -113,74 +117,13 @@ namespace Torres.Client.Widgets
             var ambiencePanel = new Panel
             {
                 Background = Theme.MintTintBrush,
-                Border = Theme.LineBrush,
+                Border = Theme.MintLineBrush,
                 BorderThickness = Sizes.Border,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Stretch,
             };
 
             return ambiencePanel;
-        }
-
-        internal static Panel CreateAvatar()
-        {
-            var avatar = new Panel
-            {
-                Width = Sizes.LargeAvatarSize,
-                Height = Sizes.LargeAvatarSize,
-                Background = Theme.MintAltBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
-                HorizontalAlignment = HorizontalAlignment.Center,
-            };
-
-            return avatar;
-        }
-
-        internal static HorizontalStackPanel CreateListItem()
-        {
-            var listItem = new HorizontalStackPanel
-            {
-                Spacing = Metrics.ListItemSpacing,
-                Padding = Metrics.ListItemPadding,
-                Background = Theme.SurfaceBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
-            };
-
-            return listItem;
-        }
-
-        internal static Panel CreateSmallAvatar(IBrush avatarBackground)
-        {
-            var smallAvatar = new Panel
-            {
-                Width = Sizes.SmallAvatarSize,
-                Height = Sizes.SmallAvatarSize,
-                Background = avatarBackground,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-
-            return smallAvatar;
-        }
-
-        internal static Panel CreateChip(LocalizedLabel chipLabel, IBrush chipBackground, IBrush chipBorder)
-        {
-            chipLabel.Font = Fonts.Label;
-
-            var chipPanel = new Panel
-            {
-                Padding = Metrics.ChipPadding,
-                Background = chipBackground,
-                Border = chipBorder,
-                BorderThickness = Sizes.Border,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            chipPanel.Widgets.Add(chipLabel);
-
-            return chipPanel;
         }
 
         internal static VerticalStackPanel CreateGameSection(string labelKey, Widget sectionContent)
@@ -227,14 +170,26 @@ namespace Torres.Client.Widgets
             return seatSwatch;
         }
 
+        internal static Panel CreateSheet(Widget sheetContent)
+        {
+            var sheet = new Panel
+            {
+                Padding = MenuLayout.RoundedCardPadding,
+                Background = MenuLook.GetTextures().CardBrush,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch,
+            };
+            sheet.Widgets.Add(sheetContent);
+
+            return sheet;
+        }
+
         internal static Panel CreateItemCard(Widget itemContent)
         {
             var itemCard = new Panel
             {
                 Padding = Metrics.ListItemPadding,
-                Background = Theme.SurfaceAltBrush,
-                Border = Theme.LineBrush,
-                BorderThickness = Sizes.Border,
+                Background = MenuLook.GetTextures().CardBrush,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             itemCard.Widgets.Add(itemContent);
@@ -242,23 +197,40 @@ namespace Torres.Client.Widgets
             return itemCard;
         }
 
+        internal static Panel CreateTintedItemCard(Widget itemContent)
+        {
+            Panel tintedItemCard = CreateItemCard(itemContent);
+            tintedItemCard.Background = MenuLook.GetTextures().TintedCardBrush;
+
+            return tintedItemCard;
+        }
+
         internal static Panel CreateStatusBadge(string textKey)
         {
-            var statusBadge = new Panel
-            {
-                Padding = Metrics.PillButtonPadding,
-                Background = Theme.MintTintBrush,
-                Border = Theme.MintLineBrush,
-                BorderThickness = Sizes.Border,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
+            Panel statusBadge = CreateBadge(MenuLook.GetTextures().BadgeBrush);
             statusBadge.Widgets.Add(new LocalizedLabel(textKey)
             {
                 Font = Fonts.Small,
                 TextColor = Theme.MintInk,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
             });
 
             return statusBadge;
+        }
+
+        internal static Panel CreateNeutralBadge(string textKey)
+        {
+            Panel neutralBadge = CreateBadge(MenuLook.GetTextures().NeutralBadgeBrush);
+            neutralBadge.Widgets.Add(new LocalizedLabel(textKey)
+            {
+                Font = Fonts.Small,
+                TextColor = Theme.SoftInk,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+
+            return neutralBadge;
         }
 
         internal static HorizontalStackPanel CreateConnectionStatusRow(bool isOnline)
@@ -289,6 +261,16 @@ namespace Torres.Client.Widgets
 
         internal static VerticalStackPanel CreateEmptyState(string titleKey, string hintKey)
         {
+            VerticalStackPanel emptyState = CreateEmptyState(titleKey);
+            LocalizedLabel hint = LabelFactory.CreateBoardHint(hintKey);
+            hint.TextAlign = TextHorizontalAlignment.Center;
+            emptyState.Widgets.Add(hint);
+
+            return emptyState;
+        }
+
+        internal static VerticalStackPanel CreateEmptyState(string titleKey)
+        {
             var emptyState = new VerticalStackPanel
             {
                 Spacing = Metrics.FieldSpacing,
@@ -300,10 +282,6 @@ namespace Torres.Client.Widgets
             LocalizedLabel title = LabelFactory.CreateTitle(titleKey);
             title.TextAlign = TextHorizontalAlignment.Center;
             emptyState.Widgets.Add(title);
-
-            LocalizedLabel hint = LabelFactory.CreateHint(hintKey);
-            hint.TextAlign = TextHorizontalAlignment.Center;
-            emptyState.Widgets.Add(hint);
 
             return emptyState;
         }
@@ -349,6 +327,18 @@ namespace Torres.Client.Widgets
             failureNotice.Widgets.Add(retryButton);
 
             return failureNotice;
+        }
+
+        private static Panel CreateBadge(IBrush badgeBackground)
+        {
+            var badge = new Panel
+            {
+                Padding = Metrics.PillButtonPadding,
+                Background = badgeBackground,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+
+            return badge;
         }
     }
 }

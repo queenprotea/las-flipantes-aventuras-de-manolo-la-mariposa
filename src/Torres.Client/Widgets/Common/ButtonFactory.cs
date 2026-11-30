@@ -1,6 +1,5 @@
-using Microsoft.Xna.Framework;
-
 using Myra.Graphics2D;
+using Myra.Graphics2D.UI;
 
 using Torres.Client.Localization;
 using Torres.Client.UI;
@@ -11,55 +10,35 @@ namespace Torres.Client.Widgets
     {
         internal static LocalizedButton CreatePrimaryButton(string textKey)
         {
-            LocalizedButton primaryButton = ButtonFactory.CreateBaseButton(textKey, Theme.MintInk);
-            primaryButton.Background = Theme.MintBrush;
-            primaryButton.OverBackground = Theme.MintAltBrush;
-            primaryButton.PressedBackground = Theme.MintAltBrush;
-            primaryButton.Border = Theme.MintLineBrush;
+            LocalizedButton primaryButton = CreateBaseButton(textKey);
+            MenuButtonLook.ApplyPrimary(primaryButton);
 
             return primaryButton;
         }
 
         internal static LocalizedButton CreateSecondaryButton(string textKey)
         {
-            LocalizedButton secondaryButton = ButtonFactory.CreateBaseButton(textKey, Theme.Ink);
-            secondaryButton.Background = Theme.SurfaceBrush;
-            secondaryButton.OverBackground = Theme.SurfaceSunkenBrush;
-            secondaryButton.PressedBackground = Theme.SurfaceSunkenBrush;
-            secondaryButton.Border = Theme.StrongLineBrush;
+            LocalizedButton secondaryButton = CreateBaseButton(textKey);
+            MenuButtonLook.ApplySecondary(secondaryButton);
 
             return secondaryButton;
         }
 
         internal static LocalizedButton CreateSmallSecondaryButton(string textKey)
         {
-            LocalizedButton smallSecondaryButton = ButtonFactory.CreateSecondaryButton(textKey);
+            LocalizedButton smallSecondaryButton = CreateSecondaryButton(textKey);
             smallSecondaryButton.LabelFont = Fonts.Small;
-            smallSecondaryButton.Padding = Metrics.SmallButtonPadding;
+            smallSecondaryButton.Padding = MenuLayout.SmallRoundedButtonPadding;
 
             return smallSecondaryButton;
         }
 
         internal static LocalizedButton CreateDestructiveButton(string textKey)
         {
-            LocalizedButton destructiveButton = ButtonFactory.CreateBaseButton(textKey, Theme.BlushInk);
-            destructiveButton.Background = Theme.BlushTintBrush;
-            destructiveButton.OverBackground = Theme.BlushTintBrush;
-            destructiveButton.PressedBackground = Theme.BlushTintBrush;
-            destructiveButton.Border = Theme.BlushBrush;
+            LocalizedButton destructiveButton = CreateBaseButton(textKey);
+            MenuButtonLook.ApplyDestructive(destructiveButton);
 
             return destructiveButton;
-        }
-
-        internal static LocalizedButton CreateLavenderButton(string textKey)
-        {
-            LocalizedButton lavenderButton = ButtonFactory.CreateBaseButton(textKey, Theme.LavenderInk);
-            lavenderButton.Background = Theme.LavenderBrush;
-            lavenderButton.OverBackground = Theme.LavenderTintBrush;
-            lavenderButton.PressedBackground = Theme.LavenderTintBrush;
-            lavenderButton.Border = Theme.LavenderLineBrush;
-
-            return lavenderButton;
         }
 
         internal static LocalizedButton CreateLinkButton(string textKey)
@@ -79,14 +58,13 @@ namespace Torres.Client.Widgets
             return linkButton;
         }
 
-        private static LocalizedButton CreateBaseButton(string textKey, Color labelColor)
+        private static LocalizedButton CreateBaseButton(string textKey)
         {
             var baseButton = new LocalizedButton(textKey)
             {
-                LabelColor = labelColor,
                 LabelFont = Fonts.Control,
-                Padding = Metrics.ButtonPadding,
-                BorderThickness = Sizes.Border,
+                Padding = MenuLayout.RoundedButtonPadding,
+                VerticalAlignment = VerticalAlignment.Center,
             };
 
             return baseButton;

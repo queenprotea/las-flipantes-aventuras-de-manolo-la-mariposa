@@ -37,6 +37,7 @@ namespace Torres.Client.Widgets
             if (matchView is null)
             {
                 _tableBackdrop.ShowGarden(BoardLayout.Empty, null);
+
                 return;
             }
 

@@ -53,13 +53,6 @@ namespace Torres.Client.Flows
 
         internal bool IsSaving => _saveRequest.IsWaiting || _isSaveWaitingForUpload;
 
-        internal static ScreenId FindScreenToOpenSettings()
-        {
-            ScreenId nextScreen = ScreenId.AccountSettings;
-
-            return nextScreen;
-        }
-
         internal void Open()
         {
             DiscardAvatarChange();
@@ -195,6 +188,7 @@ namespace Torres.Client.Flows
             if ((_preparedAvatar is null) || !_gameSessionConnection.IsSessionOpen)
             {
                 AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServerErrorTitle);
+
                 return;
             }
 
@@ -319,6 +313,7 @@ namespace Torres.Client.Flows
             {
                 DiscardAvatarChange();
                 AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServerErrorTitle);
+
                 return;
             }
 

@@ -20,18 +20,27 @@ namespace Torres.Client.Screens
         private readonly NoticeBox _banNotice = new NoticeBox();
         private readonly LocalizedButton _logInButton = ButtonFactory.CreatePrimaryButton(TextKeys.Login.LogInButton);
         private readonly LocalizedButton _guestButton;
+        private readonly LocalizedButton _backToMenuButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
+        private readonly LocalizedButton _backToProfileButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
 
         internal LoginScreen(LoginFlow loginFlow)
             : base(TextKeys.Login.HeaderLabel, true)
         {
             _loginFlow = loginFlow;
-            _guestButton = ButtonFactory.CreateLinkButton(TextKeys.Login.PlayAsGuestLink);
+            _guestButton = ButtonFactory.CreateSecondaryButton(TextKeys.Login.PlayAsGuestLink);
             _confirmationLabel.Visible = false;
         }
+
+        internal override bool UsesMenuLook => true;
+
+        internal override bool ShowsAccount => false;
 
         internal override void Open()
         {
             _guestButton.Visible = _loginFlow.CanEnterAsGuest;
+            bool isGuest = _loginFlow.IsGuest;
+            _backToMenuButton.Visible = !isGuest;
+            _backToProfileButton.Visible = isGuest;
         }
 
         internal override void Update(GameTime gameTime)
@@ -59,27 +68,21 @@ namespace Torres.Client.Screens
 
         protected override Widget Build()
         {
-            HorizontalStackPanel columns = PanelFactory.CreateColumns();
-            columns.Widgets.Add(BuildCard());
-            columns.Widgets.Add(PanelFactory.CreateAmbiencePanel());
-            StackPanel.SetProportionType(columns.Widgets[1], ProportionType.Fill);
+            var menuFrame = new MenuFrame(BuildCard(), true);
+            _backToMenuButton.Click += BackToMenuButtonOnClick;
+            _backToProfileButton.Click += BackToProfileButtonOnClick;
+            menuFrame.AddHeaderButton(_backToMenuButton);
+            menuFrame.AddHeaderButton(_backToProfileButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            VerticalStackPanel page = PanelFactory.CreatePage();
-            page.Widgets.Add(columns);
-            StackPanel.SetProportionType(columns, ProportionType.Fill);
-
-            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
-            backButton.Click += BackButtonOnClick;
-            page.Widgets.Add(PanelFactory.CreateBackBar(backButton));
-
-            return page;
+            return menuLayout;
         }
 
         private VerticalStackPanel BuildCard()
         {
             VerticalStackPanel card = PanelFactory.CreateCard(Sizes.LoginCardWidth);
+            card.HorizontalAlignment = HorizontalAlignment.Center;
             card.VerticalAlignment = VerticalAlignment.Center;
-            card.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.Login.Title, TextKeys.Login.Hint));
             card.Widgets.Add(_banNotice);
             card.Widgets.Add(_confirmationLabel);
             card.Widgets.Add(_usernameField);
@@ -89,21 +92,21 @@ namespace Torres.Client.Screens
             passwordField.Widgets.Add(_errorLabel);
             card.Widgets.Add(passwordField);
 
-            LocalizedButton createAccountButton = ButtonFactory.CreateSecondaryButton(TextKeys.Login.CreateAccountButton);
-            _logInButton.Click += LogInButtonOnClick;
-            createAccountButton.Click += CreateAccountButtonOnClick;
-            HorizontalStackPanel accountActions = PanelFactory.CreateButtonRow();
-            accountActions.Widgets.Add(_logInButton);
-            accountActions.Widgets.Add(createAccountButton);
-            card.Widgets.Add(accountActions);
-
             LocalizedButton forgotAccessButton = ButtonFactory.CreateLinkButton(TextKeys.Login.ForgotAccessLink);
+            forgotAccessButton.HorizontalAlignment = HorizontalAlignment.Right;
             forgotAccessButton.Click += ForgotAccessButtonOnClick;
+            card.Widgets.Add(forgotAccessButton);
+
+            _logInButton.HorizontalAlignment = HorizontalAlignment.Stretch;
+            _logInButton.LabelAlignment = HorizontalAlignment.Center;
+            _logInButton.Click += LogInButtonOnClick;
+            card.Widgets.Add(_logInButton);
+            card.Widgets.Add(PanelFactory.CreateDivider());
+
+            LocalizedButton createAccountButton = ButtonFactory.CreateSecondaryButton(TextKeys.Login.CreateAccountButton);
+            createAccountButton.Click += CreateAccountButtonOnClick;
             _guestButton.Click += GuestButtonOnClick;
-            HorizontalStackPanel accessLinks = PanelFactory.CreateButtonRow();
-            accessLinks.Widgets.Add(forgotAccessButton);
-            accessLinks.Widgets.Add(_guestButton);
-            card.Widgets.Add(accessLinks);
+            card.Widgets.Add(PanelFactory.CreateSharedButtonRow(createAccountButton, _guestButton, Sizes.LoginCardWidth));
 
             return card;
         }
@@ -159,9 +162,14 @@ namespace Torres.Client.Screens
             RequestedScreen = LoginFlow.FindScreenToPlayAsGuest();
         }
 
-        private void BackButtonOnClick(object sender, Myra.Events.MyraEventArgs e)
+        private void BackToMenuButtonOnClick(object sender, Myra.Events.MyraEventArgs e)
         {
-            RequestedScreen = LoginFlow.FindScreenToGoBack();
+            RequestedScreen = _loginFlow.FindScreenToGoBack();
+        }
+
+        private void BackToProfileButtonOnClick(object sender, Myra.Events.MyraEventArgs e)
+        {
+            RequestedScreen = _loginFlow.FindScreenToGoBack();
         }
     }
 }

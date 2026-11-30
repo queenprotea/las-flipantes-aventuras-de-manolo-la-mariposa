@@ -28,6 +28,8 @@ namespace Torres.Client.Screens
             _createRoomFlow = createRoomFlow;
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal override void Open()
         {
             _noticeBox.Hide();
@@ -53,23 +55,21 @@ namespace Torres.Client.Screens
         protected override Widget Build()
         {
             VerticalStackPanel card = PanelFactory.CreateCard(CardWidth);
+            card.HorizontalAlignment = HorizontalAlignment.Center;
             card.VerticalAlignment = VerticalAlignment.Center;
-            card.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.CreateRoom.Title, TextKeys.CreateRoom.Hint));
             card.Widgets.Add(_visibilityOptionsPlaceholder);
             RenderVisibilityOptions();
-            card.Widgets.Add(LabelFactory.CreateParagraph(TextKeys.CreateRoom.SharedRulesHint));
             card.Widgets.Add(_noticeBox);
-            card.Widgets.Add(BuildActionsRow());
 
-            HorizontalStackPanel columns = PanelFactory.CreateColumns();
-            columns.Widgets.Add(card);
-            columns.Widgets.Add(PanelFactory.CreateAmbiencePanel());
+            var menuFrame = new MenuFrame(card, true);
+            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
+            backButton.Click += BackButtonOnClick;
+            menuFrame.AddHeaderButton(backButton);
+            _createButton.Click += CreateButtonOnClick;
+            menuFrame.SetPrimaryButton(_createButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            VerticalStackPanel page = PanelFactory.CreatePage();
-            page.Widgets.Add(columns);
-            StackPanel.SetProportionType(columns, ProportionType.Fill);
-
-            return page;
+            return menuLayout;
         }
 
         private void RenderVisibilityOptions()
@@ -107,31 +107,16 @@ namespace Torres.Client.Screens
             optionContent.Widgets.Add(optionButton);
             optionContent.Widgets.Add(LabelFactory.CreateHint(hintKey));
 
+            VolumeTextures volumeTextures = MenuLook.GetTextures();
             var optionCard = new Panel
             {
                 Width = OptionCardWidth,
                 Padding = Metrics.CardPadding,
-                Background = isSelected ? Theme.MintTintBrush : Theme.SurfaceBrush,
-                Border = isSelected ? Theme.MintLineBrush : Theme.LineBrush,
-                BorderThickness = Sizes.Border,
+                Background = isSelected ? volumeTextures.ActivePillBrush : volumeTextures.PillBrush,
             };
             optionCard.Widgets.Add(optionContent);
 
             return optionCard;
-        }
-
-        private HorizontalStackPanel BuildActionsRow()
-        {
-            HorizontalStackPanel actionsRow = PanelFactory.CreateButtonRow();
-
-            _createButton.Click += CreateButtonOnClick;
-            actionsRow.Widgets.Add(_createButton);
-
-            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
-            backButton.Click += BackButtonOnClick;
-            actionsRow.Widgets.Add(backButton);
-
-            return actionsRow;
         }
 
         private void PublicOptionButtonOnClick(object sender, MyraEventArgs e)

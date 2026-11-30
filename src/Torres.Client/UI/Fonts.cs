@@ -12,14 +12,11 @@ namespace Torres.Client.UI
         private const string MissingFontMessage = "The embedded resource DejaVuSans.ttf was not found.";
 
         private const int DisplaySize = 44;
-        private const int BrandSize = 25;
         private const int WinnerSize = 26;
         private const int HeadlineSize = 24;
         private const int NoticeSize = 23;
-        private const int LargeClockSize = 40;
         private const int HeadingSize = 22;
         private const int TitleSize = 17;
-        private const int MenuItemSize = 17;
         private const int BodySize = 14;
         private const int ControlSize = 13;
         private const int SmallSize = 12;
@@ -31,8 +28,6 @@ namespace Torres.Client.UI
 
         internal static SpriteFontBase Display => GetFontSystem().GetFont(DisplaySize);
 
-        internal static SpriteFontBase Brand => GetFontSystem().GetFont(BrandSize);
-
         internal static SpriteFontBase Winner => GetFontSystem().GetFont(WinnerSize);
 
         internal static SpriteFontBase Headline => GetFontSystem().GetFont(HeadlineSize);
@@ -43,8 +38,6 @@ namespace Torres.Client.UI
 
         internal static SpriteFontBase Title => GetFontSystem().GetFont(TitleSize);
 
-        internal static SpriteFontBase MenuItem => GetFontSystem().GetFont(MenuItemSize);
-
         internal static SpriteFontBase Body => GetFontSystem().GetFont(BodySize);
 
         internal static SpriteFontBase Control => GetFontSystem().GetFont(ControlSize);
@@ -54,8 +47,6 @@ namespace Torres.Client.UI
         internal static SpriteFontBase Label => GetFontSystem().GetFont(LabelSize);
 
         internal static SpriteFontBase Clock => GetFontSystem().GetFont(ClockSize);
-
-        internal static SpriteFontBase LargeClock => GetFontSystem().GetFont(LargeClockSize);
 
         internal static SpriteFontBase RoomCode => GetFontSystem().GetFont(RoomCodeSize);
 

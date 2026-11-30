@@ -23,6 +23,10 @@ namespace Torres.Client.UI
         private const int CardRadius = 14;
         private const int PillRadius = 12;
         private const int CircleRadius = 13;
+        private const int BoardRadius = 10;
+        private const int ButtonRadius = 8;
+        private const int IconRadius = 26;
+        private const int BadgeRadius = 11;
 
         private readonly List<Texture2D> _textures = new List<Texture2D>();
 
@@ -36,6 +40,19 @@ namespace Torres.Client.UI
             WinnerPillBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.ButterTint, Theme.Butter, Theme.ButterLine, PillRadius, true, true));
             ActivePillBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.MintTint, Theme.MintAlt, Theme.ChosenAction, PillRadius, true, true));
             CircleBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.Surface, Theme.SurfaceSunken, Theme.StrongLine, CircleRadius, true, false));
+            MutedPillBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.Mint, Theme.Mint, Theme.MintLine, PillRadius, true, true));
+            BlushPillBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.BlushTint, Theme.BlushTint, Theme.Blush, PillRadius, true, true));
+            HoveredBlushPillBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.BlushTint, Theme.Blush, Theme.Blush, PillRadius, true, true));
+            MenuIconBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.MintTint, Theme.MintTint, Theme.Line, IconRadius, true, false));
+            MenuBadgeBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.Blush, Theme.Blush, Theme.Blush, BadgeRadius, false, false));
+            FeaturedCardBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.FeaturedCardTop, Theme.FeaturedCard, Theme.FeaturedCardLine, CardRadius, true, true));
+            BoardFrameBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.BoardFrameTop, Theme.BoardFrame, Theme.BoardFrameLine, BoardRadius, true, true));
+            FreeSeatBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.FreeSeat, Theme.FreeSeat, Theme.FreeSeatLine, BoardRadius, false, true));
+            FieldBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.Surface, Theme.Surface, Theme.FieldLine, ButtonRadius, false, true));
+            FocusedFieldBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.Surface, Theme.Surface, Theme.MintLine, ButtonRadius, false, true));
+            BadgeBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.MintTint, Theme.MintTint, Theme.MintLine, PillRadius, false, true));
+            NeutralBadgeBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.SurfaceAlt, Theme.SurfaceAlt, Theme.StrongLine, PillRadius, false, true));
+            TintedCardBrush = CreatePanel(graphicsDevice, new PanelLook(Theme.SurfaceSunken, Theme.SurfaceAlt, Theme.StrongLine, CardRadius, true, true));
             PetalLineImages = CreatePetalImages(graphicsDevice, 0f);
             PetalFillImages = CreatePetalImages(graphicsDevice, FlowerClockShapes.PetalLineFraction);
             FlowerCenterImage = new TextureRegion(CreateTexture(graphicsDevice, MatchLayout.FlowerClockSize, FlowerClockShapes.CreateCenter()));
@@ -56,6 +73,32 @@ namespace Torres.Client.UI
         internal IBrush WinnerPillBrush { get; }
 
         internal IBrush CircleBrush { get; }
+
+        internal IBrush MutedPillBrush { get; }
+
+        internal IBrush BlushPillBrush { get; }
+
+        internal IBrush HoveredBlushPillBrush { get; }
+
+        internal IBrush MenuIconBrush { get; }
+
+        internal IBrush MenuBadgeBrush { get; }
+
+        internal IBrush FeaturedCardBrush { get; }
+
+        internal IBrush BoardFrameBrush { get; }
+
+        internal IBrush FreeSeatBrush { get; }
+
+        internal IBrush FieldBrush { get; }
+
+        internal IBrush FocusedFieldBrush { get; }
+
+        internal IBrush BadgeBrush { get; }
+
+        internal IBrush NeutralBadgeBrush { get; }
+
+        internal IBrush TintedCardBrush { get; }
 
         internal IReadOnlyList<TextureRegion> PetalLineImages { get; }
 

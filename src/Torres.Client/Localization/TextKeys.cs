@@ -7,10 +7,8 @@ namespace Torres.Client.Localization
             internal const string WindowTitle = "Common.WindowTitle";
             internal const string GameName = "Common.GameName";
             internal const string ConnectedStatus = "Common.ConnectedStatus";
-            internal const string ConnectingStatus = "Common.ConnectingStatus";
             internal const string OfflineStatus = "Common.OfflineStatus";
             internal const string LogInButton = "Common.LogInButton";
-            internal const string ProfileMenuItem = "Common.ProfileMenuItem";
             internal const string RegisteredRole = "Common.RegisteredRole";
             internal const string GuestRole = "Common.GuestRole";
             internal const string ServerErrorTitle = "Common.ServerErrorTitle";
@@ -21,7 +19,6 @@ namespace Torres.Client.Localization
             internal const string BackToMenuButton = "Common.BackToMenuButton";
             internal const string BackToRoomButton = "Common.BackToRoomButton";
             internal const string CancelButton = "Common.CancelButton";
-            internal const string GotItButton = "Common.GotItButton";
             internal const string YouTag = "Common.YouTag";
             internal const string GuestTag = "Common.GuestTag";
             internal const string DisconnectedTag = "Common.DisconnectedTag";
@@ -41,7 +38,6 @@ namespace Torres.Client.Localization
 
         internal static class MainMenu
         {
-            internal const string HeaderLabel = "MainMenu.HeaderLabel";
             internal const string RoomsButton = "MainMenu.RoomsButton";
             internal const string InvitationsButton = "MainMenu.InvitationsButton";
             internal const string FriendsButton = "MainMenu.FriendsButton";
@@ -54,19 +50,14 @@ namespace Torres.Client.Localization
         internal static class Language
         {
             internal const string HeaderLabel = "Language.HeaderLabel";
-            internal const string Title = "Language.Title";
-            internal const string Hint = "Language.Hint";
             internal const string SpanishOption = "Language.SpanishOption";
             internal const string EnglishOption = "Language.EnglishOption";
-            internal const string SavedHint = "Language.SavedHint";
             internal const string SaveError = "Language.SaveError";
         }
 
         internal static class Login
         {
             internal const string HeaderLabel = "Login.HeaderLabel";
-            internal const string Title = "Login.Title";
-            internal const string Hint = "Login.Hint";
             internal const string UsernameLabel = "Login.UsernameLabel";
             internal const string PasswordLabel = "Login.PasswordLabel";
             internal const string InvalidCredentials = "Login.InvalidCredentials";
@@ -83,10 +74,7 @@ namespace Torres.Client.Localization
         internal static class Register
         {
             internal const string HeaderLabel = "Register.HeaderLabel";
-            internal const string Title = "Register.Title";
-            internal const string Hint = "Register.Hint";
             internal const string UsernameLabel = "Register.UsernameLabel";
-            internal const string UsernameAvailable = "Register.UsernameAvailable";
             internal const string UsernameUnavailable = "Register.UsernameUnavailable";
             internal const string EmailLabel = "Register.EmailLabel";
             internal const string EmailAlreadyExists = "Register.EmailAlreadyExists";
@@ -106,17 +94,14 @@ namespace Torres.Client.Localization
         {
             internal const string HeaderLabel = "PasswordRecovery.HeaderLabel";
             internal const string Step1Title = "PasswordRecovery.Step1Title";
-            internal const string Step1Hint = "PasswordRecovery.Step1Hint";
             internal const string EmailLabel = "PasswordRecovery.EmailLabel";
             internal const string InvalidEmail = "PasswordRecovery.InvalidEmail";
             internal const string SendCodeButton = "PasswordRecovery.SendCodeButton";
             internal const string Step2Title = "PasswordRecovery.Step2Title";
-            internal const string Step2Hint = "PasswordRecovery.Step2Hint";
             internal const string CodeLabel = "PasswordRecovery.CodeLabel";
             internal const string InvalidCode = "PasswordRecovery.InvalidCode";
             internal const string VerifyButton = "PasswordRecovery.VerifyButton";
             internal const string Step3Title = "PasswordRecovery.Step3Title";
-            internal const string Step3Hint = "PasswordRecovery.Step3Hint";
             internal const string NewPasswordLabel = "PasswordRecovery.NewPasswordLabel";
             internal const string RepeatPasswordLabel = "PasswordRecovery.RepeatPasswordLabel";
             internal const string SaveButton = "PasswordRecovery.SaveButton";
@@ -128,10 +113,7 @@ namespace Torres.Client.Localization
         internal static class GuestAccess
         {
             internal const string HeaderLabel = "GuestAccess.HeaderLabel";
-            internal const string Title = "GuestAccess.Title";
-            internal const string Hint = "GuestAccess.Hint";
             internal const string MatchNameLabel = "GuestAccess.MatchNameLabel";
-            internal const string RepeatableName = "GuestAccess.RepeatableName";
             internal const string Limitations = "GuestAccess.Limitations";
             internal const string EnterButton = "GuestAccess.EnterButton";
         }
@@ -147,12 +129,10 @@ namespace Torres.Client.Localization
             internal const string SavedMessage = "Profile.SavedMessage";
             internal const string MatchInProgress = "Profile.MatchInProgress";
             internal const string AccountTitle = "Profile.AccountTitle";
-            internal const string AccountHint = "Profile.AccountHint";
             internal const string UsernameLabel = "Profile.UsernameLabel";
             internal const string UsernameUnavailable = "Profile.UsernameUnavailable";
             internal const string EmailLabel = "Profile.EmailLabel";
             internal const string SaveButton = "Profile.SaveButton";
-            internal const string AccountSettingsButton = "Profile.AccountSettingsButton";
             internal const string LogOutButton = "Profile.LogOutButton";
             internal const string GuestTitle = "Profile.GuestTitle";
             internal const string GuestHint = "Profile.GuestHint";
@@ -162,11 +142,9 @@ namespace Torres.Client.Localization
 
         internal static class AccountSettings
         {
-            internal const string HeaderLabel = "AccountSettings.HeaderLabel";
             internal const string DeleteAccountTitle = "AccountSettings.DeleteAccountTitle";
             internal const string DeleteAccountHint = "AccountSettings.DeleteAccountHint";
             internal const string DeleteAccountButton = "AccountSettings.DeleteAccountButton";
-            internal const string BackToProfileButton = "AccountSettings.BackToProfileButton";
             internal const string MatchInProgress = "AccountSettings.MatchInProgress";
         }
 
@@ -176,28 +154,23 @@ namespace Torres.Client.Localization
             internal const string FriendsTab = "Friends.FriendsTab";
             internal const string ReceivedTab = "Friends.ReceivedTab";
             internal const string SentTab = "Friends.SentTab";
-            internal const string SearchTab = "Friends.SearchTab";
             internal const string EmptyStateTitle = "Friends.EmptyStateTitle";
             internal const string EmptyStateHint = "Friends.EmptyStateHint";
             internal const string RemoveFriendButton = "Friends.RemoveFriendButton";
-            internal const string RemoveFriendToolTip = "Friends.RemoveFriendToolTip";
             internal const string RequestsTitle = "Friends.RequestsTitle";
             internal const string FriendRequestMessage = "Friends.FriendRequestMessage";
             internal const string AcceptButton = "Friends.AcceptButton";
             internal const string RejectButton = "Friends.RejectButton";
             internal const string NoReceivedTitle = "Friends.NoReceivedTitle";
-            internal const string NoReceivedHint = "Friends.NoReceivedHint";
             internal const string AwaitingResponseMessage = "Friends.AwaitingResponseMessage";
             internal const string PendingStatus = "Friends.PendingStatus";
             internal const string NoSentTitle = "Friends.NoSentTitle";
-            internal const string NoSentHint = "Friends.NoSentHint";
             internal const string SearchPlaceholder = "Friends.SearchPlaceholder";
             internal const string SearchButton = "Friends.SearchButton";
             internal const string SendRequestButton = "Friends.SendRequestButton";
             internal const string AlreadyFriendsStatus = "Friends.AlreadyFriendsStatus";
             internal const string RequestSentStatus = "Friends.RequestSentStatus";
             internal const string RequestReceivedStatus = "Friends.RequestReceivedStatus";
-            internal const string SelfExcludedHint = "Friends.SelfExcludedHint";
             internal const string NoResultsTitle = "Friends.NoResultsTitle";
             internal const string NoResultsHint = "Friends.NoResultsHint";
             internal const string OnlineStatus = "Friends.OnlineStatus";
@@ -208,7 +181,6 @@ namespace Torres.Client.Localization
         {
             internal const string HeaderLabel = "Invitations.HeaderLabel";
             internal const string EmptyStateTitle = "Invitations.EmptyStateTitle";
-            internal const string EmptyStateHint = "Invitations.EmptyStateHint";
             internal const string InvitedByMessage = "Invitations.InvitedByMessage";
             internal const string RoomLabel = "Invitations.RoomLabel";
             internal const string JoinButton = "Invitations.JoinButton";
@@ -230,7 +202,6 @@ namespace Torres.Client.Localization
         {
             internal const string HeaderLabel = "History.HeaderLabel";
             internal const string EmptyStateTitle = "History.EmptyStateTitle";
-            internal const string EmptyStateHint = "History.EmptyStateHint";
             internal const string DateColumn = "History.DateColumn";
             internal const string PlayersColumn = "History.PlayersColumn";
             internal const string OpponentsColumn = "History.OpponentsColumn";
@@ -267,7 +238,6 @@ namespace Torres.Client.Localization
         {
             internal const string HeaderLabel = "GlobalRanking.HeaderLabel";
             internal const string EmptyStateTitle = "GlobalRanking.EmptyStateTitle";
-            internal const string EmptyStateHint = "GlobalRanking.EmptyStateHint";
             internal const string RowNumberColumn = "GlobalRanking.RowNumberColumn";
             internal const string PlayerColumn = "GlobalRanking.PlayerColumn";
             internal const string WinsColumn = "GlobalRanking.WinsColumn";
@@ -299,26 +269,22 @@ namespace Torres.Client.Localization
         internal static class CreateRoom
         {
             internal const string HeaderLabel = "CreateRoom.HeaderLabel";
-            internal const string Title = "CreateRoom.Title";
-            internal const string Hint = "CreateRoom.Hint";
             internal const string PublicOption = "CreateRoom.PublicOption";
             internal const string PublicOptionHint = "CreateRoom.PublicOptionHint";
             internal const string PrivateOption = "CreateRoom.PrivateOption";
             internal const string PrivateOptionHint = "CreateRoom.PrivateOptionHint";
-            internal const string SharedRulesHint = "CreateRoom.SharedRulesHint";
             internal const string CreateRoomButton = "CreateRoom.CreateRoomButton";
         }
 
         internal static class Room
         {
             internal const string HeaderLabel = "Room.HeaderLabel";
-            internal const string CopyButton = "Room.CopyButton";
+            internal const string CodeCopiedNotice = "Room.CodeCopiedNotice";
             internal const string PublicBadge = "Room.PublicBadge";
             internal const string PrivateBadge = "Room.PrivateBadge";
             internal const string InvitePlayersButton = "Room.InvitePlayersButton";
             internal const string LeaveButton = "Room.LeaveButton";
             internal const string StartMatchButton = "Room.StartMatchButton";
-            internal const string PlayersTitle = "Room.PlayersTitle";
             internal const string OccupancyLabel = "Room.OccupancyLabel";
             internal const string ActiveCountLabel = "Room.ActiveCountLabel";
             internal const string DisconnectedStatus = "Room.DisconnectedStatus";
@@ -328,7 +294,6 @@ namespace Torres.Client.Localization
             internal const string HostOnlyHint = "Room.HostOnlyHint";
             internal const string RoomRankingTitle = "Room.RoomRankingTitle";
             internal const string EmptyRankingTitle = "Room.EmptyRankingTitle";
-            internal const string EmptyRankingHint = "Room.EmptyRankingHint";
             internal const string NotEnoughPlayersNotice = "Room.NotEnoughPlayersNotice";
             internal const string PlayerBannedNotice = "Room.PlayerBannedNotice";
             internal const string PlayerPermanentlyBannedNotice = "Room.PlayerPermanentlyBannedNotice";
@@ -349,7 +314,6 @@ namespace Torres.Client.Localization
 
         internal static class Alerts
         {
-            internal const string HeaderLabel = "Alerts.HeaderLabel";
             internal const string LeaveRoomTitle = "Alerts.LeaveRoomTitle";
             internal const string LeaveRoomBody = "Alerts.LeaveRoomBody";
             internal const string LeaveConfirmButton = "Alerts.LeaveConfirmButton";
@@ -377,7 +341,6 @@ namespace Torres.Client.Localization
             internal const string ForfeitTitle = "Alerts.ForfeitTitle";
             internal const string ForfeitBody = "Alerts.ForfeitBody";
             internal const string ForfeitConfirmButton = "Alerts.ForfeitConfirmButton";
-            internal const string EmailFailedTitle = "Alerts.EmailFailedTitle";
             internal const string EmailFailedBody = "Alerts.EmailFailedBody";
             internal const string LogOutTitle = "Alerts.LogOutTitle";
             internal const string LogOutBody = "Alerts.LogOutBody";
@@ -396,7 +359,6 @@ namespace Torres.Client.Localization
         internal static class InitialPlacement
         {
             internal const string HeaderLabel = "InitialPlacement.HeaderLabel";
-            internal const string PlayersLabel = "InitialPlacement.PlayersLabel";
             internal const string TurnOrderLabel = "InitialPlacement.TurnOrderLabel";
             internal const string PlaceCaterpillarInstruction = "InitialPlacement.PlaceCaterpillarInstruction";
             internal const string CurrentTurnInstruction = "InitialPlacement.CurrentTurnInstruction";
@@ -411,7 +373,6 @@ namespace Torres.Client.Localization
         internal static class Match
         {
             internal const string HeaderLabel = "Match.HeaderLabel";
-            internal const string PlayersLabel = "Match.PlayersLabel";
             internal const string YourCaterpillarsLabel = "Match.YourCaterpillarsLabel";
             internal const string BuildingsLabel = "Match.BuildingsLabel";
             internal const string RoundTurnInstruction = "Match.RoundTurnInstruction";
@@ -423,7 +384,6 @@ namespace Torres.Client.Localization
             internal const string DeckLabel = "Match.DeckLabel";
             internal const string DrawButton = "Match.DrawButton";
             internal const string EndTurnButton = "Match.EndTurnButton";
-            internal const string MatchLabel = "Match.MatchLabel";
             internal const string ForfeitButton = "Match.ForfeitButton";
             internal const string ActionPointsLabel = "Match.ActionPointsLabel";
             internal const string ChoosePlacementHint = "Match.ChoosePlacementHint";
@@ -443,7 +403,6 @@ namespace Torres.Client.Localization
             internal const string NoBuildsLeftNotice = "Match.NoBuildsLeftNotice";
             internal const string NotNextToPlanterNotice = "Match.NotNextToPlanterNotice";
             internal const string JoinsPlantersNotice = "Match.JoinsPlantersNotice";
-            internal const string CardsLabel = "Match.CardsLabel";
             internal const string DeckCountLabel = "Match.DeckCountLabel";
             internal const string CardsInHandTag = "Match.CardsInHandTag";
             internal const string SixActionPointsCard = "Match.SixActionPointsCard";
@@ -498,7 +457,6 @@ namespace Torres.Client.Localization
             internal const string ButterflyColumn = "Result.ButterflyColumn";
             internal const string CardsColumn = "Result.CardsColumn";
             internal const string TotalColumn = "Result.TotalColumn";
-            internal const string RoomStillOpenHint = "Result.RoomStillOpenHint";
         }
 
         internal static class Disconnection

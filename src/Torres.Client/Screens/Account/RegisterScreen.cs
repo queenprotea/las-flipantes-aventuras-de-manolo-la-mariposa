@@ -38,6 +38,10 @@ namespace Torres.Client.Screens
             _registerFlow = registerFlow;
         }
 
+        internal override bool UsesMenuLook => true;
+
+        internal override bool ShowsAccount => false;
+
         internal override void Open()
         {
             ShowStep(_detailsStep);
@@ -59,36 +63,33 @@ namespace Torres.Client.Screens
         {
             var steps = new Panel
             {
-                HorizontalAlignment = HorizontalAlignment.Left,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
             steps.Widgets.Add(BuildDetailsStep());
             steps.Widgets.Add(BuildCodeStep());
-
-            HorizontalStackPanel columns = PanelFactory.CreateColumns();
-            columns.Widgets.Add(steps);
-            columns.Widgets.Add(PanelFactory.CreateAmbiencePanel());
-            StackPanel.SetProportionType(columns.Widgets[1], ProportionType.Fill);
             ShowStep(_detailsStep);
 
-            return columns;
+            var menuFrame = new MenuFrame(steps, true);
+            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
+            backButton.Click += BackButtonOnClick;
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
+
+            return menuLayout;
         }
 
         private VerticalStackPanel BuildDetailsStep()
         {
-            _detailsStep.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.Register.Title, TextKeys.Register.Hint));
             _detailsStep.Widgets.Add(BuildField(_usernameField, _usernameMessage));
             _detailsStep.Widgets.Add(BuildField(_emailField, _emailMessage));
             _detailsStep.Widgets.Add(BuildField(_passwordField, _passwordMessage));
             _detailsStep.Widgets.Add(_serverMessage);
 
-            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
+            _createAccountButton.HorizontalAlignment = HorizontalAlignment.Stretch;
+            _createAccountButton.LabelAlignment = HorizontalAlignment.Center;
             _createAccountButton.Click += CreateAccountButtonOnClick;
-            backButton.Click += BackButtonOnClick;
-            HorizontalStackPanel formActions = PanelFactory.CreateButtonRow();
-            formActions.Widgets.Add(_createAccountButton);
-            formActions.Widgets.Add(backButton);
-            _detailsStep.Widgets.Add(formActions);
+            _detailsStep.Widgets.Add(_createAccountButton);
 
             return _detailsStep;
         }
@@ -101,10 +102,7 @@ namespace Torres.Client.Screens
             LocalizedButton codeBackButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
             _confirmButton.Click += ConfirmButtonOnClick;
             codeBackButton.Click += CodeBackButtonOnClick;
-            HorizontalStackPanel codeActions = PanelFactory.CreateButtonRow();
-            codeActions.Widgets.Add(_confirmButton);
-            codeActions.Widgets.Add(codeBackButton);
-            _codeStep.Widgets.Add(codeActions);
+            _codeStep.Widgets.Add(PanelFactory.CreateSharedButtonRow(_confirmButton, codeBackButton, Sizes.RegisterCardWidth));
 
             return _codeStep;
         }
@@ -207,7 +205,7 @@ namespace Torres.Client.Screens
 
         private void BackButtonOnClick(object sender, MyraEventArgs e)
         {
-            RequestedScreen = RegisterFlow.FindScreenToCancel();
+            RequestedScreen = _registerFlow.FindScreenToCancel();
         }
     }
 }

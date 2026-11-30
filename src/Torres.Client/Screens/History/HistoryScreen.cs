@@ -63,7 +63,7 @@ namespace Torres.Client.Screens
             : base(TextKeys.History.HeaderLabel, true)
         {
             _historyFlow = historyFlow;
-            _loadingLabel = LabelFactory.CreateHint(TextKeys.History.LoadingLabel);
+            _loadingLabel = LabelFactory.CreateBoardHint(TextKeys.History.LoadingLabel);
 
             LocalizedButton retryButton = ButtonFactory.CreatePrimaryButton(TextKeys.Common.RetryButton);
             retryButton.Click += RetryButtonOnClick;
@@ -72,7 +72,7 @@ namespace Torres.Client.Screens
             _pageLabel = new ComputedLabel(FormatPageLabel)
             {
                 Font = Fonts.Small,
-                TextColor = Theme.MutedInk,
+                TextColor = Theme.BoardSoftInk,
                 VerticalAlignment = VerticalAlignment.Center,
             };
             _previousPageButton = ButtonFactory.CreateSmallSecondaryButton(TextKeys.History.PreviousPageButton);
@@ -81,6 +81,8 @@ namespace Torres.Client.Screens
             _nextPageButton.Click += NextPageButtonOnClick;
             _pageBar = BuildPageBar();
         }
+
+        internal override bool UsesMenuLook => true;
 
         internal override void Open()
         {
@@ -93,6 +95,7 @@ namespace Torres.Client.Screens
             if (!canOpen)
             {
                 RequestedScreen = ScreenId.Login;
+
                 return;
             }
 
@@ -129,9 +132,11 @@ namespace Torres.Client.Screens
 
             LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
             backButton.Click += BackButtonOnClick;
-            page.Widgets.Add(PanelFactory.CreateBackBar(backButton));
+            var menuFrame = new MenuFrame(page, true);
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private void FollowPageStart(bool isStarted)
@@ -152,8 +157,8 @@ namespace Torres.Client.Screens
             _matchIdsByRowClickTarget.Clear();
 
             Widget historyContent = historyPage.Entries.Count == 0
-                ? PanelFactory.CreateEmptyState(TextKeys.History.EmptyStateTitle, TextKeys.History.EmptyStateHint)
-                : BuildTableSection(historyPage);
+                ? PanelFactory.CreateEmptyState(TextKeys.History.EmptyStateTitle)
+                : PanelFactory.CreateSheet(BuildTableSection(historyPage));
             _contentPlaceholder.Widgets.Add(historyContent);
             StackPanel.SetProportionType(historyContent, ProportionType.Fill);
             _contentPlaceholder.Visible = true;

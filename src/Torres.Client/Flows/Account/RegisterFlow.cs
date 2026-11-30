@@ -34,9 +34,9 @@ namespace Torres.Client.Flows
 
         internal bool IsConfirming => _confirmationRequest.IsWaiting || _sessionOpening.IsWaiting;
 
-        internal static ScreenId FindScreenToCancel()
+        internal ScreenId FindScreenToCancel()
         {
-            ScreenId nextScreen = ScreenId.Login;
+            ScreenId nextScreen = _playerSession.IsGuest ? ScreenId.Profile : ScreenId.Login;
 
             return nextScreen;
         }
@@ -201,6 +201,7 @@ namespace Torres.Client.Flows
             if ((confirmation.Player is not PlayerIdentity player) || string.IsNullOrEmpty(confirmation.SessionToken))
             {
                 _outcome = CreateMessage(RegisterField.Code, TextKeys.Common.ServerErrorTitle);
+
                 return;
             }
 

@@ -31,6 +31,8 @@ namespace Torres.Client.Screens
             _avatarViews = new AvatarViewSet(avatarCache, Sizes.SmallAvatarSize);
         }
 
+        internal override bool UsesMenuLook => true;
+
         internal override void Open()
         {
             _noticeBox.Hide();
@@ -70,9 +72,11 @@ namespace Torres.Client.Screens
 
             LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
             backButton.Click += BackButtonOnClick;
-            page.Widgets.Add(PanelFactory.CreateBackBar(backButton));
+            var menuFrame = new MenuFrame(page, true);
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private void ShowOutcome(InvitationsOutcome outcome)
@@ -134,7 +138,8 @@ namespace Torres.Client.Screens
             IReadOnlyList<RoomInvitation> invitations = _invitationsFlow.Invitations;
             if (invitations.Count == 0)
             {
-                _invitationsPlaceholder.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.Invitations.EmptyStateTitle, TextKeys.Invitations.EmptyStateHint));
+                _invitationsPlaceholder.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.Invitations.EmptyStateTitle));
+
                 return;
             }
 
@@ -161,11 +166,11 @@ namespace Torres.Client.Screens
             itemRow.Widgets.Add(spacer);
 
             LocalizedButton joinButton = ButtonFactory.CreatePrimaryButton(TextKeys.Invitations.JoinButton);
-            joinButton.Click += (sender, e) => AcceptInvitation(invitation.RoomId);
+            joinButton.Click += (clickedButton, clickArguments) => AcceptInvitation(invitation.RoomId);
             itemRow.Widgets.Add(joinButton);
 
             LocalizedButton rejectButton = ButtonFactory.CreateSecondaryButton(TextKeys.Invitations.RejectToolTip);
-            rejectButton.Click += (sender, e) => RejectInvitation(invitation.RoomId);
+            rejectButton.Click += (clickedButton, clickArguments) => RejectInvitation(invitation.RoomId);
             itemRow.Widgets.Add(rejectButton);
 
             Panel invitationCard = PanelFactory.CreateItemCard(itemRow);

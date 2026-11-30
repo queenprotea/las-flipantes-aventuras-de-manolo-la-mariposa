@@ -30,6 +30,9 @@ namespace Torres.Client.Widgets
             {
                 Font = Fonts.Display,
                 TextColor = Theme.Ink,
+                Wrap = true,
+                TextAlign = TextHorizontalAlignment.Center,
+                MaxWidth = Sizes.GameNameMaxWidth,
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
 
@@ -46,6 +49,14 @@ namespace Torres.Client.Widgets
             };
 
             return hint;
+        }
+
+        internal static LocalizedLabel CreateBoardHint(string textKey)
+        {
+            LocalizedLabel boardHint = CreateHint(textKey);
+            boardHint.TextColor = Theme.BoardSoftInk;
+
+            return boardHint;
         }
 
         internal static LocalizedLabel CreateCenteredHint(string textKey, int hintWidth)

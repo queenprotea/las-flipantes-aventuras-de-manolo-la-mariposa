@@ -26,6 +26,10 @@ namespace Torres.Client.Screens
             _enterButton = ButtonFactory.CreatePrimaryButton(TextKeys.GuestAccess.EnterButton);
         }
 
+        internal override bool UsesMenuLook => true;
+
+        internal override bool ShowsAccount => false;
+
         internal bool WasServerUnreachable { get; private set; }
 
         internal override void Open()
@@ -51,35 +55,32 @@ namespace Torres.Client.Screens
 
         protected override Widget Build()
         {
-            HorizontalStackPanel columns = PanelFactory.CreateColumns();
-            columns.Widgets.Add(BuildCard());
-            columns.Widgets.Add(PanelFactory.CreateAmbiencePanel());
-            StackPanel.SetProportionType(columns.Widgets[1], ProportionType.Fill);
+            var menuFrame = new MenuFrame(BuildCard(), true);
+            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
+            backButton.Click += BackButtonOnClick;
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return columns;
+            return menuLayout;
         }
 
         private VerticalStackPanel BuildCard()
         {
             VerticalStackPanel card = PanelFactory.CreateCard(Sizes.GuestCardWidth);
+            card.HorizontalAlignment = HorizontalAlignment.Center;
             card.VerticalAlignment = VerticalAlignment.Center;
-            card.Widgets.Add(PanelFactory.CreateCardHeader(TextKeys.GuestAccess.Title, TextKeys.GuestAccess.Hint));
 
             var nameField = new VerticalStackPanel { Spacing = Metrics.FieldLabelSpacing };
             nameField.Widgets.Add(_aliasField);
             nameField.Widgets.Add(_aliasErrorLabel);
-            nameField.Widgets.Add(LabelFactory.CreateSuccessMessage(TextKeys.GuestAccess.RepeatableName));
             card.Widgets.Add(nameField);
 
             card.Widgets.Add(LabelFactory.CreateParagraph(TextKeys.GuestAccess.Limitations));
 
-            LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackButton);
+            _enterButton.HorizontalAlignment = HorizontalAlignment.Stretch;
+            _enterButton.LabelAlignment = HorizontalAlignment.Center;
             _enterButton.Click += EnterButtonOnClick;
-            backButton.Click += BackButtonOnClick;
-            HorizontalStackPanel guestActions = PanelFactory.CreateButtonRow();
-            guestActions.Widgets.Add(_enterButton);
-            guestActions.Widgets.Add(backButton);
-            card.Widgets.Add(guestActions);
+            card.Widgets.Add(_enterButton);
 
             return card;
         }

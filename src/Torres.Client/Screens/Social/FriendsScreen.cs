@@ -20,6 +20,7 @@ namespace Torres.Client.Screens
     {
         private readonly FriendsFlow _friendsFlow;
         private readonly VerticalStackPanel _tabContentPlaceholder = new VerticalStackPanel { Spacing = Metrics.FieldSpacing };
+        private readonly VerticalStackPanel _tabsPlaceholder = new VerticalStackPanel { Spacing = MenuLayout.SideColumnSpacing };
         private readonly LabeledTextBox _searchField = new LabeledTextBox(TextKeys.Friends.SearchPlaceholder, false, AccountLimits.LongestUsername);
         private readonly LocalizedButton _searchButton = ButtonFactory.CreatePrimaryButton(TextKeys.Friends.SearchButton);
         private readonly LocalizedLabel _errorLabel = LabelFactory.CreateErrorMessage(TextKeys.Common.ServerErrorTitle);
@@ -40,6 +41,8 @@ namespace Torres.Client.Screens
             Received,
             Sent,
         }
+
+        internal override bool UsesMenuLook => true;
 
         internal override void Open()
         {
@@ -79,9 +82,12 @@ namespace Torres.Client.Screens
 
             LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
             backButton.Click += BackButtonOnClick;
-            page.Widgets.Add(PanelFactory.CreateBackBar(backButton));
+            var menuFrame = new MenuFrame(page, true);
+            menuFrame.AddHeaderButton(backButton);
+            menuFrame.AddSideWidget(_tabsPlaceholder);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return page;
+            return menuLayout;
         }
 
         private void Show(FriendsOutcome outcome)
@@ -116,7 +122,7 @@ namespace Torres.Client.Screens
             ShowConfirmation(TextKeys.Alerts.RemoveFriendTitle, TextKeys.Alerts.RemoveFriendBody);
 
             LocalizedButton removeConfirmButton = ButtonFactory.CreateDestructiveButton(TextKeys.Friends.RemoveFriendButton);
-            removeConfirmButton.Click += (sender, e) => RemoveFriend(friend.PlayerId);
+            removeConfirmButton.Click += (clickedButton, clickArguments) => RemoveFriend(friend.PlayerId);
             LocalizedButton cancelButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.CancelButton);
             cancelButton.Click += CancelButtonOnClick;
             AddConfirmationButtons(removeConfirmButton, cancelButton);
@@ -139,11 +145,11 @@ namespace Torres.Client.Screens
             _avatarViews.Clear();
             Widget tabContent = _friendsFlow.SearchResult is null ? BuildActiveTabContent() : BuildSearchResult(_friendsFlow.SearchResult);
             _tabContentPlaceholder.Widgets.Clear();
-            _tabContentPlaceholder.Widgets.Add(BuildTabsRow());
             _tabContentPlaceholder.Widgets.Add(tabContent);
+            RenderTabButtons();
         }
 
-        private HorizontalStackPanel BuildTabsRow()
+        private void RenderTabButtons()
         {
             LocalizedButton friendsTabButton = BuildTabButton(TextKeys.Friends.FriendsTab, FriendsTab.Friends);
             LocalizedButton receivedTabButton = BuildTabButton(TextKeys.Friends.ReceivedTab, FriendsTab.Received);
@@ -152,18 +158,17 @@ namespace Torres.Client.Screens
             receivedTabButton.Click += ReceivedTabButtonOnClick;
             sentTabButton.Click += SentTabButtonOnClick;
 
-            HorizontalStackPanel tabsRow = PanelFactory.CreateButtonRow();
-            tabsRow.Widgets.Add(friendsTabButton);
-            tabsRow.Widgets.Add(receivedTabButton);
-            tabsRow.Widgets.Add(sentTabButton);
-
-            return tabsRow;
+            _tabsPlaceholder.Widgets.Clear();
+            _tabsPlaceholder.Widgets.Add(friendsTabButton);
+            _tabsPlaceholder.Widgets.Add(receivedTabButton);
+            _tabsPlaceholder.Widgets.Add(sentTabButton);
         }
 
         private LocalizedButton BuildTabButton(string textKey, FriendsTab tab)
         {
             bool isActiveTab = (_friendsFlow.SearchResult is null) && (tab == _activeTab);
-            LocalizedButton tabButton = isActiveTab ? ButtonFactory.CreatePrimaryButton(textKey) : ButtonFactory.CreateSecondaryButton(textKey);
+            LocalizedButton tabButton = ButtonFactory.CreateSecondaryButton(textKey);
+            MenuButtonLook.ApplyTab(tabButton, isActiveTab);
 
             return tabButton;
         }
@@ -186,6 +191,7 @@ namespace Torres.Client.Screens
             if (_friendsFlow.FriendshipList.Friends.Count == 0)
             {
                 VerticalStackPanel noFriendsState = PanelFactory.CreateEmptyState(TextKeys.Friends.EmptyStateTitle, TextKeys.Friends.EmptyStateHint);
+
                 return noFriendsState;
             }
 
@@ -205,7 +211,7 @@ namespace Torres.Client.Screens
                 itemRow.Widgets.Add(spacer);
 
                 LocalizedButton removeButton = ButtonFactory.CreateDestructiveButton(TextKeys.Friends.RemoveFriendButton);
-                removeButton.Click += (sender, e) => AskRemovalConfirmation(friend);
+                removeButton.Click += (clickedButton, clickArguments) => AskRemovalConfirmation(friend);
                 itemRow.Widgets.Add(removeButton);
 
                 friendsList.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
@@ -220,7 +226,8 @@ namespace Torres.Client.Screens
             receivedSection.Widgets.Add(LabelFactory.CreateTitle(TextKeys.Friends.RequestsTitle));
             if (_friendsFlow.FriendshipList.ReceivedRequests.Count == 0)
             {
-                receivedSection.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.Friends.NoReceivedTitle, TextKeys.Friends.NoReceivedHint));
+                receivedSection.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.Friends.NoReceivedTitle));
+
                 return receivedSection;
             }
 
@@ -251,11 +258,11 @@ namespace Torres.Client.Screens
             itemRow.Widgets.Add(spacer);
 
             LocalizedButton acceptButton = ButtonFactory.CreatePrimaryButton(TextKeys.Friends.AcceptButton);
-            acceptButton.Click += (sender, e) => _friendsFlow.AcceptFriendRequest(requester.PlayerId);
+            acceptButton.Click += (clickedButton, clickArguments) => _friendsFlow.AcceptFriendRequest(requester.PlayerId);
             itemRow.Widgets.Add(acceptButton);
 
             LocalizedButton rejectButton = ButtonFactory.CreateSecondaryButton(TextKeys.Friends.RejectButton);
-            rejectButton.Click += (sender, e) => _friendsFlow.RejectFriendRequest(requester.PlayerId);
+            rejectButton.Click += (clickedButton, clickArguments) => _friendsFlow.RejectFriendRequest(requester.PlayerId);
             itemRow.Widgets.Add(rejectButton);
 
             Panel requestCard = PanelFactory.CreateItemCard(itemRow);
@@ -267,7 +274,8 @@ namespace Torres.Client.Screens
         {
             if (_friendsFlow.FriendshipList.SentRequests.Count == 0)
             {
-                VerticalStackPanel noSentState = PanelFactory.CreateEmptyState(TextKeys.Friends.NoSentTitle, TextKeys.Friends.NoSentHint);
+                VerticalStackPanel noSentState = PanelFactory.CreateEmptyState(TextKeys.Friends.NoSentTitle);
+
                 return noSentState;
             }
 
@@ -294,6 +302,7 @@ namespace Torres.Client.Screens
             if ((searchResult.Status != PlayerSearchStatus.Found) || (searchResult.Player is null))
             {
                 VerticalStackPanel noResultsState = PanelFactory.CreateEmptyState(TextKeys.Friends.NoResultsTitle, TextKeys.Friends.NoResultsHint);
+
                 return noResultsState;
             }
 
@@ -304,7 +313,6 @@ namespace Torres.Client.Screens
 
             var searchResults = new VerticalStackPanel { Spacing = Metrics.FieldSpacing };
             searchResults.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
-            searchResults.Widgets.Add(LabelFactory.CreateHint(TextKeys.Friends.SelfExcludedHint));
 
             return searchResults;
         }
@@ -326,7 +334,7 @@ namespace Torres.Client.Screens
         private LocalizedButton BuildSendRequestButton(PlayerSummary foundPlayer)
         {
             LocalizedButton sendRequestButton = ButtonFactory.CreatePrimaryButton(TextKeys.Friends.SendRequestButton);
-            sendRequestButton.Click += (sender, e) => _friendsFlow.SendFriendRequest(foundPlayer.PlayerId);
+            sendRequestButton.Click += (clickedButton, clickArguments) => _friendsFlow.SendFriendRequest(foundPlayer.PlayerId);
 
             return sendRequestButton;
         }

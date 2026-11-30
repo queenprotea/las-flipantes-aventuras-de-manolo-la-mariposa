@@ -25,7 +25,7 @@ namespace Torres.Client.Screens
 
         private readonly GlobalRankingFlow _rankingFlow;
         private readonly VerticalStackPanel _contentPlaceholder = new VerticalStackPanel { Visible = false };
-        private readonly LocalizedLabel _loadingLabel = LabelFactory.CreateHint(TextKeys.GlobalRanking.LoadingLabel);
+        private readonly LocalizedLabel _loadingLabel = LabelFactory.CreateBoardHint(TextKeys.GlobalRanking.LoadingLabel);
         private readonly VerticalStackPanel _failureNotice;
 
 
@@ -35,6 +35,8 @@ namespace Torres.Client.Screens
             _rankingFlow = rankingFlow;
             _failureNotice = BuildFailureNotice();
         }
+
+        internal override bool UsesMenuLook => true;
 
         internal override void Update(GameTime gameTime)
         {
@@ -65,9 +67,11 @@ namespace Torres.Client.Screens
 
             LocalizedButton backButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.BackToMenuButton);
             backButton.Click += BackButtonOnClick;
-            pagePanel.Widgets.Add(PanelFactory.CreateBackBar(backButton));
+            var menuFrame = new MenuFrame(pagePanel, true);
+            menuFrame.AddHeaderButton(backButton);
+            Panel menuLayout = UseMenuFrame(menuFrame);
 
-            return pagePanel;
+            return menuLayout;
         }
 
         private void RenderEntries(List<RankingEntry> entries)
@@ -76,12 +80,13 @@ namespace Torres.Client.Screens
 
             if (entries.Count == 0)
             {
-                _contentPlaceholder.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.GlobalRanking.EmptyStateTitle, TextKeys.GlobalRanking.EmptyStateHint));
+                _contentPlaceholder.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.GlobalRanking.EmptyStateTitle));
             }
             else
             {
-                var rankingTable = new RankingTableView(Sizes.RankingTableWidth, Sizes.RankingRankColumnWidth, _statColumns, ToRankingRows(entries));
-                _contentPlaceholder.Widgets.Add(rankingTable.Root);
+                int? stretchedTableWidth = null;
+                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RankingRankColumnWidth, _statColumns, ToRankingRows(entries));
+                _contentPlaceholder.Widgets.Add(PanelFactory.CreateSheet(rankingTable.Root));
             }
 
             _contentPlaceholder.Visible = true;

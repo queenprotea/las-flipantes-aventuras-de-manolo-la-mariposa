@@ -65,7 +65,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_FindScreenToCancel_FromTheRegistration_ReturnsLogin()
         {
-            ScreenId nextScreen = RegisterFlow.FindScreenToCancel();
+            ScreenId nextScreen = _registerFlow.FindScreenToCancel();
 
             Assert.Equal(ScreenId.Login, nextScreen);
         }

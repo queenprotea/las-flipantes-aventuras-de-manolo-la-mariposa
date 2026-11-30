@@ -157,5 +157,15 @@ namespace Torres.Client.Tests
 
             Assert.False(canEnterAsGuest);
         }
+
+        [Fact]
+        public void Test_FindScreenToGoBack_AsAGuest_ReturnsProfile()
+        {
+            _playerSession.StartAsGuest(SampleClients.GuestAlias);
+
+            ScreenId nextScreen = _loginFlow.FindScreenToGoBack();
+
+            Assert.Equal(ScreenId.Profile, nextScreen);
+        }
     }
 }

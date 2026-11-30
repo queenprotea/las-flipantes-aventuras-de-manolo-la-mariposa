@@ -9,7 +9,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
 using Myra;
-using Myra.Graphics2D;
 using Myra.Graphics2D.UI;
 
 using Torres.Client.Avatars;
@@ -47,13 +46,14 @@ namespace Torres.Client
         private RoomScreen? _roomScreen;
         private InitialPlacementScreen? _initialPlacementScreen;
         private Panel? _screenContainer;
+        private VerticalStackPanel? _layoutRoot;
         private Desktop? _desktop;
-        private TopBarView? _topBarView;
+        private MenuHeaderView? _menuHeaderView;
+        private PlankBackdrop? _plankBackdrop;
         private LoginScreen? _loginScreen;
         private PasswordRecoveryScreen? _passwordRecoveryScreen;
         private GuestAccessScreen? _guestAccessScreen;
         private ProfileScreen? _profileScreen;
-        private AccountSettingsScreen? _accountSettingsScreen;
         private AvatarCache? _avatarCache;
         private OwnProfileFlow? _ownProfileFlow;
         private ScreenId _openScreen = ScreenId.Startup;
@@ -103,7 +103,8 @@ namespace Torres.Client
             _ownProfileFlow = new OwnProfileFlow(_gameSessionConnection, _playerSession);
             RegisterScreens(avatarCache);
 
-            _topBarView = new TopBarView(avatarCache);
+            _menuHeaderView = new MenuHeaderView(avatarCache);
+            _plankBackdrop = new PlankBackdrop();
             _screenContainer = new Panel
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -112,17 +113,25 @@ namespace Torres.Client
 
             var layoutRoot = new VerticalStackPanel
             {
-                Padding = new Thickness(Metrics.ScreenPaddingX, Metrics.ScreenPaddingY),
+                Padding = Metrics.ScreenPadding,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Stretch,
             };
-            layoutRoot.Widgets.Add(_topBarView.Root);
+            layoutRoot.Widgets.Add(_menuHeaderView.Root);
             layoutRoot.Widgets.Add(_screenContainer);
+            _layoutRoot = layoutRoot;
             StackPanel.SetProportionType(_screenContainer, ProportionType.Fill);
 
             _desktop = new Desktop();
             _desktop.HasExternalTextInput = true;
-            _desktop.Root = layoutRoot;
+            var windowRoot = new Panel
+            {
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch,
+            };
+            windowRoot.Widgets.Add(_plankBackdrop);
+            windowRoot.Widgets.Add(layoutRoot);
+            _desktop.Root = windowRoot;
             Window.TextInput += WindowOnTextInput;
             ShowScreen(ScreenId.Startup);
             base.Initialize();
@@ -140,10 +149,8 @@ namespace Torres.Client
             _screensById.Add(ScreenId.PasswordRecovery, _passwordRecoveryScreen);
             _guestAccessScreen = new GuestAccessScreen(new GuestAccessFlow(new AccountConnection(_accountChannelFactory), _gameSessionConnection, _playerSession));
             _screensById.Add(ScreenId.GuestAccess, _guestAccessScreen);
-            _profileScreen = new ProfileScreen(new ProfileFlow(_gameSessionConnection, _playerSession, avatarCache), avatarCache);
+            _profileScreen = new ProfileScreen(new ProfileFlow(_gameSessionConnection, _playerSession, avatarCache), new AccountDeletionFlow(_gameSessionConnection), avatarCache);
             _screensById.Add(ScreenId.Profile, _profileScreen);
-            _accountSettingsScreen = new AccountSettingsScreen(new AccountDeletionFlow(_gameSessionConnection));
-            _screensById.Add(ScreenId.AccountSettings, _accountSettingsScreen);
             _screensById.Add(ScreenId.Rooms, new RoomsScreen(new RoomsFlow(_gameSessionConnection, _playerSession)));
             _matchPause = new MatchPause(GraphicsDevice);
             var pauseCards = new PauseCardFactory(_matchPause.VolumeTextures, _matchPause.FigureIcons);
@@ -177,7 +184,7 @@ namespace Torres.Client
             FollowGameSession();
             _ownProfileFlow?.Follow();
             _avatarCache?.Update();
-            _topBarView?.Update(_playerSession.DisplayName, _playerSession.AvatarReference);
+            _menuHeaderView?.Update(_playerSession.DisplayName, _playerSession.AvatarReference);
             Screen openScreen = _screensById[_openScreen];
             openScreen.Update(gameTime);
             Window.Title = LocalizedText.Get(TextKeys.Common.WindowTitle);
@@ -185,7 +192,7 @@ namespace Torres.Client
             KeyboardState keyboardState = Keyboard.GetState();
             FollowLanguageChange();
             FollowFullScreenKey(keyboardState);
-            FollowNavigation(openScreen, keyboardState);
+            FollowNavigation(openScreen);
             FollowMatchReturn();
             _previousKeyboardState = keyboardState;
             base.Update(gameTime);
@@ -207,6 +214,7 @@ namespace Torres.Client
             _matchPause?.Dispose();
             _initialPlacementScreen?.Dispose();
             _avatarCache?.Dispose();
+            MenuLook.ReleaseTextures();
             base.UnloadContent();
         }
 
@@ -449,9 +457,9 @@ namespace Torres.Client
 
             _appliedUICultureName = _languagePreference.CurrentLanguage.UICultureName;
             _mainMenuScreen.FollowLanguage();
-            if (_topBarView is not null)
+            if (_menuHeaderView is not null)
             {
-                LanguageRefresher.Refresh(_topBarView.Root);
+                LanguageRefresher.Refresh(_menuHeaderView.Root);
             }
 
             foreach (Screen registeredScreen in _screensById.Values)
@@ -470,39 +478,43 @@ namespace Torres.Client
             LanguageRefresher.Refresh(registeredScreen.Root);
         }
 
-        private bool IsExitKeyPressed(Screen openScreen, KeyboardState keyboardState)
+        private void FollowNavigation(Screen openScreen)
         {
-            bool isExitKeyPressed = keyboardState.IsKeyDown(Keys.Escape) && _previousKeyboardState.IsKeyUp(Keys.Escape) && !openScreen.KeepsEscapeKey;
-
-            return isExitKeyPressed;
-        }
-
-        private void FollowNavigation(Screen openScreen, KeyboardState keyboardState)
-        {
-            if (_mainMenuScreen.WasExitRequested || _startupScreen.WasExitRequested || IsExitKeyPressed(openScreen, keyboardState))
+            if (_mainMenuScreen.WasExitRequested || _startupScreen.WasExitRequested)
             {
                 Exit();
+
                 return;
             }
 
             FollowSessionRequests();
-
-            if ((_topBarView is not null) && _topBarView.WasLogInRequested)
-            {
-                _topBarView.ClearRequests();
-                ShowScreen(ScreenId.Login);
-            }
-
-            if ((_topBarView is not null) && _topBarView.WasProfileRequested)
-            {
-                _topBarView.ClearRequests();
-                ShowScreen(ScreenId.Profile);
-            }
+            FollowHeaderRequests();
 
             if (openScreen.RequestedScreen is ScreenId requestedScreen)
             {
                 openScreen.RequestedScreen = null;
                 ShowScreen(requestedScreen);
+            }
+        }
+
+        private void FollowHeaderRequests()
+        {
+            if (_menuHeaderView is null)
+            {
+                return;
+            }
+
+            bool wasLogInRequested = _menuHeaderView.WasLogInRequested;
+            bool wasProfileRequested = _menuHeaderView.WasProfileRequested;
+            _menuHeaderView.ClearRequests();
+            if (wasLogInRequested)
+            {
+                ShowScreen(ScreenId.Login);
+            }
+
+            if (wasProfileRequested)
+            {
+                ShowScreen(ScreenId.Profile);
             }
         }
 
@@ -514,9 +526,9 @@ namespace Torres.Client
                 LogOut();
             }
 
-            if ((_accountSettingsScreen is not null) && _accountSettingsScreen.WasAccountDeleted)
+            if ((_profileScreen is not null) && _profileScreen.WasAccountDeleted)
             {
-                _accountSettingsScreen.ClearRequests();
+                _profileScreen.ClearRequests();
                 LeaveEndedSession();
             }
 
@@ -603,8 +615,36 @@ namespace Torres.Client
             _screenContainer?.Widgets.Add(selectedScreen.Root);
             selectedScreen.Open();
             LanguageRefresher.Refresh(selectedScreen.Root);
-            _topBarView?.FollowScreen(selectedScreen.ShowsTopBar, selectedScreen.HeaderKey, selectedScreen.HeaderArguments);
-            _topBarView?.FollowAccount(_playerSession.IsLoggedIn, _playerSession.IsGuest);
+            ApplyScreenLook(selectedScreen.UsesMenuLook);
+            FollowMenuHeader(selectedScreen);
+        }
+
+        private void ApplyScreenLook(bool usesMenuLook)
+        {
+            if (_plankBackdrop is not null)
+            {
+                _plankBackdrop.Visible = usesMenuLook;
+            }
+
+            if (_layoutRoot is not null)
+            {
+                _layoutRoot.Padding = usesMenuLook ? Metrics.ScreenPadding : Metrics.NoPadding;
+            }
+        }
+
+        private void FollowMenuHeader(Screen selectedScreen)
+        {
+            if (_menuHeaderView is null)
+            {
+                return;
+            }
+
+            _menuHeaderView.FollowScreen(selectedScreen.ShowsHeader && selectedScreen.UsesMenuLook, selectedScreen.HeaderKey, selectedScreen.HeaderArguments);
+            _menuHeaderView.FollowAccount(_playerSession.IsLoggedIn, _playerSession.IsGuest);
+            _menuHeaderView.ShowAccount(selectedScreen.ShowsAccount);
+            _menuHeaderView.ShowActions(selectedScreen.HeaderActions);
+            _menuHeaderView.ShowLead(selectedScreen.HeaderLead);
+            LanguageRefresher.Refresh(_menuHeaderView.Root);
         }
     }
 }

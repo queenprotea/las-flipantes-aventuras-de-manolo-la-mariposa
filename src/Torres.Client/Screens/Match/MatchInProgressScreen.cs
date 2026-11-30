@@ -21,7 +21,7 @@ namespace Torres.Client.Screens
         private readonly LocalizedLabel _offlineMessage = LabelFactory.CreateParagraph(TextKeys.MatchInProgress.LeftWhileOfflineMessage);
 
         internal MatchInProgressScreen(MatchInProgressFlow matchInProgressFlow, MatchPause matchPause, PauseCardFactory pauseCards)
-            : base(TextKeys.MatchInProgress.HeaderLabel, true)
+            : base(TextKeys.MatchInProgress.HeaderLabel, false)
         {
             _matchInProgressFlow = matchInProgressFlow;
             _matchPause = matchPause;
@@ -82,8 +82,6 @@ namespace Torres.Client.Screens
         {
             LocalizedButton returnButton = ButtonFactory.CreatePrimaryButton(TextKeys.MatchInProgress.ReturnToMatchButton);
             LocalizedButton abandonButton = ButtonFactory.CreateDestructiveButton(TextKeys.MatchInProgress.AbandonButton);
-            _pauseCards.StylePrimaryPill(returnButton);
-            _pauseCards.StyleDestructivePill(abandonButton);
             returnButton.Click += ReturnButtonOnClick;
             abandonButton.Click += AbandonButtonOnClick;
             HorizontalStackPanel dialogActions = PanelFactory.CreateButtonRow();

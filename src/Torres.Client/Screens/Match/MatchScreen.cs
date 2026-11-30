@@ -67,6 +67,7 @@ namespace Torres.Client.Screens
         private readonly MatchTableFrame _tableFrame;
         private readonly ForfeitSection _forfeitSection;
         private readonly ChatSection _chatSection;
+        private readonly RoomCodePill _roomPill;
 
         private MatchView? _shownMatchView;
         private TurnActionMode _actionMode;
@@ -76,7 +77,7 @@ namespace Torres.Client.Screens
         private bool _isShowingCardEffect;
 
         internal MatchScreen(GraphicsDevice graphicsDevice, MatchFlow matchFlow, ForfeitFlow forfeitFlow, ChatFlow chatFlow, MatchPause matchPause)
-            : base(TextKeys.Match.HeaderLabel, true)
+            : base(TextKeys.Match.HeaderLabel, false)
         {
             _matchFlow = matchFlow;
             _forfeitSection = new ForfeitSection(forfeitFlow, TextKeys.Match.ForfeitButton);
@@ -85,6 +86,7 @@ namespace Torres.Client.Screens
             _figureIcons = matchPause.FigureIcons;
             _volumeTextures = matchPause.VolumeTextures;
             _tableFrame = new MatchTableFrame(_volumeTextures, _chatSection.Root, _noticeBox);
+            _roomPill = new RoomCodePill(_volumeTextures);
             _cardHand = new CardHandView(_volumeTextures);
             _playersBar = new MatchPlayersBarView(_figureIcons, _volumeTextures);
             _clockView = new MatchClockView(_volumeTextures);
@@ -117,8 +119,6 @@ namespace Torres.Client.Screens
             _endTurnButton.Click += EndTurnButtonOnClick;
         }
 
-        internal override bool KeepsEscapeKey => true;
-
         internal override void Open()
         {
             _noticeBox.Hide();
@@ -130,7 +130,7 @@ namespace Torres.Client.Screens
             _cardHand.CancelChoice();
             _boardWidget.RefreshCardFaces();
             _wasEscapeDown = Keyboard.GetState().IsKeyDown(Keys.Escape);
-            HeaderArguments = new string[] { _matchFlow.RoomCode };
+            _roomPill.ShowRoomCode(_matchFlow.RoomCode);
             RequestedScreen = _matchFlow.Open();
         }
 
@@ -208,22 +208,30 @@ namespace Torres.Client.Screens
 
         private VerticalStackPanel BuildRightColumn()
         {
-            _forfeitSection.Root.HorizontalAlignment = HorizontalAlignment.Right;
             var lowerSpace = new Panel();
-            var rightColumn = new VerticalStackPanel
+            var actionColumn = new VerticalStackPanel
             {
                 Spacing = MatchLayout.RightColumnSpacing,
                 Width = MatchLayout.ActionColumnWidth,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Stretch,
+            };
+            actionColumn.Widgets.Add(_actionBar.Root);
+            actionColumn.Widgets.Add(_tableFrame.ChatTabButton);
+            actionColumn.Widgets.Add(lowerSpace);
+            actionColumn.Widgets.Add(_endTurnButton);
+            StackPanel.SetProportionType(lowerSpace, ProportionType.Fill);
+
+            var rightColumn = new VerticalStackPanel
+            {
+                Spacing = MatchLayout.RightColumnSpacing,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Stretch,
                 Margin = MatchLayout.RightColumnMargin,
             };
-            rightColumn.Widgets.Add(_forfeitSection.Root);
-            rightColumn.Widgets.Add(_actionBar.Root);
-            rightColumn.Widgets.Add(_tableFrame.ChatTabButton);
-            rightColumn.Widgets.Add(lowerSpace);
-            rightColumn.Widgets.Add(_endTurnButton);
-            StackPanel.SetProportionType(lowerSpace, ProportionType.Fill);
+            rightColumn.Widgets.Add(_roomPill.CreateForfeitRow(_forfeitSection.Root));
+            rightColumn.Widgets.Add(actionColumn);
+            StackPanel.SetProportionType(actionColumn, ProportionType.Fill);
 
             return rightColumn;
         }

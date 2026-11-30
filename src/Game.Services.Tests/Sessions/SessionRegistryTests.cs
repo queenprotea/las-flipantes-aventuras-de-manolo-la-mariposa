@@ -25,8 +25,8 @@ namespace Game.Services.Tests
         public SessionRegistryTests()
         {
             _sessionRegistry = new SessionRegistry(_callerChannel);
-            _sessionRegistry.SessionLost += (sender, e) => _lostOwnerIds.Add(e.OwnerId);
-            _sessionRegistry.SessionClosed += (sender, e) => _closedOwnerIds.Add(e.OwnerId);
+            _sessionRegistry.SessionLost += (lostRegistry, lostArguments) => _lostOwnerIds.Add(lostArguments.OwnerId);
+            _sessionRegistry.SessionClosed += (closedRegistry, closedArguments) => _closedOwnerIds.Add(closedArguments.OwnerId);
             _callerChannel.CallerSessionId = FirstSessionId;
         }
 

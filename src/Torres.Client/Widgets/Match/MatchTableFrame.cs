@@ -45,7 +45,7 @@ namespace Torres.Client.Widgets
                 OverBackground = volumeTextures.HoveredPillBrush,
                 HorizontalAlignment = HorizontalAlignment.Right,
             };
-            ChatTabButton.Click += (sender, e) => _chatOverlay.Visible = !_chatOverlay.Visible;
+            ChatTabButton.Click += (clickedButton, clickArguments) => _chatOverlay.Visible = !_chatOverlay.Visible;
         }
 
         internal Button ChatTabButton { get; }

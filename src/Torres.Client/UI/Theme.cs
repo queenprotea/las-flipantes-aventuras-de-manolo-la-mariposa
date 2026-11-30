@@ -13,10 +13,12 @@ namespace Torres.Client.UI
 
         internal static Color Line { get; } = new Color(0xE2, 0xEA, 0xDA);
         internal static Color StrongLine { get; } = new Color(0xCF, 0xDC, 0xC4);
+        internal static Color FieldLine { get; } = new Color(0x7A, 0x90, 0x70);
 
         internal static Color Ink { get; } = new Color(0x37, 0x47, 0x3C);
         internal static Color SoftInk { get; } = new Color(0x5F, 0x71, 0x65);
         internal static Color MutedInk { get; } = new Color(0x8D, 0xA0, 0x93);
+        internal static Color BoardSoftInk { get; } = new Color(0x6B, 0x56, 0x3A);
 
         internal static Color Mint { get; } = new Color(0xA8, 0xD5, 0xBA);
         internal static Color MintAlt { get; } = new Color(0xDC, 0xEF, 0xE2);
@@ -25,7 +27,6 @@ namespace Torres.Client.UI
         internal static Color MintLine { get; } = new Color(0x84, 0xC1, 0xA0);
 
         internal static Color Lavender { get; } = new Color(0xC9, 0xC2, 0xEC);
-        internal static Color LavenderTint { get; } = new Color(0xEB, 0xE8, 0xF8);
         internal static Color LavenderInk { get; } = new Color(0x3B, 0x35, 0x68);
         internal static Color LavenderLine { get; } = new Color(0xA7, 0x9D, 0xDD);
 
@@ -33,9 +34,6 @@ namespace Torres.Client.UI
         internal static Color ButterTint { get; } = new Color(0xFC, 0xF6, 0xDF);
         internal static Color ButterInk { get; } = new Color(0x6B, 0x5A, 0x20);
         internal static Color ButterLine { get; } = new Color(0xE2, 0xBE, 0x5C);
-
-        internal static Color Sky { get; } = new Color(0xBF, 0xE0, 0xEC);
-        internal static Color SkyTint { get; } = new Color(0xE7, 0xF4, 0xF8);
 
         internal static Color Blush { get; } = new Color(0xF5, 0xC9, 0xC6);
         internal static Color BlushTint { get; } = new Color(0xFB, 0xEA, 0xE8);
@@ -63,29 +61,36 @@ namespace Torres.Client.UI
         internal static Color SeatRed { get; } = new Color(0xE8, 0x74, 0x6B);
         internal static Color SeatYellow { get; } = new Color(0xE8, 0xC1, 0x3E);
 
+        internal static Color TablePlank { get; } = new Color(0xD9, 0xBD, 0x93);
+        internal static Color TablePlankSeam { get; } = new Color(0xC4, 0xA3, 0x75);
+        internal static Color TablePlankEdge { get; } = new Color(0xD2, 0xB4, 0x86);
+        internal static Color FreeSeat { get; } = new Color(0xEC, 0xDE, 0xC9);
+        internal static Color FreeSeatLine { get; } = new Color(0xC4, 0xA3, 0x75);
+        internal static Color BoardFrameTop { get; } = new Color(0xE9, 0xD1, 0xA6);
+        internal static Color BoardFrame { get; } = new Color(0xDF, 0xC2, 0x92);
+        internal static Color BoardFrameLine { get; } = new Color(0xC2, 0x9E, 0x6C);
+        internal static Color BoardSurface { get; } = new Color(0xEB, 0xD7, 0xB4);
+        internal static Color FeaturedCardTop { get; } = new Color(0x9C, 0xD3, 0xB2);
+        internal static Color FeaturedCard { get; } = new Color(0x8C, 0xCB, 0xA5);
+        internal static Color FeaturedCardLine { get; } = new Color(0x6F, 0xB2, 0x8A);
+
         internal static IBrush SurfaceBrush { get; } = new SolidBrush(Surface);
         internal static IBrush MatchBackgroundBrush { get; } = new SolidBrush(MatchBackground);
         internal static IBrush SurfaceAltBrush { get; } = new SolidBrush(SurfaceAlt);
         internal static IBrush SurfaceSunkenBrush { get; } = new SolidBrush(SurfaceSunken);
         internal static IBrush LineBrush { get; } = new SolidBrush(Line);
         internal static IBrush StrongLineBrush { get; } = new SolidBrush(StrongLine);
-        internal static IBrush MintBrush { get; } = new SolidBrush(Mint);
-        internal static IBrush MintAltBrush { get; } = new SolidBrush(MintAlt);
         internal static IBrush MintTintBrush { get; } = new SolidBrush(MintTint);
-        internal static IBrush MintInkBrush { get; } = new SolidBrush(MintInk);
         internal static IBrush MintLineBrush { get; } = new SolidBrush(MintLine);
-        internal static IBrush LavenderBrush { get; } = new SolidBrush(Lavender);
-        internal static IBrush LavenderTintBrush { get; } = new SolidBrush(LavenderTint);
         internal static IBrush LavenderLineBrush { get; } = new SolidBrush(LavenderLine);
-        internal static IBrush ButterBrush { get; } = new SolidBrush(Butter);
-        internal static IBrush ButterTintBrush { get; } = new SolidBrush(ButterTint);
-        internal static IBrush SkyBrush { get; } = new SolidBrush(Sky);
-        internal static IBrush SkyTintBrush { get; } = new SolidBrush(SkyTint);
         internal static IBrush BlushBrush { get; } = new SolidBrush(Blush);
         internal static IBrush BlushTintBrush { get; } = new SolidBrush(BlushTint);
         internal static IBrush SeatGreenBrush { get; } = new SolidBrush(SeatGreen);
         internal static IBrush SeatBlueBrush { get; } = new SolidBrush(SeatBlue);
         internal static IBrush SeatRedBrush { get; } = new SolidBrush(SeatRed);
         internal static IBrush SeatYellowBrush { get; } = new SolidBrush(SeatYellow);
+        internal static IBrush ChosenActionLineBrush { get; } = new SolidBrush(ChosenActionLine);
+        internal static IBrush BoardSurfaceBrush { get; } = new SolidBrush(BoardSurface);
+        internal static IBrush ButterLineBrush { get; } = new SolidBrush(ButterLine);
     }
 }

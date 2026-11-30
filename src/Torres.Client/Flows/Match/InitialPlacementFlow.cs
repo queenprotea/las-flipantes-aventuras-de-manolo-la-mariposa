@@ -25,6 +25,8 @@ namespace Torres.Client.Flows
 
         internal MatchView? CurrentMatchView => _playerSession.CurrentMatchView;
 
+        internal string RoomCode => _playerSession.CurrentRoom?.Code ?? string.Empty;
+
         internal static bool IsViewerPlacing(MatchView matchView)
         {
             bool isViewerPlacing = (matchView.Phase != MatchPhase.PlayerTurn) && (matchView.ActiveSeatNumber == matchView.ViewerSeatNumber);

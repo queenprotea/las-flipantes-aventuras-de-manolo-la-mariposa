@@ -41,25 +41,19 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Common.WindowTitle" xml:space="preserve">
-    <value>Torres — cliente de escritorio</value>
+    <value>Las flipantes aventuras de manolo la mariposa — cliente de escritorio</value>
   </data>
   <data name="Common.GameName" xml:space="preserve">
-    <value>TORRES</value>
+    <value>Las flipantes aventuras de manolo la mariposa</value>
   </data>
   <data name="Common.ConnectedStatus" xml:space="preserve">
     <value>Conectado</value>
-  </data>
-  <data name="Common.ConnectingStatus" xml:space="preserve">
-    <value>Conectando</value>
   </data>
   <data name="Common.OfflineStatus" xml:space="preserve">
     <value>Sin conexión</value>
   </data>
   <data name="Common.LogInButton" xml:space="preserve">
     <value>Iniciar sesión</value>
-  </data>
-  <data name="Common.ProfileMenuItem" xml:space="preserve">
-    <value>Perfil</value>
   </data>
   <data name="Common.RegisteredRole" xml:space="preserve">
     <value>Con cuenta</value>
@@ -90,9 +84,6 @@
   </data>
   <data name="Common.CancelButton" xml:space="preserve">
     <value>Cancelar</value>
-  </data>
-  <data name="Common.GotItButton" xml:space="preserve">
-    <value>Entendido</value>
   </data>
   <data name="Common.YouTag" xml:space="preserve">
     <value>tú</value>
@@ -127,9 +118,6 @@
   <data name="Startup.SettingsError" xml:space="preserve">
     <value>Falta el archivo de configuración del juego o está mal escrito.</value>
   </data>
-  <data name="MainMenu.HeaderLabel" xml:space="preserve">
-    <value>menú principal</value>
-  </data>
   <data name="MainMenu.RoomsButton" xml:space="preserve">
     <value>Salas</value>
   </data>
@@ -152,13 +140,7 @@
     <value>Idioma · {0}</value>
   </data>
   <data name="Language.HeaderLabel" xml:space="preserve">
-    <value>idioma</value>
-  </data>
-  <data name="Language.Title" xml:space="preserve">
-    <value>Idioma de la interfaz</value>
-  </data>
-  <data name="Language.Hint" xml:space="preserve">
-    <value>Se aplica de inmediato a todas las pantallas.</value>
+    <value>Idioma</value>
   </data>
   <data name="Language.SpanishOption" xml:space="preserve">
     <value>Español</value>
@@ -166,20 +148,11 @@
   <data name="Language.EnglishOption" xml:space="preserve">
     <value>English</value>
   </data>
-  <data name="Language.SavedHint" xml:space="preserve">
-    <value>La preferencia se guarda en este equipo, no en tu cuenta.</value>
-  </data>
   <data name="Language.SaveError" xml:space="preserve">
     <value>El idioma se cambió, pero no se pudo guardar para la próxima vez.</value>
   </data>
   <data name="Login.HeaderLabel" xml:space="preserve">
-    <value>iniciar sesión</value>
-  </data>
-  <data name="Login.Title" xml:space="preserve">
     <value>Iniciar sesión</value>
-  </data>
-  <data name="Login.Hint" xml:space="preserve">
-    <value>Entra con tu cuenta para jugar y guardar tus resultados.</value>
   </data>
   <data name="Login.UsernameLabel" xml:space="preserve">
     <value>Username</value>
@@ -215,19 +188,10 @@
     <value>Tu contraseña se cambió. Ya puedes entrar.</value>
   </data>
   <data name="Register.HeaderLabel" xml:space="preserve">
-    <value>crear cuenta</value>
-  </data>
-  <data name="Register.Title" xml:space="preserve">
     <value>Crear cuenta</value>
-  </data>
-  <data name="Register.Hint" xml:space="preserve">
-    <value>Con esto podrás jugar, tener amigos y aparecer en el ranking.</value>
   </data>
   <data name="Register.UsernameLabel" xml:space="preserve">
     <value>Username</value>
-  </data>
-  <data name="Register.UsernameAvailable" xml:space="preserve">
-    <value>Disponible. De 3 a 20 caracteres: letras, números y guion bajo.</value>
   </data>
   <data name="Register.UsernameUnavailable" xml:space="preserve">
     <value>No disponible, ya existe una cuenta con ese nombre.</value>
@@ -269,13 +233,10 @@
     <value>Ese código no es válido o ya caducó.</value>
   </data>
   <data name="PasswordRecovery.HeaderLabel" xml:space="preserve">
-    <value>recuperar acceso</value>
+    <value>Recuperar acceso</value>
   </data>
   <data name="PasswordRecovery.Step1Title" xml:space="preserve">
     <value>1 · Tu correo</value>
-  </data>
-  <data name="PasswordRecovery.Step1Hint" xml:space="preserve">
-    <value>Te enviaremos un código.</value>
   </data>
   <data name="PasswordRecovery.EmailLabel" xml:space="preserve">
     <value>Correo</value>
@@ -289,9 +250,6 @@
   <data name="PasswordRecovery.Step2Title" xml:space="preserve">
     <value>2 · El código</value>
   </data>
-  <data name="PasswordRecovery.Step2Hint" xml:space="preserve">
-    <value>Escribe el que has recibido.</value>
-  </data>
   <data name="PasswordRecovery.CodeLabel" xml:space="preserve">
     <value>Código</value>
   </data>
@@ -303,9 +261,6 @@
   </data>
   <data name="PasswordRecovery.Step3Title" xml:space="preserve">
     <value>3 · Contraseña nueva</value>
-  </data>
-  <data name="PasswordRecovery.Step3Hint" xml:space="preserve">
-    <value>Con esto vuelves a entrar.</value>
   </data>
   <data name="PasswordRecovery.NewPasswordLabel" xml:space="preserve">
     <value>Nueva contraseña</value>
@@ -326,19 +281,10 @@
     <value>Usa de 8 a 20 caracteres, con mayúsculas, minúsculas, números y caracteres especiales.</value>
   </data>
   <data name="GuestAccess.HeaderLabel" xml:space="preserve">
-    <value>jugar como invitado</value>
-  </data>
-  <data name="GuestAccess.Title" xml:space="preserve">
     <value>Jugar como invitado</value>
-  </data>
-  <data name="GuestAccess.Hint" xml:space="preserve">
-    <value>Sin cuenta, solo para esta sesión.</value>
   </data>
   <data name="GuestAccess.MatchNameLabel" xml:space="preserve">
     <value>Tu nombre en la partida</value>
-  </data>
-  <data name="GuestAccess.RepeatableName" xml:space="preserve">
-    <value>Puede repetirse: en la sala se te distinguirá por tu color.</value>
   </data>
   <data name="GuestAccess.Limitations" xml:space="preserve">
     <value>Como invitado no se guarda tu progreso: no tendrás historial ni ranking, no podrás tener amigos ni enviar invitaciones, y no podrás reportar ni ser reportado.</value>
@@ -347,7 +293,7 @@
     <value>Entrar</value>
   </data>
   <data name="Profile.HeaderLabel" xml:space="preserve">
-    <value>perfil</value>
+    <value>Perfil</value>
   </data>
   <data name="Profile.ChangeAvatarButton" xml:space="preserve">
     <value>Cambiar avatar</value>
@@ -373,9 +319,6 @@
   <data name="Profile.AccountTitle" xml:space="preserve">
     <value>Tu cuenta</value>
   </data>
-  <data name="Profile.AccountHint" xml:space="preserve">
-    <value>Así te ven los demás jugadores.</value>
-  </data>
   <data name="Profile.UsernameLabel" xml:space="preserve">
     <value>Username</value>
   </data>
@@ -387,9 +330,6 @@
   </data>
   <data name="Profile.SaveButton" xml:space="preserve">
     <value>Guardar</value>
-  </data>
-  <data name="Profile.AccountSettingsButton" xml:space="preserve">
-    <value>Configurar cuenta</value>
   </data>
   <data name="Profile.LogOutButton" xml:space="preserve">
     <value>Cerrar sesión</value>
@@ -406,9 +346,6 @@
   <data name="Profile.GuestCreateAccountButton" xml:space="preserve">
     <value>Crear cuenta</value>
   </data>
-  <data name="AccountSettings.HeaderLabel" xml:space="preserve">
-    <value>configurar cuenta</value>
-  </data>
   <data name="AccountSettings.DeleteAccountTitle" xml:space="preserve">
     <value>Eliminar la cuenta</value>
   </data>
@@ -418,14 +355,11 @@
   <data name="AccountSettings.DeleteAccountButton" xml:space="preserve">
     <value>Eliminar cuenta</value>
   </data>
-  <data name="AccountSettings.BackToProfileButton" xml:space="preserve">
-    <value>Volver al perfil</value>
-  </data>
   <data name="AccountSettings.MatchInProgress" xml:space="preserve">
     <value>No puedes eliminar tu cuenta mientras haya una partida en curso.</value>
   </data>
   <data name="Friends.HeaderLabel" xml:space="preserve">
-    <value>amigos</value>
+    <value>Amigos</value>
   </data>
   <data name="Friends.FriendsTab" xml:space="preserve">
     <value>Amigos</value>
@@ -436,9 +370,6 @@
   <data name="Friends.SentTab" xml:space="preserve">
     <value>Enviadas</value>
   </data>
-  <data name="Friends.SearchTab" xml:space="preserve">
-    <value>Buscar</value>
-  </data>
   <data name="Friends.EmptyStateTitle" xml:space="preserve">
     <value>Todavía no tienes amigos</value>
   </data>
@@ -447,9 +378,6 @@
   </data>
   <data name="Friends.RemoveFriendButton" xml:space="preserve">
     <value>Eliminar</value>
-  </data>
-  <data name="Friends.RemoveFriendToolTip" xml:space="preserve">
-    <value>Eliminar de mis amigos</value>
   </data>
   <data name="Friends.RequestsTitle" xml:space="preserve">
     <value>Solicitudes recibidas</value>
@@ -466,9 +394,6 @@
   <data name="Friends.NoReceivedTitle" xml:space="preserve">
     <value>No tienes solicitudes</value>
   </data>
-  <data name="Friends.NoReceivedHint" xml:space="preserve">
-    <value>Aquí verás las solicitudes de amistad que te envíen.</value>
-  </data>
   <data name="Friends.AwaitingResponseMessage" xml:space="preserve">
     <value>esperando respuesta</value>
   </data>
@@ -477,9 +402,6 @@
   </data>
   <data name="Friends.NoSentTitle" xml:space="preserve">
     <value>No has enviado solicitudes</value>
-  </data>
-  <data name="Friends.NoSentHint" xml:space="preserve">
-    <value>Las que envíes aparecerán aquí hasta que las respondan.</value>
   </data>
   <data name="Friends.SearchPlaceholder" xml:space="preserve">
     <value>USERNAME</value>
@@ -499,9 +421,6 @@
   <data name="Friends.RequestReceivedStatus" xml:space="preserve">
     <value>Te envió una solicitud</value>
   </data>
-  <data name="Friends.SelfExcludedHint" xml:space="preserve">
-    <value>Tu propio username no aparece en los resultados: no puedes agregarte a ti mismo.</value>
-  </data>
   <data name="Friends.NoResultsTitle" xml:space="preserve">
     <value>No encontramos a nadie con ese username</value>
   </data>
@@ -515,13 +434,10 @@
     <value>Desconectado</value>
   </data>
   <data name="Invitations.HeaderLabel" xml:space="preserve">
-    <value>invitaciones</value>
+    <value>Invitaciones</value>
   </data>
   <data name="Invitations.EmptyStateTitle" xml:space="preserve">
     <value>No tienes invitaciones</value>
-  </data>
-  <data name="Invitations.EmptyStateHint" xml:space="preserve">
-    <value>Aquí verás las invitaciones a sala que te envíen tus amigos.</value>
   </data>
   <data name="Invitations.InvitedByMessage" xml:space="preserve">
     <value>te invitó a su sala</value>
@@ -536,7 +452,7 @@
     <value>Rechazar</value>
   </data>
   <data name="InvitePlayers.HeaderLabel" xml:space="preserve">
-    <value>invitar a la sala {0}</value>
+    <value>Invitar a la sala {0}</value>
   </data>
   <data name="InvitePlayers.MyFriendsTab" xml:space="preserve">
     <value>Mis amigos</value>
@@ -557,13 +473,10 @@
     <value>En la sala</value>
   </data>
   <data name="History.HeaderLabel" xml:space="preserve">
-    <value>historial</value>
+    <value>Historial</value>
   </data>
   <data name="History.EmptyStateTitle" xml:space="preserve">
     <value>Todavía no has terminado ninguna partida</value>
-  </data>
-  <data name="History.EmptyStateHint" xml:space="preserve">
-    <value>Aquí aparecerán tus resultados.</value>
   </data>
   <data name="History.DateColumn" xml:space="preserve">
     <value>Fecha</value>
@@ -611,7 +524,7 @@
     <value>Página {0} de {1}</value>
   </data>
   <data name="MatchDetail.HeaderLabel" xml:space="preserve">
-    <value>detalle de partida</value>
+    <value>Detalle de partida</value>
   </data>
   <data name="MatchDetail.SummaryLabel" xml:space="preserve">
     <value>{0} jugadores · {1} minutos</value>
@@ -644,13 +557,10 @@
     <value>Además jugaron {0} invitados; los invitados no quedan en el historial.</value>
   </data>
   <data name="GlobalRanking.HeaderLabel" xml:space="preserve">
-    <value>ranking</value>
+    <value>Ranking</value>
   </data>
   <data name="GlobalRanking.EmptyStateTitle" xml:space="preserve">
     <value>Aún no hay partidas terminadas</value>
-  </data>
-  <data name="GlobalRanking.EmptyStateHint" xml:space="preserve">
-    <value>El ranking se calcula con los resultados de las partidas jugadas.</value>
   </data>
   <data name="GlobalRanking.RowNumberColumn" xml:space="preserve">
     <value>#</value>
@@ -671,7 +581,7 @@
     <value>Cargando ranking...</value>
   </data>
   <data name="Rooms.HeaderLabel" xml:space="preserve">
-    <value>salas</value>
+    <value>Salas</value>
   </data>
   <data name="Rooms.SearchPlaceholder" xml:space="preserve">
     <value>CÓDIGO DE SALA</value>
@@ -719,13 +629,7 @@
     <value>Ya estás dentro de otra sala.</value>
   </data>
   <data name="CreateRoom.HeaderLabel" xml:space="preserve">
-    <value>crear sala</value>
-  </data>
-  <data name="CreateRoom.Title" xml:space="preserve">
-    <value>Nueva sala</value>
-  </data>
-  <data name="CreateRoom.Hint" xml:space="preserve">
-    <value>Elige cómo quieres que sea tu sala.</value>
+    <value>Crear sala</value>
   </data>
   <data name="CreateRoom.PublicOption" xml:space="preserve">
     <value>Pública</value>
@@ -739,17 +643,14 @@
   <data name="CreateRoom.PrivateOptionHint" xml:space="preserve">
     <value>No aparece: se entra con el código.</value>
   </data>
-  <data name="CreateRoom.SharedRulesHint" xml:space="preserve">
-    <value>En lo demás son iguales: mismo máximo de cuatro jugadores y mismo código de cuatro caracteres.</value>
-  </data>
   <data name="CreateRoom.CreateRoomButton" xml:space="preserve">
     <value>Crear sala</value>
   </data>
   <data name="Room.HeaderLabel" xml:space="preserve">
-    <value>sala</value>
+    <value>Sala</value>
   </data>
-  <data name="Room.CopyButton" xml:space="preserve">
-    <value>Copiar</value>
+  <data name="Room.CodeCopiedNotice" xml:space="preserve">
+    <value>¡Código copiado!</value>
   </data>
   <data name="Room.PublicBadge" xml:space="preserve">
     <value>Pública</value>
@@ -765,9 +666,6 @@
   </data>
   <data name="Room.StartMatchButton" xml:space="preserve">
     <value>Iniciar partida</value>
-  </data>
-  <data name="Room.PlayersTitle" xml:space="preserve">
-    <value>Jugadores</value>
   </data>
   <data name="Room.OccupancyLabel" xml:space="preserve">
     <value>{0} de {1}</value>
@@ -795,9 +693,6 @@
   </data>
   <data name="Room.EmptyRankingTitle" xml:space="preserve">
     <value>Aún sin partidas</value>
-  </data>
-  <data name="Room.EmptyRankingHint" xml:space="preserve">
-    <value>Cuando terminen partidas en esta sala, verás aquí los puntos de cada jugador.</value>
   </data>
   <data name="Room.NotEnoughPlayersNotice" xml:space="preserve">
     <value>Se necesitan al menos dos jugadores activos para iniciar la partida.</value>
@@ -834,9 +729,6 @@
   </data>
   <data name="Chat.SendToolTip" xml:space="preserve">
     <value>Enviar</value>
-  </data>
-  <data name="Alerts.HeaderLabel" xml:space="preserve">
-    <value>avisos</value>
   </data>
   <data name="Alerts.LeaveRoomTitle" xml:space="preserve">
     <value>Salir de la sala</value>
@@ -919,9 +811,6 @@
   <data name="Alerts.ForfeitConfirmButton" xml:space="preserve">
     <value>Rendirse</value>
   </data>
-  <data name="Alerts.EmailFailedTitle" xml:space="preserve">
-    <value>No pudimos enviar el correo</value>
-  </data>
   <data name="Alerts.EmailFailedBody" xml:space="preserve">
     <value>No pudimos enviar el correo en este momento. Inténtalo más tarde.</value>
   </data>
@@ -952,9 +841,6 @@
   <data name="InitialPlacement.HeaderLabel" xml:space="preserve">
     <value>colocación inicial</value>
   </data>
-  <data name="InitialPlacement.PlayersLabel" xml:space="preserve">
-    <value>Jugadores</value>
-  </data>
   <data name="InitialPlacement.TurnOrderLabel" xml:space="preserve">
     <value>Orden</value>
   </data>
@@ -984,9 +870,6 @@
   </data>
   <data name="Match.HeaderLabel" xml:space="preserve">
     <value>partida · sala {0}</value>
-  </data>
-  <data name="Match.PlayersLabel" xml:space="preserve">
-    <value>Jugadores</value>
   </data>
   <data name="Match.YourCaterpillarsLabel" xml:space="preserve">
     <value>Tus orugas</value>
@@ -1020,9 +903,6 @@
   </data>
   <data name="Match.EndTurnButton" xml:space="preserve">
     <value>Terminar turno</value>
-  </data>
-  <data name="Match.MatchLabel" xml:space="preserve">
-    <value>Partida</value>
   </data>
   <data name="Match.ForfeitButton" xml:space="preserve">
     <value>Rendirse</value>
@@ -1080,9 +960,6 @@
   </data>
   <data name="Match.JoinsPlantersNotice" xml:space="preserve">
     <value>Esa flor uniría dos jardineras.</value>
-  </data>
-  <data name="Match.CardsLabel" xml:space="preserve">
-    <value>Tus cartas</value>
   </data>
   <data name="Match.DeckCountLabel" xml:space="preserve">
     <value>quedan {0}</value>
@@ -1221,9 +1098,6 @@
   </data>
   <data name="Result.TotalColumn" xml:space="preserve">
     <value>Total</value>
-  </data>
-  <data name="Result.RoomStillOpenHint" xml:space="preserve">
-    <value>La sala sigue abierta: podéis jugar otra partida sin volver a invitar a nadie.</value>
   </data>
   <data name="Disconnection.HeaderLabel" xml:space="preserve">
     <value>partida</value>
