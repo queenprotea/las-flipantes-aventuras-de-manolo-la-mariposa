@@ -53,16 +53,16 @@ namespace Game.Services
 
         public RoomListResponse GetRooms()
         {
-            RoomListResponse roomList = _roomService.GetRooms();
+            RoomListResponse roomResponse = _roomService.GetRooms();
 
-            return roomList;
+            return roomResponse;
         }
 
         public RoomListResponse FindRoom(string roomCode)
         {
-            RoomListResponse roomList = _roomService.FindRoom(roomCode);
+            RoomListResponse roomResponse = _roomService.FindRoom(roomCode);
 
-            return roomList;
+            return roomResponse;
         }
 
         public Task<JoinRoomResult> JoinRoomAsync(int roomId)
@@ -95,9 +95,9 @@ namespace Game.Services
 
         public FriendshipListResponse GetFriendshipList()
         {
-            FriendshipListResponse friendshipList = _friendsService.GetFriendshipList();
+            FriendshipListResponse friendshipResponse = _friendsService.GetFriendshipList();
 
-            return friendshipList;
+            return friendshipResponse;
         }
 
         public PlayerSearchResponse FindPlayerByUsername(string username)

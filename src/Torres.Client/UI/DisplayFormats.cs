@@ -100,9 +100,9 @@ namespace Torres.Client.UI
             return clockText;
         }
 
-        internal static string FormatDate(DateTime dateValue, string datePattern)
+        internal static string FormatDate(DateTime localDate, string datePattern)
         {
-            string formattedDate = dateValue.ToString(datePattern, CultureInfo.CurrentCulture);
+            string formattedDate = localDate.ToString(datePattern, CultureInfo.CurrentCulture);
 
             return formattedDate;
         }

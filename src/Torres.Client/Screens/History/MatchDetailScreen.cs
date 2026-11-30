@@ -154,9 +154,9 @@ namespace Torres.Client.Screens
             _matchPlaceholder.Visible = true;
         }
 
-        private static ComputedLabel BuildGuestNote(int guestCount)
+        private static FormattedLabel<int> BuildGuestNote(int guestCount)
         {
-            var guestNote = new ComputedLabel(() => FormatGuestNote(guestCount))
+            var guestNote = new FormattedLabel<int>(guestCount, FormatGuestNote)
             {
                 Font = Fonts.Small,
                 TextColor = Theme.MutedInk,
@@ -180,13 +180,13 @@ namespace Torres.Client.Screens
             DateTime localPlayedAt = detail.PlayedAt.ToLocalTime();
 
             var heading = new VerticalStackPanel { Spacing = Metrics.CardHeaderSpacing };
-            heading.Widgets.Add(new ComputedLabel(() => FormatLongDate(localPlayedAt))
+            heading.Widgets.Add(new FormattedLabel<DateTime>(localPlayedAt, FormatLongDate)
             {
                 Font = Fonts.Title,
                 TextColor = Theme.Ink,
                 Wrap = true,
             });
-            heading.Widgets.Add(new ComputedLabel(() => FormatSummary(detail))
+            heading.Widgets.Add(new FormattedLabel<MatchDetailResponse>(detail, FormatSummary)
             {
                 Font = Fonts.Small,
                 TextColor = Theme.MutedInk,
@@ -252,9 +252,9 @@ namespace Torres.Client.Screens
                 AddCurrentPlayerHighlight(resultsGrid, rowIndex);
             }
 
-            AddCell(resultsGrid, new CellPosition(rowIndex, ColumnIndexRank), CreateComputedDataLabel(() => DisplayFormats.FormatRankPosition(participant.Placement)));
+            AddCell(resultsGrid, new CellPosition(rowIndex, ColumnIndexRank), CreateComputedDataLabel(participant, FormatPlacement));
             AddCell(resultsGrid, new CellPosition(rowIndex, ColumnIndexPlayer), BuildPlayerCell(participant));
-            AddCell(resultsGrid, new CellPosition(rowIndex, ColumnIndexPoints), CreateComputedDataLabel(() => DisplayFormats.FormatThousands(participant.Points)));
+            AddCell(resultsGrid, new CellPosition(rowIndex, ColumnIndexPoints), CreateComputedDataLabel(participant, FormatParticipantPoints));
         }
 
         private static Widget BuildPlayerCell(MatchResultEntry participant)
@@ -319,9 +319,9 @@ namespace Torres.Client.Screens
             return dataLabel;
         }
 
-        private static ComputedLabel CreateComputedDataLabel(Func<string> textProvider)
+        private static FormattedLabel<TSource> CreateComputedDataLabel<TSource>(TSource source, Func<TSource, string> sourceFormat)
         {
-            var computedDataLabel = new ComputedLabel(textProvider)
+            var computedDataLabel = new FormattedLabel<TSource>(source, sourceFormat)
             {
                 Font = Fonts.Body,
                 TextColor = Theme.Ink,
@@ -363,5 +363,19 @@ namespace Torres.Client.Screens
 
         [GeneratedRegex(LeadingWeekdayPattern, RegexOptions.None, RegexMatchTimeoutMilliseconds)]
         private static partial Regex CreateLeadingWeekdayPattern();
+
+        private static string FormatPlacement(MatchResultEntry participant)
+        {
+            string placementText = DisplayFormats.FormatRankPosition(participant.Placement);
+
+            return placementText;
+        }
+
+        private static string FormatParticipantPoints(MatchResultEntry participant)
+        {
+            string pointsText = DisplayFormats.FormatThousands(participant.Points);
+
+            return pointsText;
+        }
     }
 }

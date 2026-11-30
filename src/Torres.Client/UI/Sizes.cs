@@ -24,9 +24,9 @@ namespace Torres.Client.UI
         internal const int SmallAvatarSize = 30;
 
         internal const int RankingRankColumnWidth = 40;
-        internal const int RankingStatColumnWidth = 96;
+        internal const int RankingStatisticColumnWidth = 96;
         internal const int RoomRankingRankColumnWidth = 28;
-        internal const int RoomRankingStatColumnWidth = 64;
+        internal const int RoomRankingStatisticColumnWidth = 64;
 
         internal const int EmptyStateWidth = 360;
 

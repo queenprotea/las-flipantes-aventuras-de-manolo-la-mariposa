@@ -11,7 +11,7 @@ namespace Game.Services.Tests
     {
         private const string FailureMessage = "The test database is down.";
 
-        public Task<Sanction?> FindInForceAsync(int playerId, DateTime nowUtc)
+        public Task<Sanction?> FindInForceAsync(int playerId, DateTime checkedAt)
         {
             throw new NpgsqlException(FailureMessage);
         }

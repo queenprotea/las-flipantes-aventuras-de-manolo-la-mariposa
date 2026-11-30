@@ -14,13 +14,13 @@ namespace Game.Server
         private const string EmailServerMessage = "Emails are delivered to {0}:{1}";
         private const string ServerListeningMessage = "Server listening on net.tcp port {0}";
 
-        private readonly string[] _commandLineArguments;
-        private readonly ILog _hostLog;
+        private static readonly ILog _log = LogManager.GetLogger(typeof(ServerHost));
 
-        public ServerHost(string[] commandLineArguments, ILog hostLog)
+        private readonly string[] _commandLineArguments;
+
+        public ServerHost(string[] commandLineArguments)
         {
             _commandLineArguments = commandLineArguments;
-            _hostLog = hostLog;
         }
 
         public async Task RunAsync()
@@ -47,7 +47,7 @@ namespace Game.Server
             }
             catch (InvalidOperationException exception)
             {
-                _hostLog.Fatal(ConfigurationFailedMessage, exception);
+                _log.Fatal(ConfigurationFailedMessage, exception);
             }
 
             return hostSettings;
@@ -55,21 +55,21 @@ namespace Game.Server
 
         private async Task RunWithSettingsAsync(WebApplicationBuilder builder, HostSettings hostSettings)
         {
-            var serverEndpoints = new ServerEndpoints(hostSettings.Server, hostSettings.Session, _hostLog);
+            var serverEndpoints = new ServerEndpoints(hostSettings.Server, hostSettings.Session);
             serverEndpoints.ConfigureHost(builder);
             ServiceRegistration.AddSettingValues(builder.Services, hostSettings);
             ServiceRegistration.AddRepositories(builder.Services, hostSettings.Database);
             ServiceRegistration.AddGameServices(builder.Services);
             WebApplication app = builder.Build();
 
-            var serverStartup = new ServerStartup(app.Services, _hostLog);
+            var serverStartup = new ServerStartup(app.Services);
             bool isPrepared = await serverStartup.PrepareAsync();
             if (isPrepared)
             {
                 serverEndpoints.Publish(app);
                 serverStartup.StartSupervisor();
-                _hostLog.InfoFormat(CultureInfo.InvariantCulture, EmailServerMessage, hostSettings.Email.ChosenHost, hostSettings.Email.ChosenPort);
-                _hostLog.InfoFormat(CultureInfo.InvariantCulture, ServerListeningMessage, hostSettings.Server.NetTcpPort);
+                _log.InfoFormat(CultureInfo.InvariantCulture, EmailServerMessage, hostSettings.Email.ChosenHost, hostSettings.Email.ChosenPort);
+                _log.InfoFormat(CultureInfo.InvariantCulture, ServerListeningMessage, hostSettings.Server.NetTcpPort);
                 await app.RunAsync();
             }
 

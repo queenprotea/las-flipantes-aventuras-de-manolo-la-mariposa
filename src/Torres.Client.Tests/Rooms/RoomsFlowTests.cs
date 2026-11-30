@@ -24,7 +24,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_AfterJoiningFromTheList_GoesToTheRoom()
         {
-            _gameSessionConnection.JoinRoomReply = Task.FromResult(new JoinRoomResult { Status = JoinRoomStatus.Joined, Room = SampleClients.CreateRoom() });
+            var joinRoomResult = new JoinRoomResult
+            {
+                Status = JoinRoomStatus.Joined,
+                Room = SampleClients.CreateRoom(),
+            };
+            _gameSessionConnection.JoinRoomReply = Task.FromResult(joinRoomResult);
             _roomsFlow.StartJoin(SampleClients.RoomId);
 
             RoomsOutcome? outcome = _roomsFlow.TakeOutcome();

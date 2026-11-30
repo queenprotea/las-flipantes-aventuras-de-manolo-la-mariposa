@@ -16,18 +16,17 @@ namespace Torres.Client.Screens
 {
     internal sealed class GlobalRankingScreen : Screen
     {
-        private static readonly IReadOnlyList<RankingColumn> _statColumns = new RankingColumn[]
+        private static readonly IReadOnlyList<RankingColumn> _statisticColumns = new RankingColumn[]
         {
-            new RankingColumn(TextKeys.GlobalRanking.WinsColumn, Sizes.RankingStatColumnWidth),
-            new RankingColumn(TextKeys.GlobalRanking.PointsColumn, Sizes.RankingStatColumnWidth),
-            new RankingColumn(TextKeys.GlobalRanking.MatchesColumn, Sizes.RankingStatColumnWidth),
+            new RankingColumn(TextKeys.GlobalRanking.WinsColumn, Sizes.RankingStatisticColumnWidth),
+            new RankingColumn(TextKeys.GlobalRanking.PointsColumn, Sizes.RankingStatisticColumnWidth),
+            new RankingColumn(TextKeys.GlobalRanking.MatchesColumn, Sizes.RankingStatisticColumnWidth),
         };
 
         private readonly GlobalRankingFlow _rankingFlow;
         private readonly VerticalStackPanel _contentPlaceholder = new VerticalStackPanel { Visible = false };
         private readonly LocalizedLabel _loadingLabel = LabelFactory.CreateBoardHint(TextKeys.GlobalRanking.LoadingLabel);
         private readonly VerticalStackPanel _failureNotice;
-
 
         internal GlobalRankingScreen(GlobalRankingFlow rankingFlow)
             : base(TextKeys.GlobalRanking.HeaderLabel, true)
@@ -85,7 +84,7 @@ namespace Torres.Client.Screens
             else
             {
                 int? stretchedTableWidth = null;
-                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RankingRankColumnWidth, _statColumns, ToRankingRows(entries));
+                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RankingRankColumnWidth, _statisticColumns, ToRankingRows(entries));
                 _contentPlaceholder.Widgets.Add(PanelFactory.CreateSheet(rankingTable.Root));
             }
 

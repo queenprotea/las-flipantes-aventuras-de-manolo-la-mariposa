@@ -21,19 +21,27 @@ namespace Torres.Client.Screens
         private const int CodeCopiedSeconds = 2;
 
         private static readonly TimeSpan _codeCopiedDuration = TimeSpan.FromSeconds(CodeCopiedSeconds);
-        private static readonly IReadOnlyList<RankingColumn> _rankingStatColumns = new RankingColumn[]
+        private static readonly IReadOnlyList<RankingColumn> _rankingStatisticColumns = new RankingColumn[]
         {
-            new RankingColumn(TextKeys.GlobalRanking.PointsColumn, Sizes.RoomRankingStatColumnWidth),
-            new RankingColumn(TextKeys.GlobalRanking.WinsColumn, Sizes.RoomRankingStatColumnWidth),
+            new RankingColumn(TextKeys.GlobalRanking.PointsColumn, Sizes.RoomRankingStatisticColumnWidth),
+            new RankingColumn(TextKeys.GlobalRanking.WinsColumn, Sizes.RoomRankingStatisticColumnWidth),
         };
 
         private readonly RoomFlow _roomFlow;
         private readonly NoticeBox _noticeBox = new NoticeBox();
-        private readonly Label _codeLabel = new Label { SupportsCommands = false, VerticalAlignment = VerticalAlignment.Center };
+        private readonly Label _codeLabel = new Label
+        {
+            SupportsCommands = false,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         private readonly LocalizedLabel _visibilityLabel = new LocalizedLabel(TextKeys.Room.PublicBadge);
         private readonly LocalizedLabel _occupancyLabel = new LocalizedLabel(TextKeys.Room.OccupancyLabel);
         private readonly LocalizedLabel _activeCountLabel = new LocalizedLabel(TextKeys.Room.ActiveCountLabel);
-        private readonly LocalizedLabel _codeCopiedLabel = new LocalizedLabel(TextKeys.Room.CodeCopiedNotice) { Visible = false, VerticalAlignment = VerticalAlignment.Center };
+        private readonly LocalizedLabel _codeCopiedLabel = new LocalizedLabel(TextKeys.Room.CodeCopiedNotice)
+        {
+            Visible = false,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         private readonly VerticalStackPanel _roomDetails = new VerticalStackPanel { VerticalAlignment = VerticalAlignment.Center };
         private readonly Button _roomSummary = new Button();
         private readonly HorizontalStackPanel _headerLead = new HorizontalStackPanel
@@ -451,7 +459,7 @@ namespace Torres.Client.Screens
             else
             {
                 int? stretchedTableWidth = null;
-                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RoomRankingRankColumnWidth, _rankingStatColumns, ToRankingRows(room));
+                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RoomRankingRankColumnWidth, _rankingStatisticColumns, ToRankingRows(room));
                 rankingTable.Root.VerticalAlignment = VerticalAlignment.Top;
                 _rankingPlaceholder.Widgets.Add(rankingTable.Root);
             }

@@ -122,8 +122,8 @@ namespace Game.Match
 
         private static SeatedEntrant ToSeatedEntrant(CheckpointSeat seat)
         {
-            const bool isSeatedActive = true;
-            var entrant = new MatchEntrant(seat.EntrantId, seat.MemberId, Require(seat.DisplayName), seat.IsGuest, isSeatedActive, seat.Color);
+            const bool IsSeatedActive = true;
+            var entrant = new MatchEntrant(seat.EntrantId, seat.MemberId, Require(seat.DisplayName), seat.IsGuest, IsSeatedActive, seat.Color);
             var seatedEntrant = new SeatedEntrant(seat.SeatNumber, entrant);
 
             return seatedEntrant;

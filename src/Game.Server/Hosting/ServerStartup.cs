@@ -19,16 +19,16 @@ namespace Game.Server
         private const string StartupDatabaseFailedMessage = "The database could not be used while the server started; the server does not start.";
         private const string StoredConfigurationFailedMessage = "The configuration stored in the database is not valid; the server does not start.";
 
+        private static readonly ILog _log = LogManager.GetLogger(typeof(ServerStartup));
+
         private readonly IServiceProvider _serviceProvider;
-        private readonly ILog _hostLog;
         private MatchService? _recordingMatchService;
         private MaintenanceSupervisor? _startedSupervisor;
         private TimeSpan _roomInactivityLimit;
 
-        public ServerStartup(IServiceProvider serviceProvider, ILog hostLog)
+        public ServerStartup(IServiceProvider serviceProvider)
         {
             _serviceProvider = serviceProvider;
-            _hostLog = hostLog;
         }
 
         public async Task<bool> PrepareAsync()
@@ -69,12 +69,12 @@ namespace Game.Server
             }
             catch (IOException exception)
             {
-                _hostLog.Fatal(AvatarFolderFailedMessage, exception);
+                _log.Fatal(AvatarFolderFailedMessage, exception);
                 isPrepared = false;
             }
             catch (UnauthorizedAccessException exception)
             {
-                _hostLog.Fatal(AvatarFolderFailedMessage, exception);
+                _log.Fatal(AvatarFolderFailedMessage, exception);
                 isPrepared = false;
             }
 
@@ -91,7 +91,7 @@ namespace Game.Server
             }
             catch (ArgumentException exception)
             {
-                _hostLog.Fatal(StartingBoardFailedMessage, exception);
+                _log.Fatal(StartingBoardFailedMessage, exception);
                 isCreated = false;
             }
 
@@ -108,12 +108,12 @@ namespace Game.Server
             }
             catch (NpgsqlException exception)
             {
-                _hostLog.Fatal(StartupDatabaseFailedMessage, exception);
+                _log.Fatal(StartupDatabaseFailedMessage, exception);
                 hasStarted = false;
             }
             catch (InvalidOperationException exception)
             {
-                _hostLog.Fatal(StoredConfigurationFailedMessage, exception);
+                _log.Fatal(StoredConfigurationFailedMessage, exception);
                 hasStarted = false;
             }
 

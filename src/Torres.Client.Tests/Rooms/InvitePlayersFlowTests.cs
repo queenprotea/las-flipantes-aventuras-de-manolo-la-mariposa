@@ -28,13 +28,23 @@ namespace Torres.Client.Tests
 
         private readonly RecordingGameSessionConnection _gameSessionConnection = new RecordingGameSessionConnection();
         private readonly PlayerSession _playerSession = SampleClients.CreateSessionOfAna();
-        private readonly PlayerSummary _beto = new PlayerSummary { PlayerId = SampleClients.BetoId, Username = SampleClients.BetoUsername };
+        private readonly PlayerSummary _beto = new PlayerSummary
+        {
+            PlayerId = SampleClients.BetoId,
+            Username = SampleClients.BetoUsername,
+        };
         private readonly InvitePlayersFlow _invitePlayersFlow;
 
         public InvitePlayersFlowTests()
         {
-            _gameSessionConnection.GetFriendshipListReply = Task.FromResult(new FriendshipListResponse { Friends = new List<PlayerSummary> { _beto }, ReceivedRequests = new List<PlayerSummary>(), SentRequests = new List<PlayerSummary>() });
-            _gameSessionConnection.GetRoomInviteesReply = Task.FromResult(new RoomInviteesResponse { InvitedPlayerIds = new List<int>() });
+            var friendshipListResponse = new FriendshipListResponse
+            {
+                Friends = new List<PlayerSummary> { _beto },
+                ReceivedRequests = new List<PlayerSummary>(),
+                SentRequests = new List<PlayerSummary>(),
+            };
+            _gameSessionConnection.FriendshipListReply = Task.FromResult(friendshipListResponse);
+            _gameSessionConnection.RoomInviteesReply = Task.FromResult(new RoomInviteesResponse { InvitedPlayerIds = new List<int>() });
             _invitePlayersFlow = new InvitePlayersFlow(_gameSessionConnection, _playerSession, SampleClients.RefreshPeriod);
         }
 
@@ -132,7 +142,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheFriendsFail_ShowsTheServerError()
         {
-            _gameSessionConnection.GetFriendshipListReply = SampleClients.CreateFailedCallAsync<FriendshipListResponse>();
+            _gameSessionConnection.FriendshipListReply = SampleClients.CreateFailedCallAsync<FriendshipListResponse>();
             OpenInsideARoom();
 
             InvitePlayersOutcome? outcome = _invitePlayersFlow.TakeOutcome();
@@ -143,7 +153,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheInviteesFail_ShowsTheServerError()
         {
-            _gameSessionConnection.GetRoomInviteesReply = SampleClients.CreateFailedCallAsync<RoomInviteesResponse>();
+            _gameSessionConnection.RoomInviteesReply = SampleClients.CreateFailedCallAsync<RoomInviteesResponse>();
             OpenInsideARoom();
 
             InvitePlayersOutcome? outcome = _invitePlayersFlow.TakeOutcome();
@@ -154,7 +164,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_IsInvited_OfAPlayerTheServerListsAsInvited_ReturnsTrue()
         {
-            _gameSessionConnection.GetRoomInviteesReply = Task.FromResult(new RoomInviteesResponse { InvitedPlayerIds = new List<int> { SampleClients.BetoId } });
+            _gameSessionConnection.RoomInviteesReply = Task.FromResult(new RoomInviteesResponse { InvitedPlayerIds = new List<int> { SampleClients.BetoId } });
             OpenInsideARoom();
             _invitePlayersFlow.TakeOutcome();
 
@@ -222,7 +232,11 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_AfterASearch_KeepsTheResult()
         {
-            var foundBeto = new PlayerSearchResponse { Status = PlayerSearchStatus.Found, Player = _beto };
+            var foundBeto = new PlayerSearchResponse
+            {
+                Status = PlayerSearchStatus.Found,
+                Player = _beto,
+            };
             _gameSessionConnection.FindPlayerByUsernameReply = Task.FromResult(foundBeto);
             _invitePlayersFlow.Search(SampleClients.BetoUsername);
 
@@ -297,7 +311,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheSearchedPlayerNoLongerExists_ForgetsTheSearch()
         {
-            _gameSessionConnection.FindPlayerByUsernameReply = Task.FromResult(new PlayerSearchResponse { Status = PlayerSearchStatus.Found, Player = _beto });
+            var playerSearchResponse = new PlayerSearchResponse
+            {
+                Status = PlayerSearchStatus.Found,
+                Player = _beto,
+            };
+            _gameSessionConnection.FindPlayerByUsernameReply = Task.FromResult(playerSearchResponse);
             _gameSessionConnection.SendInvitationReply = Task.FromResult(SendInvitationResult.PlayerNotFound);
             _invitePlayersFlow.Search(SampleClients.BetoUsername);
             _invitePlayersFlow.TakeOutcome();
@@ -363,7 +382,14 @@ namespace Torres.Client.Tests
         private static Room CreateRoomWithAna()
         {
             Room room = SampleClients.CreateRoom();
-            room.Members = new List<RoomMember> { new RoomMember { MemberId = SampleClients.AnaId, DisplayName = SampleClients.AnaUsername } };
+            room.Members = new List<RoomMember>
+            {
+                new RoomMember
+                {
+                    MemberId = SampleClients.AnaId,
+                    DisplayName = SampleClients.AnaUsername,
+                },
+            };
 
             return room;
         }

@@ -171,7 +171,7 @@ namespace Torres.Client.Screens
                 return noFriendsState;
             }
 
-            var friendsList = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
+            var friendRows = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
             foreach (PlayerSummary friend in friends)
             {
                 HorizontalStackPanel itemRow = PanelFactory.CreateButtonRow();
@@ -184,10 +184,10 @@ namespace Torres.Client.Screens
                 itemRow.Widgets.Add(nameColumn);
 
                 AddInvitationControl(itemRow, friend);
-                friendsList.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
+                friendRows.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
             }
 
-            return friendsList;
+            return friendRows;
         }
 
         private Widget BuildSearchResult()

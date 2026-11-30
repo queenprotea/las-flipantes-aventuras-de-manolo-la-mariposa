@@ -293,7 +293,9 @@ namespace Game.Match
         {
             lock (_coordinatorLock)
             {
-                bool isAnyEntrantSeated = (entrantIds.Distinct().Count() != entrantIds.Count) || entrantIds.Any(_matchesByEntrantId.ContainsKey) || entrantIds.Any(_awaitingMatchesByEntrantId.ContainsKey) || entrantIds.Any(_reservedEntrantIds.Contains);
+                bool hasRepeatedEntrant = entrantIds.Distinct().Count() != entrantIds.Count;
+                bool isAnyEntrantInMatch = entrantIds.Any(_matchesByEntrantId.ContainsKey) || entrantIds.Any(_awaitingMatchesByEntrantId.ContainsKey);
+                bool isAnyEntrantSeated = hasRepeatedEntrant || isAnyEntrantInMatch || entrantIds.Any(_reservedEntrantIds.Contains);
                 if (isAnyEntrantSeated)
                 {
                     throw new InvalidOperationException(SeatedEntrantMessage);

@@ -27,7 +27,11 @@ namespace Game.Match.Tests
 
         private static readonly MatchResumption _resumption = new MatchResumption(
             SampleMatches.TimeLimits,
-            new Dictionary<int, MatchRuleSet> { [SampleMatches.TwoSeatCount] = SampleMatches.Rules, [SampleMatches.ThreeSeatCount] = SampleMatches.Rules },
+            new Dictionary<int, MatchRuleSet>
+            {
+                [SampleMatches.TwoSeatCount] = SampleMatches.Rules,
+                [SampleMatches.ThreeSeatCount] = SampleMatches.Rules,
+            },
             _resumeTime);
 
         private readonly FakeTimeProvider _fakeTimeProvider = new FakeTimeProvider();
@@ -608,7 +612,15 @@ namespace Game.Match.Tests
         public async Task Test_RestoreInterruptedMatchesAsync_WithUnreadableState_LeavesNobodyWaiting()
         {
             _recordRepository.InProgressMatchIds.Add(UnknownMatchId);
-            _stateRepository.StoredStates.Add(new MatchState { MatchId = UnknownMatchId, RoundNumber = FirstRoundNumber, TurnNumber = FirstTurnNumber, ActiveSeatNumber = SampleMatches.SeatNumberOne, StateDocument = BrokenStateDocument });
+            var matchState = new MatchState
+            {
+                MatchId = UnknownMatchId,
+                RoundNumber = FirstRoundNumber,
+                TurnNumber = FirstTurnNumber,
+                ActiveSeatNumber = SampleMatches.SeatNumberOne,
+                StateDocument = BrokenStateDocument,
+            };
+            _stateRepository.StoredStates.Add(matchState);
 
             IReadOnlyList<int> waitingEntrantIds = await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
 
@@ -619,7 +631,15 @@ namespace Game.Match.Tests
         public async Task Test_RestoreInterruptedMatchesAsync_WithUnreadableState_RecordsTheMatchInterrupted()
         {
             _recordRepository.InProgressMatchIds.Add(UnknownMatchId);
-            _stateRepository.StoredStates.Add(new MatchState { MatchId = UnknownMatchId, RoundNumber = FirstRoundNumber, TurnNumber = FirstTurnNumber, ActiveSeatNumber = SampleMatches.SeatNumberOne, StateDocument = BrokenStateDocument });
+            var matchState = new MatchState
+            {
+                MatchId = UnknownMatchId,
+                RoundNumber = FirstRoundNumber,
+                TurnNumber = FirstTurnNumber,
+                ActiveSeatNumber = SampleMatches.SeatNumberOne,
+                StateDocument = BrokenStateDocument,
+            };
+            _stateRepository.StoredStates.Add(matchState);
 
             await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
 
@@ -631,7 +651,15 @@ namespace Game.Match.Tests
         public async Task Test_RestoreInterruptedMatchesAsync_WithUnreadableState_DropsTheState()
         {
             _recordRepository.InProgressMatchIds.Add(UnknownMatchId);
-            _stateRepository.StoredStates.Add(new MatchState { MatchId = UnknownMatchId, RoundNumber = FirstRoundNumber, TurnNumber = FirstTurnNumber, ActiveSeatNumber = SampleMatches.SeatNumberOne, StateDocument = BrokenStateDocument });
+            var matchState = new MatchState
+            {
+                MatchId = UnknownMatchId,
+                RoundNumber = FirstRoundNumber,
+                TurnNumber = FirstTurnNumber,
+                ActiveSeatNumber = SampleMatches.SeatNumberOne,
+                StateDocument = BrokenStateDocument,
+            };
+            _stateRepository.StoredStates.Add(matchState);
 
             await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
             await _coordinator.FinishRecordingAsync();

@@ -117,8 +117,8 @@ namespace Torres.Client.Screens
 
             HorizontalStackPanel playerRow = _pauseCards.CreateTableRow(isViewer, false);
             playerRow.Widgets.Add(playerTag);
-            playerRow.Widgets.Add(PauseCardFactory.CreateStatCell(DisplayFormats.FormatInteger(roundScore.PlanterPoints), Theme.SoftInk));
-            playerRow.Widgets.Add(PauseCardFactory.CreateStatCell(butterflyText, Theme.MintInk));
+            playerRow.Widgets.Add(PauseCardFactory.CreateStatisticCell(DisplayFormats.FormatInteger(roundScore.PlanterPoints), Theme.SoftInk));
+            playerRow.Widgets.Add(PauseCardFactory.CreateStatisticCell(butterflyText, Theme.MintInk));
             playerRow.Widgets.Add(totalCell);
             StackPanel.SetProportionType(playerTag, ProportionType.Fill);
 

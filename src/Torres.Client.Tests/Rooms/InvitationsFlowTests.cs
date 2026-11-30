@@ -21,7 +21,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_AfterAccepting_GoesToTheRoom()
         {
-            _gameSessionConnection.AcceptInvitationReply = Task.FromResult(new RespondInvitationResult { Status = RespondInvitationStatus.Accepted, Room = SampleClients.CreateRoom() });
+            var respondInvitationResult = new RespondInvitationResult
+            {
+                Status = RespondInvitationStatus.Accepted,
+                Room = SampleClients.CreateRoom(),
+            };
+            _gameSessionConnection.AcceptInvitationReply = Task.FromResult(respondInvitationResult);
             _invitationsFlow.Accept(SampleClients.RoomId);
 
             InvitationsOutcome? outcome = _invitationsFlow.TakeOutcome();

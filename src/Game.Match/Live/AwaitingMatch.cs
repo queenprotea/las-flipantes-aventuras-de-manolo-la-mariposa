@@ -1,6 +1,6 @@
 using System;
-using System.Globalization;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 
@@ -116,7 +116,7 @@ namespace Game.Match
 
             if (canResume)
             {
-                Resumed?.Invoke(this, EventArgs.Empty);
+                OnResumed(EventArgs.Empty);
             }
 
             return isReturned;
@@ -164,7 +164,7 @@ namespace Game.Match
 
             if (hasFinished)
             {
-                Finished?.Invoke(this, EventArgs.Empty);
+                OnFinished(EventArgs.Empty);
             }
 
             return hasForfeited;
@@ -209,7 +209,7 @@ namespace Game.Match
 
             if (hasExpired)
             {
-                Finished?.Invoke(this, EventArgs.Empty);
+                OnFinished(EventArgs.Empty);
             }
         }
 
@@ -302,6 +302,16 @@ namespace Game.Match
             }
 
             return matchView;
+        }
+
+        private void OnResumed(EventArgs e)
+        {
+            Resumed?.Invoke(this, e);
+        }
+
+        private void OnFinished(EventArgs e)
+        {
+            Finished?.Invoke(this, e);
         }
     }
 }

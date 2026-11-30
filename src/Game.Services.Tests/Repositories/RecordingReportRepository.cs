@@ -19,9 +19,9 @@ namespace Game.Services.Tests
             return creation;
         }
 
-        public Task<int> CountOccasionsAsync(int reportedPlayerId, DateTime? reportedAfterUtc)
+        public Task<int> CountOccasionsAsync(int reportedPlayerId, DateTime? thresholdAt)
         {
-            int occasionCount = Reports.Count(report => (report.ReportedPlayerId == reportedPlayerId) && ((reportedAfterUtc is null) || (report.CreatedAt > reportedAfterUtc)));
+            int occasionCount = Reports.Count(report => (report.ReportedPlayerId == reportedPlayerId) && ((thresholdAt is null) || (report.CreatedAt > thresholdAt)));
             Task<int> counting = Task.FromResult(occasionCount);
 
             return counting;

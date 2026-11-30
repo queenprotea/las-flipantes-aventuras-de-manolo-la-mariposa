@@ -9,7 +9,7 @@ namespace Torres.Client.Tests
 {
     internal sealed class RecordingRankingConnection : IRankingConnection
     {
-        internal Task<GlobalRankingResponse> GetGlobalRankingReply { get; set; } = Task.FromResult(new GlobalRankingResponse());
+        internal Task<GlobalRankingResponse> GlobalRankingReply { get; set; } = Task.FromResult(new GlobalRankingResponse());
 
         internal List<string> CalledMethods { get; } = new List<string>();
 
@@ -17,7 +17,7 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetGlobalRankingAsync));
 
-            return GetGlobalRankingReply;
+            return GlobalRankingReply;
         }
 
         public void ReleaseChannel()

@@ -21,7 +21,12 @@ namespace Torres.Client.Tests
         public GuestAccessFlowTests()
         {
             _guestAccessFlow = new GuestAccessFlow(_accountConnection, _gameSessionConnection, new PlayerSession());
-            _accountConnection.EnterAsGuestReply = Task.FromResult(new GuestAccessResult { Status = GuestAccessStatus.Entered, SessionToken = SampleClients.SessionToken });
+            var guestAccessResult = new GuestAccessResult
+            {
+                Status = GuestAccessStatus.Entered,
+                SessionToken = SampleClients.SessionToken,
+            };
+            _accountConnection.EnterAsGuestReply = Task.FromResult(guestAccessResult);
             _gameSessionConnection.OpenReply = SampleClients.CreateOpenedSessionAsync();
         }
 

@@ -99,7 +99,7 @@ namespace Game.Services
             return isApplied;
         }
 
-        internal IReadOnlyList<SessionOwner> SeatForResumedMatch(IReadOnlyList<MatchEntrant> entrants, DateTime nowUtc)
+        internal IReadOnlyList<SessionOwner> SeatForResumedMatch(IReadOnlyList<MatchEntrant> entrants, DateTime resumedAt)
         {
             var seatedOwners = new List<SessionOwner>();
             lock (_roomLock)
@@ -108,7 +108,7 @@ namespace Game.Services
                 {
                     SessionOwner owner = ToSessionOwner(restoredEntrant);
                     var restoredMember = new LiveRoomMember(restoredEntrant.MemberId, owner, restoredEntrant.SeatColor);
-                    restoredMember.MarkInactive(nowUtc);
+                    restoredMember.MarkInactive(resumedAt);
                     _members.Add(restoredMember);
                     _lastMemberId = Math.Max(_lastMemberId, restoredEntrant.MemberId);
                     seatedOwners.Add(owner);
@@ -171,7 +171,7 @@ namespace Game.Services
             return kick;
         }
 
-        internal RoomActivityChange MarkInactive(int ownerId, DateTime now)
+        internal RoomActivityChange MarkInactive(int ownerId, DateTime becameInactiveAt)
         {
             var activityChange = new RoomActivityChange(false, false);
             lock (_roomLock)
@@ -179,7 +179,7 @@ namespace Game.Services
                 LiveRoomMember? lostMember = FindByOwner(ownerId);
                 if ((lostMember is not null) && lostMember.IsActive)
                 {
-                    lostMember.MarkInactive(now);
+                    lostMember.MarkInactive(becameInactiveAt);
                     bool hasHostChanged = PassHostIfHeldBy(lostMember);
                     activityChange = new RoomActivityChange(true, hasHostChanged);
                 }

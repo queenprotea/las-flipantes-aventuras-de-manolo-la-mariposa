@@ -5,9 +5,6 @@ using Game.Domain;
 
 namespace Game.Match
 {
-    /// <summary>
-    /// The state of a match at the start of its current step, with its seats, as it is saved so that the match can go on after a server restart.
-    /// </summary>
     [DataContract]
     internal sealed class MatchCheckpoint
     {

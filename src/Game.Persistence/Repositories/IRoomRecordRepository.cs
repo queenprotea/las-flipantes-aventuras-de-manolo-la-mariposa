@@ -7,8 +7,8 @@ namespace Game.Persistence
     {
         Task<int?> CreateAsync(string code, string visibility);
 
-        Task CloseAsync(int roomId, DateTime closedAtUtc);
+        Task CloseAsync(int roomId, DateTime closedAt);
 
-        Task<int> CloseAllOpenAsync(DateTime closedAtUtc);
+        Task<int> CloseAllOpenAsync(DateTime closedAt);
     }
 }

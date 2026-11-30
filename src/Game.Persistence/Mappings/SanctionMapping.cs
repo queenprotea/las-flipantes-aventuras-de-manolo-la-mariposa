@@ -25,8 +25,8 @@ namespace Game.Persistence
             builder.Property(mappedSanction => mappedSanction.Level).HasColumnName(LevelColumn);
             builder.Property(mappedSanction => mappedSanction.IsPermanent).HasColumnName(IsPermanentColumn);
             builder.Property(mappedSanction => mappedSanction.ThresholdAt).HasColumnName(ThresholdAtColumn);
-            builder.Property(mappedSanction => mappedSanction.EffectiveFrom).HasColumnName(EffectiveFromColumn);
-            builder.Property(mappedSanction => mappedSanction.EffectiveUntil).HasColumnName(EffectiveUntilColumn);
+            builder.Property(mappedSanction => mappedSanction.StartsAt).HasColumnName(EffectiveFromColumn);
+            builder.Property(mappedSanction => mappedSanction.EndsAt).HasColumnName(EffectiveUntilColumn);
         }
     }
 }

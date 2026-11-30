@@ -23,7 +23,7 @@ namespace Torres.Client.Screens
 
         private const int DateColumnWidth = 140;
         private const int PlayersColumnWidth = 90;
-        private const int StatColumnWidth = 90;
+        private const int StatisticColumnWidth = 90;
         private const int ResultColumnWidth = 170;
 
         private const int NoThickness = 0;
@@ -57,7 +57,6 @@ namespace Torres.Client.Screens
         private readonly LocalizedButton _nextPageButton;
         private readonly ComputedLabel _pageLabel;
         private readonly Dictionary<Button, int> _matchIdsByRowClickTarget = new Dictionary<Button, int>();
-
 
         internal HistoryScreen(HistoryFlow historyFlow)
             : base(TextKeys.History.HeaderLabel, true)
@@ -243,8 +242,8 @@ namespace Torres.Client.Screens
             tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, DateColumnWidth));
             tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, PlayersColumnWidth));
             tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Fill));
-            tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, StatColumnWidth));
-            tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, StatColumnWidth));
+            tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, StatisticColumnWidth));
+            tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, StatisticColumnWidth));
             tableGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, ResultColumnWidth));
 
             return tableGrid;
@@ -277,7 +276,7 @@ namespace Torres.Client.Screens
         {
             AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexDate), CreateDataLabel(FormatDate(match.PlayedAt)));
             AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexPlayers), CreateDataLabel(DisplayFormats.FormatInteger(match.PlayerCount)));
-            AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexOpponents), CreateComputedDataLabel(() => FormatOpponents(match)));
+            AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexOpponents), CreateComputedDataLabel(match, FormatOpponents));
             AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexRank), AlignRight(CreateDataLabel(FormatRank(match.Placement))));
             AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexPoints), AlignRight(CreateDataLabel(FormatPoints(match.Points))));
             AddCell(historyGrid, new CellPosition(rowIndex, ColumnIndexResult), BuildResultCell(match));
@@ -442,9 +441,9 @@ namespace Torres.Client.Screens
             return dataLabel;
         }
 
-        private static ComputedLabel CreateComputedDataLabel(Func<string> textProvider)
+        private static FormattedLabel<TSource> CreateComputedDataLabel<TSource>(TSource source, Func<TSource, string> sourceFormat)
         {
-            var computedDataLabel = new ComputedLabel(textProvider)
+            var computedDataLabel = new FormattedLabel<TSource>(source, sourceFormat)
             {
                 Font = Fonts.Body,
                 TextColor = Theme.Ink,

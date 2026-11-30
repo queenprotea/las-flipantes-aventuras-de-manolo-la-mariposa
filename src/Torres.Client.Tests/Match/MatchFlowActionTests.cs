@@ -167,7 +167,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_IsViewerPlaying_OnTheTurnOfTheViewer_ReturnsTrue()
         {
-            var matchView = new MatchView { Phase = MatchPhase.PlayerTurn, ActiveSeatNumber = SampleClients.SeatNumberOne, ViewerSeatNumber = SampleClients.SeatNumberOne };
+            var matchView = new MatchView
+            {
+                Phase = MatchPhase.PlayerTurn,
+                ActiveSeatNumber = SampleClients.SeatNumberOne,
+                ViewerSeatNumber = SampleClients.SeatNumberOne,
+            };
 
             bool isViewerPlaying = MatchFlow.IsViewerPlaying(matchView);
 
@@ -177,7 +182,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_IsViewerPlaying_OnTheTurnOfAnotherSeat_ReturnsFalse()
         {
-            var matchView = new MatchView { Phase = MatchPhase.PlayerTurn, ActiveSeatNumber = SeatNumberTwo, ViewerSeatNumber = SampleClients.SeatNumberOne };
+            var matchView = new MatchView
+            {
+                Phase = MatchPhase.PlayerTurn,
+                ActiveSeatNumber = SeatNumberTwo,
+                ViewerSeatNumber = SampleClients.SeatNumberOne,
+            };
 
             bool isViewerPlaying = MatchFlow.IsViewerPlaying(matchView);
 

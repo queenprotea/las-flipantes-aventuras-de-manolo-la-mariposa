@@ -175,14 +175,14 @@ namespace Torres.Client.Flows
 
         private void FollowFriendshipListRequest()
         {
-            FinishedRequest<FriendshipListResponse>? finishedFriendshipList = _friendshipListRequest.TakeFinished();
-            if ((finishedFriendshipList is not null) && finishedFriendshipList.IsSuccessful && (finishedFriendshipList.Reply is FriendshipListResponse receivedFriendshipList))
+            FinishedRequest<FriendshipListResponse>? finishedFriendshipRequest = _friendshipListRequest.TakeFinished();
+            if ((finishedFriendshipRequest is not null) && finishedFriendshipRequest.IsSuccessful && (finishedFriendshipRequest.Reply is FriendshipListResponse receivedFriendshipList))
             {
                 List<PlayerSummary> receivedFriends = receivedFriendshipList.Friends;
                 _needsRender |= !ShowsSameFriends(Friends, receivedFriends);
                 Friends = receivedFriends;
             }
-            else if (finishedFriendshipList is not null)
+            else if (finishedFriendshipRequest is not null)
             {
                 Fail();
             }
@@ -234,6 +234,7 @@ namespace Torres.Client.Flows
             switch (invitationResult)
             {
                 case SendInvitationResult.Sent:
+
                 case SendInvitationResult.InvitationAlreadyPending:
                     _invitedPlayerIds.Add(_invitedPlayerId);
                     _needsRender = true;

@@ -4,9 +4,8 @@ namespace Torres.Client.UI
 {
     internal static class MenuLayout
     {
-        internal const int PlankPitch = 64;
-        internal const int PlankSeamHeight = 2;
-        internal const int PlankEdgeHeight = 1;
+        internal const int PlankPitch = 32;
+        internal const int PlankSeamHeight = 1;
 
         internal const int HeaderSpacing = 12;
         internal const int HeaderBottomSpacing = 16;

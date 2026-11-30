@@ -29,7 +29,7 @@ namespace Torres.Client.UI
         internal const int HandSpacing = 6;
         internal const int PauseSectionSpacing = 14;
         internal const int PauseRowSpacing = 6;
-        internal const int PauseStatColumnWidth = 80;
+        internal const int PauseStatisticColumnWidth = 80;
         internal const int PauseRankColumnWidth = 30;
         internal const int WinnerIconWidth = 120;
         internal const int WinnerIconHeight = 60;
@@ -67,6 +67,5 @@ namespace Torres.Client.UI
         internal static Thickness PauseCardPadding { get; } = new Thickness(28, 24);
 
         internal static Thickness PauseRowPadding { get; } = new Thickness(12, 7);
-
     }
 }

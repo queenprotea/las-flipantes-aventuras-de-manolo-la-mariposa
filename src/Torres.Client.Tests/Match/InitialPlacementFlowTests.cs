@@ -9,7 +9,11 @@ namespace Torres.Client.Tests
 {
     public sealed class InitialPlacementFlowTests
     {
-        private static readonly MatchCell _flowerCell = new MatchCell { Row = 1, Column = 1 };
+        private static readonly MatchCell _flowerCell = new MatchCell
+        {
+            Row = 1,
+            Column = 1,
+        };
 
         private readonly RecordingGameSessionConnection _gameSessionConnection = new RecordingGameSessionConnection();
         private readonly InitialPlacementFlow _initialPlacementFlow;

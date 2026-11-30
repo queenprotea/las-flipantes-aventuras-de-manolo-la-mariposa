@@ -35,7 +35,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithServerUnreachable_ReturnsNoEntries()
         {
-            _rankingConnection.GetGlobalRankingReply = SampleClients.CreateFailedCallAsync<GlobalRankingResponse>();
+            _rankingConnection.GlobalRankingReply = SampleClients.CreateFailedCallAsync<GlobalRankingResponse>();
 
             GlobalRankingOutcome? outcome = _globalRankingFlow.TakeOutcome();
 

@@ -12,7 +12,6 @@ namespace Torres.Client.Scene
 {
     internal sealed class HandLayer : IDisposable
     {
-
         private readonly GraphicsDevice _graphicsDevice;
         private readonly OrbitCamera _handCamera = new OrbitCamera();
         private readonly HandFigure _handFigure;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using Game.Contracts;
 using Game.Domain;
@@ -7,6 +8,28 @@ namespace Game.Match
 {
     internal static class MatchActionResultConversion
     {
+        private static readonly Dictionary<TurnActionOutcome, MatchActionResult> _actionResultsByTurnOutcome = new Dictionary<TurnActionOutcome, MatchActionResult>
+        {
+            [TurnActionOutcome.Applied] = MatchActionResult.Applied,
+            [TurnActionOutcome.WrongPhase] = MatchActionResult.WrongPhase,
+            [TurnActionOutcome.NotYourTurn] = MatchActionResult.NotYourTurn,
+            [TurnActionOutcome.NotEnoughActionPoints] = MatchActionResult.NotEnoughActionPoints,
+            [TurnActionOutcome.NoCaterpillarsLeft] = MatchActionResult.NoCaterpillarsLeft,
+            [TurnActionOutcome.NotAFlower] = MatchActionResult.NotAFlower,
+            [TurnActionOutcome.CellOccupied] = MatchActionResult.CellOccupied,
+            [TurnActionOutcome.NotYourCaterpillar] = MatchActionResult.NotYourCaterpillar,
+            [TurnActionOutcome.NotNeighborCell] = MatchActionResult.NotNeighborCell,
+            [TurnActionOutcome.ClimbTooHigh] = MatchActionResult.ClimbTooHigh,
+            [TurnActionOutcome.FlowerAtMaximumLevel] = MatchActionResult.FlowerAtMaximumLevel,
+            [TurnActionOutcome.NoBuildsLeft] = MatchActionResult.NoBuildsLeft,
+            [TurnActionOutcome.NotNextToPlanter] = MatchActionResult.NotNextToPlanter,
+            [TurnActionOutcome.JoinsPlanters] = MatchActionResult.JoinsPlanters,
+            [TurnActionOutcome.DeckEmpty] = MatchActionResult.DeckEmpty,
+            [TurnActionOutcome.CardNotInHand] = MatchActionResult.CardNotInHand,
+            [TurnActionOutcome.PointsCardAlreadyUsed] = MatchActionResult.PointsCardAlreadyUsed,
+            [TurnActionOutcome.WrongCardTarget] = MatchActionResult.WrongCardTarget,
+        };
+
         internal static MatchActionResult ToActionResult(PlacementOutcome placementOutcome)
         {
             MatchActionResult actionResult = placementOutcome switch
@@ -24,28 +47,10 @@ namespace Game.Match
 
         internal static MatchActionResult ToActionResult(TurnActionOutcome turnActionOutcome)
         {
-            MatchActionResult actionResult = turnActionOutcome switch
+            if (!_actionResultsByTurnOutcome.TryGetValue(turnActionOutcome, out MatchActionResult actionResult))
             {
-                TurnActionOutcome.Applied => MatchActionResult.Applied,
-                TurnActionOutcome.WrongPhase => MatchActionResult.WrongPhase,
-                TurnActionOutcome.NotYourTurn => MatchActionResult.NotYourTurn,
-                TurnActionOutcome.NotEnoughActionPoints => MatchActionResult.NotEnoughActionPoints,
-                TurnActionOutcome.NoCaterpillarsLeft => MatchActionResult.NoCaterpillarsLeft,
-                TurnActionOutcome.NotAFlower => MatchActionResult.NotAFlower,
-                TurnActionOutcome.CellOccupied => MatchActionResult.CellOccupied,
-                TurnActionOutcome.NotYourCaterpillar => MatchActionResult.NotYourCaterpillar,
-                TurnActionOutcome.NotNeighborCell => MatchActionResult.NotNeighborCell,
-                TurnActionOutcome.ClimbTooHigh => MatchActionResult.ClimbTooHigh,
-                TurnActionOutcome.FlowerAtMaximumLevel => MatchActionResult.FlowerAtMaximumLevel,
-                TurnActionOutcome.NoBuildsLeft => MatchActionResult.NoBuildsLeft,
-                TurnActionOutcome.NotNextToPlanter => MatchActionResult.NotNextToPlanter,
-                TurnActionOutcome.JoinsPlanters => MatchActionResult.JoinsPlanters,
-                TurnActionOutcome.DeckEmpty => MatchActionResult.DeckEmpty,
-                TurnActionOutcome.CardNotInHand => MatchActionResult.CardNotInHand,
-                TurnActionOutcome.PointsCardAlreadyUsed => MatchActionResult.PointsCardAlreadyUsed,
-                TurnActionOutcome.WrongCardTarget => MatchActionResult.WrongCardTarget,
-                _ => throw new ArgumentOutOfRangeException(nameof(turnActionOutcome)),
-            };
+                throw new ArgumentOutOfRangeException(nameof(turnActionOutcome));
+            }
 
             return actionResult;
         }

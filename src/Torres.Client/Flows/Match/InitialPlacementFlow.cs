@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using Game.Contracts;
 
@@ -11,6 +12,18 @@ namespace Torres.Client.Flows
 {
     internal sealed class InitialPlacementFlow
     {
+        private static readonly Dictionary<MatchActionResult, string> _rejectionKeysByResult = new Dictionary<MatchActionResult, string>
+        {
+            [MatchActionResult.CellOccupied] = TextKeys.InitialPlacement.FlowerOccupiedNotice,
+            [MatchActionResult.NotAFlower] = TextKeys.InitialPlacement.NotAFlowerNotice,
+            [MatchActionResult.OutsideBoard] = TextKeys.InitialPlacement.NotAFlowerNotice,
+            [MatchActionResult.TimeExpired] = TextKeys.InitialPlacement.TimeExpiredNotice,
+            [MatchActionResult.NotInMatch] = TextKeys.Common.ServerErrorTitle,
+            [MatchActionResult.NotIdentified] = TextKeys.Common.ServerErrorTitle,
+            [MatchActionResult.NotYourTurn] = TextKeys.InitialPlacement.NotYourPlacementNotice,
+            [MatchActionResult.WrongPhase] = TextKeys.InitialPlacement.NotYourPlacementNotice,
+        };
+
         private readonly IGameSessionConnection _gameSessionConnection;
         private readonly PlayerSession _playerSession;
         private readonly PendingRequest<MatchActionResult> _placementRequest = new PendingRequest<MatchActionResult>();
@@ -87,20 +100,10 @@ namespace Torres.Client.Flows
 
         private static string ToPlacementRejectionKey(MatchActionResult placementRejection)
         {
-            string rejectionKey = placementRejection switch
+            if (!_rejectionKeysByResult.TryGetValue(placementRejection, out string? rejectionKey))
             {
-                MatchActionResult.CellOccupied => TextKeys.InitialPlacement.FlowerOccupiedNotice,
-                MatchActionResult.NotAFlower or MatchActionResult.OutsideBoard => TextKeys.InitialPlacement.NotAFlowerNotice,
-                MatchActionResult.TimeExpired => TextKeys.InitialPlacement.TimeExpiredNotice,
-                MatchActionResult.NotInMatch or MatchActionResult.NotIdentified => TextKeys.Common.ServerErrorTitle,
-                MatchActionResult.NotYourTurn or MatchActionResult.WrongPhase => TextKeys.InitialPlacement.NotYourPlacementNotice,
-                MatchActionResult.Applied or MatchActionResult.NotEnoughActionPoints or MatchActionResult.NoCaterpillarsLeft => throw new ArgumentOutOfRangeException(nameof(placementRejection)),
-                MatchActionResult.NotYourCaterpillar or MatchActionResult.NotNeighborCell or MatchActionResult.ClimbTooHigh => throw new ArgumentOutOfRangeException(nameof(placementRejection)),
-                MatchActionResult.FlowerAtMaximumLevel or MatchActionResult.NoBuildsLeft or MatchActionResult.NotNextToPlanter => throw new ArgumentOutOfRangeException(nameof(placementRejection)),
-                MatchActionResult.JoinsPlanters or MatchActionResult.DeckEmpty or MatchActionResult.CardNotInHand => throw new ArgumentOutOfRangeException(nameof(placementRejection)),
-                MatchActionResult.PointsCardAlreadyUsed or MatchActionResult.WrongCardTarget => throw new ArgumentOutOfRangeException(nameof(placementRejection)),
-                _ => throw new ArgumentOutOfRangeException(nameof(placementRejection)),
-            };
+                throw new ArgumentOutOfRangeException(nameof(placementRejection));
+            }
 
             return rejectionKey;
         }

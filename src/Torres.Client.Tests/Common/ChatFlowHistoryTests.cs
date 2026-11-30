@@ -24,7 +24,13 @@ namespace Torres.Client.Tests
 
         private readonly RecordingGameSessionConnection _gameSessionConnection = new RecordingGameSessionConnection();
         private readonly PlayerSession _playerSession = SampleClients.CreateSessionOfAna();
-        private readonly ChatMessage _betoMessage = new ChatMessage { RoomId = SampleClients.RoomId, MessageId = BetoMessageId, SenderMemberId = BetoMemberId, Text = Greeting };
+        private readonly ChatMessage _betoMessage = new ChatMessage
+        {
+            RoomId = SampleClients.RoomId,
+            MessageId = BetoMessageId,
+            SenderMemberId = BetoMemberId,
+            Text = Greeting,
+        };
         private readonly ChatFlow _chatFlow;
 
         public ChatFlowHistoryTests()
@@ -54,7 +60,7 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_AfterTheHistoryArrives_ShowsItsMessages()
         {
             EnterRoomOfAna();
-            _gameSessionConnection.GetChatHistoryReply = Task.FromResult(CreateHistory());
+            _gameSessionConnection.ChatHistoryReply = Task.FromResult(CreateHistory());
             _chatFlow.Open();
 
             _chatFlow.TakeOutcome();
@@ -67,7 +73,7 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_AfterTheHistoryArrives_KeepsTheMaximumLength()
         {
             EnterRoomOfAna();
-            _gameSessionConnection.GetChatHistoryReply = Task.FromResult(CreateHistory());
+            _gameSessionConnection.ChatHistoryReply = Task.FromResult(CreateHistory());
             _chatFlow.Open();
 
             _chatFlow.TakeOutcome();
@@ -80,7 +86,7 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_WhenTheHistoryFails_ShowsTheServerError()
         {
             EnterRoomOfAna();
-            _gameSessionConnection.GetChatHistoryReply = SampleClients.CreateFailedCallAsync<ChatHistoryResponse>();
+            _gameSessionConnection.ChatHistoryReply = SampleClients.CreateFailedCallAsync<ChatHistoryResponse>();
             _chatFlow.Open();
 
             ChatOutcome? outcome = _chatFlow.TakeOutcome();
@@ -165,7 +171,14 @@ namespace Torres.Client.Tests
         public void Test_FindReportableMessageIds_WithAMessageOfAGuest_LeavesItOut()
         {
             EnterRoomOfAna();
-            _playerSession.RoomChat.Add(new ChatMessage { RoomId = SampleClients.RoomId, MessageId = BetoMessageId, SenderMemberId = BetoMemberId, SenderIsGuest = true });
+            var chatMessage = new ChatMessage
+            {
+                RoomId = SampleClients.RoomId,
+                MessageId = BetoMessageId,
+                SenderMemberId = BetoMemberId,
+                SenderIsGuest = true,
+            };
+            _playerSession.RoomChat.Add(chatMessage);
 
             HashSet<int> reportableMessageIds = _chatFlow.FindReportableMessageIds();
 
@@ -176,7 +189,15 @@ namespace Torres.Client.Tests
         {
             var history = new ChatHistoryResponse
             {
-                Messages = new List<ChatMessage> { new ChatMessage { RoomId = SampleClients.RoomId, MessageId = BetoMessageId, SenderMemberId = BetoMemberId } },
+                Messages = new List<ChatMessage>
+                {
+                    new ChatMessage
+                    {
+                        RoomId = SampleClients.RoomId,
+                        MessageId = BetoMessageId,
+                        SenderMemberId = BetoMemberId,
+                    },
+                },
                 ClosedReportMessageIds = new List<int>(),
                 MessageMaxLength = MessageMaxLength,
             };

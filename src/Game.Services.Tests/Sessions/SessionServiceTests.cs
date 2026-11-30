@@ -26,7 +26,7 @@ namespace Game.Services.Tests
         {
             var roomRegistry = new RoomRegistry();
             RoomService roomService = SampleServices.CreateRoomService(_callerSessions, roomRegistry, _fakeTimeProvider);
-            MatchService matchService = SampleServices.CreateMatchService(_callerSessions, roomRegistry, roomService, _fakeTimeProvider);
+            MatchService matchService = SampleServices.CreateMatchService(_callerSessions, new RoomSetup(roomRegistry, roomService), _fakeTimeProvider);
             AvatarUploadRegistry avatarUploadRegistry = SampleServices.CreateAvatarUploadRegistry(_callerSessions, _fakeTimeProvider);
             _tokenIssuer = new SessionTokenIssuer(SampleServices.SigningKey, _fakeTimeProvider);
             _sessionService = new SessionService(_callerSessions.Registry, _tokenIssuer, roomService, matchService, avatarUploadRegistry);

@@ -22,8 +22,13 @@ namespace Torres.Client.Tests
 
         public OwnProfileFlowTests()
         {
-            _playerSession.Start(new PlayerIdentity { PlayerId = SampleClients.AnaId, Username = SampleClients.AnaUsername });
-            _gameSessionConnection.GetProfileReply = Task.FromResult(new ProfileResponse { Username = ServerUsername });
+            var playerIdentity = new PlayerIdentity
+            {
+                PlayerId = SampleClients.AnaId,
+                Username = SampleClients.AnaUsername,
+            };
+            _playerSession.Start(playerIdentity);
+            _gameSessionConnection.ProfileReply = Task.FromResult(new ProfileResponse { Username = ServerUsername });
             _ownProfileFlow = new OwnProfileFlow(_gameSessionConnection, _playerSession);
         }
 

@@ -34,7 +34,14 @@ namespace Game.Services.Tests
             else
             {
                 _lastPlayerId++;
-                Players.Add(new Player { PlayerId = _lastPlayerId, Username = username, Email = email, PasswordHash = passwordHash });
+                var player = new Player
+                {
+                    PlayerId = _lastPlayerId,
+                    Username = username,
+                    Email = email,
+                    PasswordHash = passwordHash,
+                };
+                Players.Add(player);
             }
 
             Task<PlayerCreationOutcome> creation = Task.FromResult(creationOutcome);

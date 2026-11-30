@@ -188,15 +188,15 @@ namespace Torres.Client.Screens
 
         private VerticalStackPanel BuildFriendsList()
         {
-            if (_friendsFlow.FriendshipList.Friends.Count == 0)
+            if (_friendsFlow.Friendships.Friends.Count == 0)
             {
                 VerticalStackPanel noFriendsState = PanelFactory.CreateEmptyState(TextKeys.Friends.EmptyStateTitle, TextKeys.Friends.EmptyStateHint);
 
                 return noFriendsState;
             }
 
-            var friendsList = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
-            foreach (PlayerSummary friend in _friendsFlow.FriendshipList.Friends)
+            var friendRows = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
+            foreach (PlayerSummary friend in _friendsFlow.Friendships.Friends)
             {
                 HorizontalStackPanel itemRow = PanelFactory.CreateButtonRow();
                 itemRow.Widgets.Add(_avatarViews.Create(friend.AvatarReference).Root);
@@ -214,30 +214,30 @@ namespace Torres.Client.Screens
                 removeButton.Click += (clickedButton, clickArguments) => AskRemovalConfirmation(friend);
                 itemRow.Widgets.Add(removeButton);
 
-                friendsList.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
+                friendRows.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
             }
 
-            return friendsList;
+            return friendRows;
         }
 
         private VerticalStackPanel BuildReceivedList()
         {
             var receivedSection = new VerticalStackPanel { Spacing = Metrics.FieldSpacing };
             receivedSection.Widgets.Add(LabelFactory.CreateTitle(TextKeys.Friends.RequestsTitle));
-            if (_friendsFlow.FriendshipList.ReceivedRequests.Count == 0)
+            if (_friendsFlow.Friendships.ReceivedRequests.Count == 0)
             {
                 receivedSection.Widgets.Add(PanelFactory.CreateEmptyState(TextKeys.Friends.NoReceivedTitle));
 
                 return receivedSection;
             }
 
-            var requestsList = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
-            foreach (PlayerSummary requester in _friendsFlow.FriendshipList.ReceivedRequests)
+            var requestRows = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
+            foreach (PlayerSummary requester in _friendsFlow.Friendships.ReceivedRequests)
             {
-                requestsList.Widgets.Add(BuildReceivedRequestCard(requester));
+                requestRows.Widgets.Add(BuildReceivedRequestCard(requester));
             }
 
-            receivedSection.Widgets.Add(requestsList);
+            receivedSection.Widgets.Add(requestRows);
 
             return receivedSection;
         }
@@ -272,15 +272,15 @@ namespace Torres.Client.Screens
 
         private VerticalStackPanel BuildSentList()
         {
-            if (_friendsFlow.FriendshipList.SentRequests.Count == 0)
+            if (_friendsFlow.Friendships.SentRequests.Count == 0)
             {
                 VerticalStackPanel noSentState = PanelFactory.CreateEmptyState(TextKeys.Friends.NoSentTitle);
 
                 return noSentState;
             }
 
-            var sentList = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
-            foreach (PlayerSummary addressee in _friendsFlow.FriendshipList.SentRequests)
+            var sentRequestRows = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
+            foreach (PlayerSummary addressee in _friendsFlow.Friendships.SentRequests)
             {
                 HorizontalStackPanel itemRow = PanelFactory.CreateButtonRow();
                 itemRow.Widgets.Add(_avatarViews.Create(addressee.AvatarReference).Root);
@@ -291,10 +291,10 @@ namespace Torres.Client.Screens
                 itemRow.Widgets.Add(nameColumn);
                 itemRow.Widgets.Add(PanelFactory.CreateStatusBadge(TextKeys.Friends.PendingStatus));
 
-                sentList.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
+                sentRequestRows.Widgets.Add(PanelFactory.CreateItemCard(itemRow));
             }
 
-            return sentList;
+            return sentRequestRows;
         }
 
         private VerticalStackPanel BuildSearchResult(PlayerSearchResponse searchResult)

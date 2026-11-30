@@ -1,6 +1,6 @@
 using System;
-using System.Globalization;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 
@@ -446,7 +446,7 @@ namespace Game.Match
         {
             if (hasJustFinished)
             {
-                Finished?.Invoke(this, EventArgs.Empty);
+                OnFinished(EventArgs.Empty);
             }
         }
 
@@ -518,15 +518,23 @@ namespace Game.Match
         {
             var reconnectionCountdown = new CancellationTokenSource(reconnectionTime, _timeProvider);
             _reconnectionCountdownsBySeat.Add(seatNumber, reconnectionCountdown);
-            reconnectionCountdown.Token.Register(() => ExpireReconnectionWindow(seatNumber, reconnectionCountdown));
+            reconnectionCountdown.Token.Register(ExpireReconnectionWindowOfSeat, seatNumber);
         }
 
-        private void ExpireReconnectionWindow(int seatNumber, CancellationTokenSource expiredCountdown)
+        private void ExpireReconnectionWindowOfSeat(object? seatState, CancellationToken expiredToken)
+        {
+            if (seatState is int seatNumber)
+            {
+                ExpireReconnectionWindow(seatNumber, expiredToken);
+            }
+        }
+
+        private void ExpireReconnectionWindow(int seatNumber, CancellationToken expiredToken)
         {
             bool hasJustFinished;
             lock (_matchLock)
             {
-                bool isCurrentWindow = _reconnectionCountdownsBySeat.TryGetValue(seatNumber, out CancellationTokenSource? currentCountdown) && ReferenceEquals(currentCountdown, expiredCountdown);
+                bool isCurrentWindow = _reconnectionCountdownsBySeat.TryGetValue(seatNumber, out CancellationTokenSource? currentCountdown) && (currentCountdown.Token == expiredToken);
                 if (isCurrentWindow)
                 {
                     StopReconnectionCountdown(seatNumber);
@@ -631,6 +639,11 @@ namespace Game.Match
             }
 
             return recipientViews;
+        }
+
+        private void OnFinished(EventArgs e)
+        {
+            Finished?.Invoke(this, e);
         }
     }
 }

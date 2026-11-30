@@ -426,14 +426,14 @@ namespace Game.Services
 
         private MatchBan ToMatchBan(MatchEntrant bannedEntrant, Sanction sanction)
         {
-            DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+            DateTime checkedAt = _timeProvider.GetUtcNow().UtcDateTime;
             TimeSpan banTimeLeft = TimeSpan.Zero;
-            if (sanction.EffectiveUntil is DateTime sanctionEndsAt)
+            if (sanction.EndsAt is DateTime sanctionEndsAt)
             {
-                banTimeLeft = sanctionEndsAt - now;
+                banTimeLeft = sanctionEndsAt - checkedAt;
             }
 
-            var matchBan = new MatchBan(bannedEntrant.DisplayName, sanction.EffectiveUntil is null, banTimeLeft);
+            var matchBan = new MatchBan(bannedEntrant.DisplayName, sanction.EndsAt is null, banTimeLeft);
 
             return matchBan;
         }

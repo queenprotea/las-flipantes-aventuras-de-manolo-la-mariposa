@@ -126,7 +126,7 @@ namespace Torres.Client.Screens
             int butterflyPoints = seat.RoundScores.Sum(roundScore => roundScore.ButterflyPoints);
             string butterflyText = DisplayFormats.FormatButterflyPoints(butterflyPoints);
 
-            Label rankLabel = PauseCardFactory.CreateStatCell(rankText, Theme.Ink);
+            Label rankLabel = PauseCardFactory.CreateStatisticCell(rankText, Theme.Ink);
             rankLabel.Width = MatchLayout.PauseRankColumnWidth;
             HorizontalStackPanel playerCell = BuildPlayerCell(seat);
             Panel totalCell = _pauseCards.CreateTotalCell(seat.FinalScore);
@@ -134,9 +134,9 @@ namespace Torres.Client.Screens
             HorizontalStackPanel playerRow = _pauseCards.CreateTableRow(rankedRow.IsViewer, rankedRow.IsWinner);
             playerRow.Widgets.Add(rankLabel);
             playerRow.Widgets.Add(playerCell);
-            playerRow.Widgets.Add(PauseCardFactory.CreateStatCell(DisplayFormats.FormatInteger(planterPoints), Theme.SoftInk));
-            playerRow.Widgets.Add(PauseCardFactory.CreateStatCell(butterflyText, Theme.MintInk));
-            playerRow.Widgets.Add(PauseCardFactory.CreateStatCell(DisplayFormats.FormatInteger(seat.CardPoints), Theme.SoftInk));
+            playerRow.Widgets.Add(PauseCardFactory.CreateStatisticCell(DisplayFormats.FormatInteger(planterPoints), Theme.SoftInk));
+            playerRow.Widgets.Add(PauseCardFactory.CreateStatisticCell(butterflyText, Theme.MintInk));
+            playerRow.Widgets.Add(PauseCardFactory.CreateStatisticCell(DisplayFormats.FormatInteger(seat.CardPoints), Theme.SoftInk));
             playerRow.Widgets.Add(totalCell);
             StackPanel.SetProportionType(playerCell, ProportionType.Fill);
 
@@ -206,7 +206,8 @@ namespace Torres.Client.Screens
         {
             bool hasWinner = rankedSeats.Count > 0;
             _winnerImage.Visible = hasWinner;
-            _winnerLabel.TextArguments = new string[] { hasWinner ? rankedSeats[0].DisplayName : string.Empty };
+            string winnerName = hasWinner ? rankedSeats[0].DisplayName : string.Empty;
+            _winnerLabel.TextArguments = new string[] { winnerName };
             if (hasWinner)
             {
                 _winnerImage.Renderable = _matchPause.FigureIcons.FindCaterpillarIcon(rankedSeats[0].Color);

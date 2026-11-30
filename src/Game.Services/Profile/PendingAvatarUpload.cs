@@ -25,7 +25,7 @@ namespace Game.Services
             return isComplete;
         }
 
-        internal SendAvatarPartResult Write(ReceivedAvatarPart receivedPart, DateTime now)
+        internal SendAvatarPartResult Write(ReceivedAvatarPart receivedPart, DateTime receivedAt)
         {
             if (!FitsInBuffer(_thumbnail.Length, receivedPart.Offset, receivedPart.Bytes.Length))
             {
@@ -38,16 +38,16 @@ namespace Game.Services
             {
                 receivedPart.Bytes.CopyTo(_thumbnail, receivedPart.Offset);
                 _receivedParts[receivedPart.Offset / ProfileLimits.AvatarPartBytes] = true;
-                LastActivityAt = now;
+                LastActivityAt = receivedAt;
                 writeResult = CheckCompletedThumbnail();
             }
 
             return writeResult;
         }
 
-        internal void Touch(DateTime now)
+        internal void Touch(DateTime touchedAt)
         {
-            LastActivityAt = now;
+            LastActivityAt = touchedAt;
         }
 
         internal CompletedAvatarUpload ToCompleted()

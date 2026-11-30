@@ -70,7 +70,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Place_DuringThePlacementOfAnotherSeat_ReturnsFalse()
         {
-            var otherSeatView = new MatchView { Phase = MatchPhase.CaterpillarPlacement, ActiveSeatNumber = SeatNumberTwo, ViewerSeatNumber = SampleClients.SeatNumberOne };
+            var otherSeatView = new MatchView
+            {
+                Phase = MatchPhase.CaterpillarPlacement,
+                ActiveSeatNumber = SeatNumberTwo,
+                ViewerSeatNumber = SampleClients.SeatNumberOne,
+            };
             _playerSession.ApplyMatchChange(new MatchChange(MatchChangeKind.StateChanged, otherSeatView, DateTime.UtcNow));
 
             bool canPlace = _placementFlow.Place(_flowerCell);
@@ -81,7 +86,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Place_DuringTheButterflyPlacementOfTheViewer_AsksTheServerToPlace()
         {
-            var butterflyView = new MatchView { Phase = MatchPhase.ButterflyPlacement, ActiveSeatNumber = SampleClients.SeatNumberOne, ViewerSeatNumber = SampleClients.SeatNumberOne };
+            var butterflyView = new MatchView
+            {
+                Phase = MatchPhase.ButterflyPlacement,
+                ActiveSeatNumber = SampleClients.SeatNumberOne,
+                ViewerSeatNumber = SampleClients.SeatNumberOne,
+            };
             _playerSession.ApplyMatchChange(new MatchChange(MatchChangeKind.StateChanged, butterflyView, DateTime.UtcNow));
 
             _placementFlow.Place(_flowerCell);

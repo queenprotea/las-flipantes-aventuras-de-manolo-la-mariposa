@@ -22,7 +22,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithServerUnreachable_ReturnsNoDetail()
         {
-            _gameSessionConnection.GetMatchDetailReply = SampleClients.CreateFailedCallAsync<MatchDetailResponse>();
+            _gameSessionConnection.MatchDetailReply = SampleClients.CreateFailedCallAsync<MatchDetailResponse>();
             _matchDetailFlow.Open();
 
             MatchDetailOutcome? outcome = _matchDetailFlow.TakeOutcome();

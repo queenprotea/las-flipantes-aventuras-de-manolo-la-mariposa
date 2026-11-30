@@ -27,7 +27,13 @@ namespace Torres.Client.Tests
 
         public RegisterFlowRequestTests()
         {
-            _accountConnection.ConfirmRegistrationReply = Task.FromResult(new RegistrationConfirmationResult { Status = RegistrationConfirmationStatus.Created, Player = SampleClients.Ana, SessionToken = SampleClients.SessionToken });
+            var registrationConfirmationResult = new RegistrationConfirmationResult
+            {
+                Status = RegistrationConfirmationStatus.Created,
+                Player = SampleClients.Ana,
+                SessionToken = SampleClients.SessionToken,
+            };
+            _accountConnection.ConfirmRegistrationReply = Task.FromResult(registrationConfirmationResult);
             _gameSessionConnection.OpenReply = SampleClients.CreateOpenedSessionAsync();
             _registerFlow = new RegisterFlow(_accountConnection, _gameSessionConnection, _playerSession);
         }
@@ -169,7 +175,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheAccountComesWithoutToken_ShowsTheServerError()
         {
-            ConfirmWith(new RegistrationConfirmationResult { Status = RegistrationConfirmationStatus.Created, Player = SampleClients.Ana });
+            var registrationConfirmationResult = new RegistrationConfirmationResult
+            {
+                Status = RegistrationConfirmationStatus.Created,
+                Player = SampleClients.Ana,
+            };
+            ConfirmWith(registrationConfirmationResult);
 
             RegisterOutcome? outcome = _registerFlow.TakeOutcome();
 

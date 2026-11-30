@@ -72,7 +72,13 @@ namespace Game.Services.Tests
         [Fact]
         public async Task Test_LoginAsync_WithPermanentBan_ReturnsAccountBanned()
         {
-            _sanctionRepository.Sanctions.Add(new Sanction { PlayerId = SamplePlayers.AnaId, IsPermanent = true, EffectiveFrom = _fakeTimeProvider.GetUtcNow().UtcDateTime });
+            var sanction = new Sanction
+            {
+                PlayerId = SamplePlayers.AnaId,
+                IsPermanent = true,
+                StartsAt = _fakeTimeProvider.GetUtcNow().UtcDateTime,
+            };
+            _sanctionRepository.Sanctions.Add(sanction);
 
             LoginResult loginResult = await _accountService.LoginAsync(SamplePlayers.AnaUsername, SamplePlayers.Password);
 
@@ -82,8 +88,15 @@ namespace Game.Services.Tests
         [Fact]
         public async Task Test_LoginAsync_WithTemporaryBan_ReturnsLoggedIn()
         {
-            DateTime nowUtc = _fakeTimeProvider.GetUtcNow().UtcDateTime;
-            _sanctionRepository.Sanctions.Add(new Sanction { PlayerId = SamplePlayers.AnaId, IsPermanent = false, EffectiveFrom = nowUtc, EffectiveUntil = nowUtc + _temporaryBanLength });
+            DateTime banStartsAt = _fakeTimeProvider.GetUtcNow().UtcDateTime;
+            var sanction = new Sanction
+            {
+                PlayerId = SamplePlayers.AnaId,
+                IsPermanent = false,
+                StartsAt = banStartsAt,
+                EndsAt = banStartsAt + _temporaryBanLength,
+            };
+            _sanctionRepository.Sanctions.Add(sanction);
 
             LoginResult loginResult = await _accountService.LoginAsync(SamplePlayers.AnaUsername, SamplePlayers.Password);
 

@@ -20,17 +20,17 @@ namespace Torres.Client.Widgets
         private const int FirstEntryRowIndex = 2;
         private const int RankColumnIndex = 0;
         private const int PlayerColumnIndex = 1;
-        private const int FirstStatColumnIndex = 2;
+        private const int FirstStatisticColumnIndex = 2;
 
         private readonly int? _tableWidth;
         private readonly int _rankColumnWidth;
-        private readonly IReadOnlyList<RankingColumn> _statColumns;
+        private readonly IReadOnlyList<RankingColumn> _statisticColumns;
 
-        internal RankingTableView(int? tableWidth, int rankColumnWidth, IReadOnlyList<RankingColumn> statColumns, IReadOnlyList<RankingRow> rows)
+        internal RankingTableView(int? tableWidth, int rankColumnWidth, IReadOnlyList<RankingColumn> statisticColumns, IReadOnlyList<RankingRow> rows)
         {
             _tableWidth = tableWidth;
             _rankColumnWidth = rankColumnWidth;
-            _statColumns = statColumns;
+            _statisticColumns = statisticColumns;
             Root = BuildTable(rows);
         }
 
@@ -47,7 +47,7 @@ namespace Torres.Client.Widgets
             };
             AddColumnProportions(rankingGrid);
             AddHeaderRow(rankingGrid);
-            AddDivider(rankingGrid, FirstStatColumnIndex + _statColumns.Count);
+            AddDivider(rankingGrid, FirstStatisticColumnIndex + _statisticColumns.Count);
             for (var i = 0; i < rows.Count; i++)
             {
                 AddEntryRow(rankingGrid, FirstEntryRowIndex + i, rows[i]);
@@ -60,7 +60,7 @@ namespace Torres.Client.Widgets
         {
             rankingGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, _rankColumnWidth));
             rankingGrid.ColumnsProportions.Add(new Proportion(ProportionType.Fill));
-            foreach (RankingColumn statColumn in _statColumns)
+            foreach (RankingColumn statColumn in _statisticColumns)
             {
                 rankingGrid.ColumnsProportions.Add(new Proportion(ProportionType.Pixels, statColumn.Width));
             }
@@ -70,9 +70,9 @@ namespace Torres.Client.Widgets
         {
             AddCell(rankingGrid, new CellPosition(HeaderRowIndex, RankColumnIndex), AlignRight(LabelFactory.CreateHint(TextKeys.GlobalRanking.RowNumberColumn)));
             AddCell(rankingGrid, new CellPosition(HeaderRowIndex, PlayerColumnIndex), LabelFactory.CreateHint(TextKeys.GlobalRanking.PlayerColumn));
-            for (var i = 0; i < _statColumns.Count; i++)
+            for (var i = 0; i < _statisticColumns.Count; i++)
             {
-                AddCell(rankingGrid, new CellPosition(HeaderRowIndex, FirstStatColumnIndex + i), AlignRight(LabelFactory.CreateHint(_statColumns[i].HeaderKey)));
+                AddCell(rankingGrid, new CellPosition(HeaderRowIndex, FirstStatisticColumnIndex + i), AlignRight(LabelFactory.CreateHint(_statisticColumns[i].HeaderKey)));
             }
         }
 
@@ -88,9 +88,9 @@ namespace Torres.Client.Widgets
         {
             AddCell(rankingGrid, new CellPosition(rowIndex, RankColumnIndex), CreateNumericCell(row.Rank));
             AddCell(rankingGrid, new CellPosition(rowIndex, PlayerColumnIndex), CreatePlayerCell(row));
-            for (var i = 0; i < row.StatValues.Count; i++)
+            for (var i = 0; i < row.StatisticValues.Count; i++)
             {
-                AddCell(rankingGrid, new CellPosition(rowIndex, FirstStatColumnIndex + i), CreateNumericCell(row.StatValues[i]));
+                AddCell(rankingGrid, new CellPosition(rowIndex, FirstStatisticColumnIndex + i), CreateNumericCell(row.StatisticValues[i]));
             }
         }
 

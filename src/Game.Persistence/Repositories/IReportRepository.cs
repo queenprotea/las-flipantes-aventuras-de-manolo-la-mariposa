@@ -7,6 +7,6 @@ namespace Game.Persistence
     {
         Task<ReportCreationOutcome> CreateAsync(Report newReport);
 
-        Task<int> CountOccasionsAsync(int reportedPlayerId, DateTime? reportedAfterUtc);
+        Task<int> CountOccasionsAsync(int reportedPlayerId, DateTime? thresholdAt);
     }
 }

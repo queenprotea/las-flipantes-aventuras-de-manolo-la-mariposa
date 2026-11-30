@@ -224,6 +224,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case AvatarUploadFailure.ServerError:
+
                 case AvatarUploadFailure.None:
                     AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServerErrorTitle);
                     break;
@@ -285,6 +286,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case UpdateProfileStatus.DatabaseUnavailable:
+
                 case UpdateProfileStatus.StorageUnavailable:
                     AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServerErrorTitle);
                     break;

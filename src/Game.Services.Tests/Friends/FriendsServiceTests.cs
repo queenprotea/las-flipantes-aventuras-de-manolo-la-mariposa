@@ -42,9 +42,9 @@ namespace Game.Services.Tests
         [Fact]
         public void Test_GetFriendshipList_WithoutFriends_ReturnsNoFriends()
         {
-            FriendshipListResponse friendshipList = _friendsService.GetFriendshipList();
+            FriendshipListResponse friendshipResponse = _friendsService.GetFriendshipList();
 
-            Assert.Empty(friendshipList.Friends);
+            Assert.Empty(friendshipResponse.Friends);
         }
 
         [Fact]
@@ -98,9 +98,9 @@ namespace Game.Services.Tests
         {
             StoreFriendship(SamplePlayers.AnaId, SamplePlayers.BetoId, FriendshipStatuses.Pending);
 
-            FriendshipListResponse friendshipList = _friendsService.GetFriendshipList();
+            FriendshipListResponse friendshipResponse = _friendsService.GetFriendshipList();
 
-            Assert.Equal(new int[] { SamplePlayers.BetoId }, friendshipList.SentRequests.Select(sentRequest => sentRequest.PlayerId));
+            Assert.Equal(new int[] { SamplePlayers.BetoId }, friendshipResponse.SentRequests.Select(sentRequest => sentRequest.PlayerId));
         }
 
         [Fact]
@@ -120,16 +120,16 @@ namespace Game.Services.Tests
 
             _friendsService.RespondFriendRequest(SamplePlayers.BetoId, true);
 
-            FriendshipListResponse friendshipList = _friendsService.GetFriendshipList();
-            Assert.Equal(new int[] { SamplePlayers.BetoId }, friendshipList.Friends.Select(friend => friend.PlayerId));
+            FriendshipListResponse friendshipResponse = _friendsService.GetFriendshipList();
+            Assert.Equal(new int[] { SamplePlayers.BetoId }, friendshipResponse.Friends.Select(friend => friend.PlayerId));
         }
 
         [Fact]
         public void Test_GetFriendshipList_WithoutRequests_ReturnsNoReceivedRequests()
         {
-            FriendshipListResponse friendshipList = _friendsService.GetFriendshipList();
+            FriendshipListResponse friendshipResponse = _friendsService.GetFriendshipList();
 
-            Assert.Empty(friendshipList.ReceivedRequests);
+            Assert.Empty(friendshipResponse.ReceivedRequests);
         }
 
         [Fact]
@@ -167,9 +167,9 @@ namespace Game.Services.Tests
             _friendsService.RemoveFriend(SamplePlayers.BetoId);
             _callerSessions.ActAs(SamplePlayers.Beto);
 
-            FriendshipListResponse betoFriendshipList = _friendsService.GetFriendshipList();
+            FriendshipListResponse betoFriendshipResponse = _friendsService.GetFriendshipList();
 
-            Assert.Empty(betoFriendshipList.Friends);
+            Assert.Empty(betoFriendshipResponse.Friends);
         }
 
         [Fact]
@@ -177,14 +177,21 @@ namespace Game.Services.Tests
         {
             StoreFriendship(SamplePlayers.AnaId, SamplePlayers.BetoId, FriendshipStatuses.Accepted);
 
-            FriendshipListResponse friendshipList = _friendsService.GetFriendshipList();
+            FriendshipListResponse friendshipResponse = _friendsService.GetFriendshipList();
 
-            Assert.True(friendshipList.Friends[0].IsOnline);
+            Assert.True(friendshipResponse.Friends[0].IsOnline);
         }
 
         private void StoreFriendship(int requesterId, int addresseeId, string status)
         {
-            _friendshipRepository.Friendships.Add(new Friendship { RequesterId = requesterId, AddresseeId = addresseeId, Status = status, RequestedAt = DateTime.UnixEpoch });
+            var friendship = new Friendship
+            {
+                RequesterId = requesterId,
+                AddresseeId = addresseeId,
+                Status = status,
+                RequestedAt = DateTime.UnixEpoch,
+            };
+            _friendshipRepository.Friendships.Add(friendship);
         }
     }
 }

@@ -107,7 +107,7 @@ namespace Game.Services
             }
             else
             {
-                _log.InfoFormat(CultureInfo.InvariantCulture, TemporaryBanAppliedMessage, appliedSanction.PlayerId, appliedSanction.Level, appliedSanction.EffectiveUntil);
+                _log.InfoFormat(CultureInfo.InvariantCulture, TemporaryBanAppliedMessage, appliedSanction.PlayerId, appliedSanction.Level, appliedSanction.EndsAt);
             }
         }
 

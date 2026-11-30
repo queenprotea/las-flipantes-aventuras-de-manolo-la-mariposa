@@ -48,7 +48,7 @@ namespace Game.Services
 
         public async Task<MatchHistoryResponse> GetMatchHistoryAsync(int pageNumber)
         {
-            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, HistoryFeatureName).OwnerId;
+            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, HistoryFeatureName).OwnerId;
             MatchHistoryResponse historyResponse;
             try
             {
@@ -68,7 +68,7 @@ namespace Game.Services
 
         public async Task<MatchDetailResponse> GetMatchDetailAsync(int matchId)
         {
-            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, HistoryFeatureName).OwnerId;
+            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, HistoryFeatureName).OwnerId;
             MatchDetailResponse detailResponse;
             try
             {

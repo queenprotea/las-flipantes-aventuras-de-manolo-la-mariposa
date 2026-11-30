@@ -181,9 +181,10 @@ namespace Game.Persistence
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
 
+            IQueryable<int> participatedMatchIds = databaseContext.MatchParticipants.Select(storedParticipant => storedParticipant.MatchId);
             int removedCount = await databaseContext.MatchRecords
                 .Where(storedMatch => matchIds.Contains(storedMatch.MatchId) && (storedMatch.Status == MatchStatusCodes.Finished))
-                .Where(storedMatch => !databaseContext.MatchParticipants.Any(storedParticipant => storedParticipant.MatchId == storedMatch.MatchId))
+                .Where(storedMatch => !participatedMatchIds.Contains(storedMatch.MatchId))
                 .ExecuteDeleteAsync();
 
             return removedCount;
@@ -191,10 +192,12 @@ namespace Game.Persistence
 
         private static IQueryable<MatchRecord> SelectByPlayer(TorresDbContext databaseContext, int playerId)
         {
+            IQueryable<int> playerMatchIds = databaseContext.MatchParticipants
+                .Where(storedParticipant => storedParticipant.PlayerId == playerId)
+                .Select(storedParticipant => storedParticipant.MatchId);
             IQueryable<MatchRecord> playedMatches = databaseContext.MatchRecords
                 .AsNoTracking()
-                .Where(storedMatch => databaseContext.MatchParticipants
-                    .Any(storedParticipant => (storedParticipant.MatchId == storedMatch.MatchId) && (storedParticipant.PlayerId == playerId)));
+                .Where(storedMatch => playerMatchIds.Contains(storedMatch.MatchId));
 
             return playedMatches;
         }

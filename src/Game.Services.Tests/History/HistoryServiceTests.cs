@@ -29,14 +29,78 @@ namespace Game.Services.Tests
 
         private readonly CallerSessions _callerSessions = new CallerSessions();
         private readonly RecordingMatchParticipantRepository _participantRepository = new RecordingMatchParticipantRepository();
-        private readonly MatchParticipant _anaAsWinner = new MatchParticipant { MatchId = PlayedMatchId, PlayerId = SamplePlayers.AnaId, SeatNumber = FirstSeat, FinalPosition = FirstPosition, FinalScore = WinnerScore, WasWithdrawn = false };
-        private readonly MatchParticipant _betoAsRunnerUp = new MatchParticipant { MatchId = PlayedMatchId, PlayerId = SamplePlayers.BetoId, SeatNumber = SecondSeat, FinalPosition = SecondPosition, FinalScore = RunnerUpScore, WasWithdrawn = false };
-        private readonly MatchParticipant _unknownPlayerAsRunnerUp = new MatchParticipant { MatchId = PlayedMatchId, PlayerId = SamplePlayers.UnknownPlayerId, SeatNumber = SecondSeat, FinalPosition = SecondPosition, FinalScore = RunnerUpScore, WasWithdrawn = false };
-        private readonly MatchParticipant _anaAsWithdrawnRunnerUp = new MatchParticipant { MatchId = PlayedMatchId, PlayerId = SamplePlayers.AnaId, SeatNumber = FirstSeat, FinalPosition = SecondPosition, FinalScore = RunnerUpScore, WasWithdrawn = true };
-        private readonly MatchParticipant _betoAsWinner = new MatchParticipant { MatchId = PlayedMatchId, PlayerId = SamplePlayers.BetoId, SeatNumber = SecondSeat, FinalPosition = FirstPosition, FinalScore = WinnerScore, WasWithdrawn = false };
-        private readonly MatchParticipant _anaWithoutResult = new MatchParticipant { MatchId = PlayedMatchId, PlayerId = SamplePlayers.AnaId, SeatNumber = FirstSeat, FinalPosition = null, FinalScore = null, WasWithdrawn = false };
-        private readonly MatchParticipant _betoAsOtherMatchWinner = new MatchParticipant { MatchId = OtherPlayersMatchId, PlayerId = SamplePlayers.BetoId, SeatNumber = FirstSeat, FinalPosition = FirstPosition, FinalScore = WinnerScore, WasWithdrawn = false };
-        private readonly MatchParticipant _daniAsOtherMatchRunnerUp = new MatchParticipant { MatchId = OtherPlayersMatchId, PlayerId = SamplePlayers.DaniId, SeatNumber = SecondSeat, FinalPosition = SecondPosition, FinalScore = RunnerUpScore, WasWithdrawn = false };
+        private readonly MatchParticipant _anaAsWinner = new MatchParticipant
+        {
+            MatchId = PlayedMatchId,
+            PlayerId = SamplePlayers.AnaId,
+            SeatNumber = FirstSeat,
+            FinalPosition = FirstPosition,
+            FinalScore = WinnerScore,
+            WasWithdrawn = false,
+        };
+        private readonly MatchParticipant _betoAsRunnerUp = new MatchParticipant
+        {
+            MatchId = PlayedMatchId,
+            PlayerId = SamplePlayers.BetoId,
+            SeatNumber = SecondSeat,
+            FinalPosition = SecondPosition,
+            FinalScore = RunnerUpScore,
+            WasWithdrawn = false,
+        };
+        private readonly MatchParticipant _unknownPlayerAsRunnerUp = new MatchParticipant
+        {
+            MatchId = PlayedMatchId,
+            PlayerId = SamplePlayers.UnknownPlayerId,
+            SeatNumber = SecondSeat,
+            FinalPosition = SecondPosition,
+            FinalScore = RunnerUpScore,
+            WasWithdrawn = false,
+        };
+        private readonly MatchParticipant _anaAsWithdrawnRunnerUp = new MatchParticipant
+        {
+            MatchId = PlayedMatchId,
+            PlayerId = SamplePlayers.AnaId,
+            SeatNumber = FirstSeat,
+            FinalPosition = SecondPosition,
+            FinalScore = RunnerUpScore,
+            WasWithdrawn = true,
+        };
+        private readonly MatchParticipant _betoAsWinner = new MatchParticipant
+        {
+            MatchId = PlayedMatchId,
+            PlayerId = SamplePlayers.BetoId,
+            SeatNumber = SecondSeat,
+            FinalPosition = FirstPosition,
+            FinalScore = WinnerScore,
+            WasWithdrawn = false,
+        };
+        private readonly MatchParticipant _anaWithoutResult = new MatchParticipant
+        {
+            MatchId = PlayedMatchId,
+            PlayerId = SamplePlayers.AnaId,
+            SeatNumber = FirstSeat,
+            FinalPosition = null,
+            FinalScore = null,
+            WasWithdrawn = false,
+        };
+        private readonly MatchParticipant _betoAsOtherMatchWinner = new MatchParticipant
+        {
+            MatchId = OtherPlayersMatchId,
+            PlayerId = SamplePlayers.BetoId,
+            SeatNumber = FirstSeat,
+            FinalPosition = FirstPosition,
+            FinalScore = WinnerScore,
+            WasWithdrawn = false,
+        };
+        private readonly MatchParticipant _daniAsOtherMatchRunnerUp = new MatchParticipant
+        {
+            MatchId = OtherPlayersMatchId,
+            PlayerId = SamplePlayers.DaniId,
+            SeatNumber = SecondSeat,
+            FinalPosition = SecondPosition,
+            FinalScore = RunnerUpScore,
+            WasWithdrawn = false,
+        };
         private readonly RecordingMatchRecordRepository _recordRepository;
         private readonly HistoryService _historyService;
 

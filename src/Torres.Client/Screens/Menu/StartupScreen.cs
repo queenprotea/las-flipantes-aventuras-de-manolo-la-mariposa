@@ -93,6 +93,7 @@ namespace Torres.Client.Screens
             var failureNotice = new VerticalStackPanel
             {
                 Width = Metrics.NoticeWidth,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 Spacing = Metrics.FieldSpacing,
                 Margin = new Thickness(0, StatusSpacing, 0, 0),
                 Visible = false,

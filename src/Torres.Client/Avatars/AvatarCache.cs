@@ -294,8 +294,9 @@ namespace Torres.Client.Avatars
 
         private void FollowCacheWriting()
         {
-            bool hasFailed = (_folderPreparation.IsCompleted && !_folderPreparation.IsCompletedSuccessfully)
-                || (_cacheWriting.IsCompleted && !_cacheWriting.IsCompletedSuccessfully);
+            bool hasFolderPreparationFailed = _folderPreparation.IsCompleted && !_folderPreparation.IsCompletedSuccessfully;
+            bool hasCacheWritingFailed = _cacheWriting.IsCompleted && !_cacheWriting.IsCompletedSuccessfully;
+            bool hasFailed = hasFolderPreparationFailed || hasCacheWritingFailed;
             if (hasFailed)
             {
                 _isCacheWritable = false;

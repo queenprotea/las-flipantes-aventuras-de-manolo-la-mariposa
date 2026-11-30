@@ -27,7 +27,7 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_AfterTheRankingArrives_ShowsItsEntries()
         {
             var entries = new List<RankingEntry>();
-            _rankingConnection.GetGlobalRankingReply = Task.FromResult(new GlobalRankingResponse { Entries = entries });
+            _rankingConnection.GlobalRankingReply = Task.FromResult(new GlobalRankingResponse { Entries = entries });
 
             GlobalRankingOutcome? outcome = _rankingFlow.TakeOutcome();
 
@@ -37,7 +37,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Retry_AfterAFailure_AsksForTheRankingAgain()
         {
-            _rankingConnection.GetGlobalRankingReply = SampleClients.CreateFailedCallAsync<GlobalRankingResponse>();
+            _rankingConnection.GlobalRankingReply = SampleClients.CreateFailedCallAsync<GlobalRankingResponse>();
             _rankingFlow.TakeOutcome();
             _rankingFlow.Retry();
 

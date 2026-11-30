@@ -24,7 +24,6 @@ namespace Torres.Client.Screens
         private readonly VerticalStackPanel _roomsPlaceholder = new VerticalStackPanel { Spacing = Metrics.ListSpacing };
         private readonly NoticeBox _noticeBox = new NoticeBox();
 
-
         internal RoomsScreen(RoomsFlow roomsFlow)
             : base(TextKeys.Rooms.HeaderLabel, true)
         {

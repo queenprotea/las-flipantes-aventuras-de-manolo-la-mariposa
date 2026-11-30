@@ -23,7 +23,7 @@ namespace Torres.Client.Tests
 
         internal Task<CreateRoomResult> CreateRoomReply { get; set; } = Task.FromResult(new CreateRoomResult());
 
-        internal Task<RoomListResponse> GetRoomsReply { get; set; } = Task.FromResult(new RoomListResponse { Rooms = new List<RoomSummary>() });
+        internal Task<RoomListResponse> RoomsReply { get; set; } = Task.FromResult(new RoomListResponse { Rooms = new List<RoomSummary>() });
 
         internal Task<RoomListResponse> FindRoomReply { get; set; } = Task.FromResult(new RoomListResponse { Rooms = new List<RoomSummary>() });
 
@@ -35,15 +35,15 @@ namespace Torres.Client.Tests
 
         internal Task<SendChatMessageResult> SendChatMessageReply { get; set; } = Task.FromResult(default(SendChatMessageResult));
 
-        internal Task<ChatHistoryResponse> GetChatHistoryReply { get; set; } = Task.FromResult(new ChatHistoryResponse());
+        internal Task<ChatHistoryResponse> ChatHistoryReply { get; set; } = Task.FromResult(new ChatHistoryResponse());
 
         internal Task<ReportChatMessageResult> ReportChatMessageReply { get; set; } = Task.FromResult(default(ReportChatMessageResult));
 
-        internal Task<MatchHistoryResponse> GetMatchHistoryReply { get; set; } = Task.FromResult(new MatchHistoryResponse());
+        internal Task<MatchHistoryResponse> MatchHistoryReply { get; set; } = Task.FromResult(new MatchHistoryResponse());
 
-        internal Task<MatchDetailResponse> GetMatchDetailReply { get; set; } = Task.FromResult(new MatchDetailResponse());
+        internal Task<MatchDetailResponse> MatchDetailReply { get; set; } = Task.FromResult(new MatchDetailResponse());
 
-        internal Task<FriendshipListResponse> GetFriendshipListReply { get; set; } = Task.FromResult(new FriendshipListResponse());
+        internal Task<FriendshipListResponse> FriendshipListReply { get; set; } = Task.FromResult(new FriendshipListResponse());
 
         internal Task<PlayerSearchResponse> FindPlayerByUsernameReply { get; set; } = Task.FromResult(new PlayerSearchResponse());
 
@@ -55,9 +55,9 @@ namespace Torres.Client.Tests
 
         internal Task<FriendRemovalResult> RemoveFriendReply { get; set; } = Task.FromResult(default(FriendRemovalResult));
 
-        internal Task<PendingInvitationsResponse> GetPendingInvitationsReply { get; set; } = Task.FromResult(new PendingInvitationsResponse());
+        internal Task<PendingInvitationsResponse> PendingInvitationsReply { get; set; } = Task.FromResult(new PendingInvitationsResponse());
 
-        internal Task<RoomInviteesResponse> GetRoomInviteesReply { get; set; } = Task.FromResult(new RoomInviteesResponse());
+        internal Task<RoomInviteesResponse> RoomInviteesReply { get; set; } = Task.FromResult(new RoomInviteesResponse());
 
         internal Task<SendInvitationResult> SendInvitationReply { get; set; } = Task.FromResult(default(SendInvitationResult));
 
@@ -85,7 +85,7 @@ namespace Torres.Client.Tests
 
         internal Task<MatchActionResult> EndTurnReply { get; set; } = Task.FromResult(default(MatchActionResult));
 
-        internal Task<ProfileResponse> GetProfileReply { get; set; } = Task.FromResult(new ProfileResponse());
+        internal Task<ProfileResponse> ProfileReply { get; set; } = Task.FromResult(new ProfileResponse());
 
         internal Task<BeginAvatarUploadResult> BeginAvatarUploadReply { get; set; } = Task.FromResult(default(BeginAvatarUploadResult));
 
@@ -125,7 +125,7 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetRoomsAsync));
 
-            return GetRoomsReply;
+            return RoomsReply;
         }
 
         public Task<RoomListResponse> FindRoomAsync(string roomCode)
@@ -167,7 +167,7 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetChatHistoryAsync));
 
-            return GetChatHistoryReply;
+            return ChatHistoryReply;
         }
 
         public Task<ReportChatMessageResult> ReportChatMessageAsync(ChatMessage reportedMessage)
@@ -181,21 +181,21 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetMatchHistoryAsync));
 
-            return GetMatchHistoryReply;
+            return MatchHistoryReply;
         }
 
         public Task<MatchDetailResponse> GetMatchDetailAsync(int matchId)
         {
             CalledMethods.Add(nameof(GetMatchDetailAsync));
 
-            return GetMatchDetailReply;
+            return MatchDetailReply;
         }
 
         public Task<FriendshipListResponse> GetFriendshipListAsync()
         {
             CalledMethods.Add(nameof(GetFriendshipListAsync));
 
-            return GetFriendshipListReply;
+            return FriendshipListReply;
         }
 
         public Task<PlayerSearchResponse> FindPlayerByUsernameAsync(string username)
@@ -237,14 +237,14 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetPendingInvitationsAsync));
 
-            return GetPendingInvitationsReply;
+            return PendingInvitationsReply;
         }
 
         public Task<RoomInviteesResponse> GetRoomInviteesAsync()
         {
             CalledMethods.Add(nameof(GetRoomInviteesAsync));
 
-            return GetRoomInviteesReply;
+            return RoomInviteesReply;
         }
 
         public Task<SendInvitationResult> SendInvitationAsync(int targetPlayerId)
@@ -342,7 +342,7 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetProfileAsync));
 
-            return GetProfileReply;
+            return ProfileReply;
         }
 
         public Task<BeginAvatarUploadResult> BeginAvatarUploadAsync(PreparedAvatar preparedAvatar)

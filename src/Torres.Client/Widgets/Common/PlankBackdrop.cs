@@ -9,6 +9,8 @@ namespace Torres.Client.Widgets
 {
     internal sealed class PlankBackdrop : Widget
     {
+        private const int PlankColorCount = 2;
+
         internal PlankBackdrop()
         {
             HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -18,14 +20,14 @@ namespace Torres.Client.Widgets
         public override void InternalRender(RenderContext context)
         {
             Rectangle backdropBounds = ActualBounds;
-            context.FillRectangle(backdropBounds, Theme.TablePlank);
-            int firstSeamTop = backdropBounds.Top + MenuLayout.PlankPitch - MenuLayout.PlankSeamHeight;
-            for (var seamTop = firstSeamTop; seamTop < backdropBounds.Bottom; seamTop += MenuLayout.PlankPitch)
+            for (var plankTop = backdropBounds.Top; plankTop < backdropBounds.Bottom; plankTop += MenuLayout.PlankPitch)
             {
-                var seamBounds = new Rectangle(backdropBounds.Left, seamTop, backdropBounds.Width, MenuLayout.PlankSeamHeight);
-                var edgeBounds = new Rectangle(backdropBounds.Left, seamTop + MenuLayout.PlankSeamHeight, backdropBounds.Width, MenuLayout.PlankEdgeHeight);
+                bool isAlternatePlank = ((plankTop - backdropBounds.Top) / MenuLayout.PlankPitch % PlankColorCount) != 0;
+                Color plankColor = isAlternatePlank ? Theme.TablePlankAlt : Theme.TablePlank;
+                var plankBounds = new Rectangle(backdropBounds.Left, plankTop, backdropBounds.Width, MenuLayout.PlankPitch);
+                var seamBounds = new Rectangle(backdropBounds.Left, plankTop, backdropBounds.Width, MenuLayout.PlankSeamHeight);
+                context.FillRectangle(plankBounds, plankColor);
                 context.FillRectangle(seamBounds, Theme.TablePlankSeam);
-                context.FillRectangle(edgeBounds, Theme.TablePlankEdge);
             }
         }
     }

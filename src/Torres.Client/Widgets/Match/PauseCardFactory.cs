@@ -29,7 +29,7 @@ namespace Torres.Client.Widgets
         {
             var headerCell = new LocalizedLabel(textKey)
             {
-                Width = MatchLayout.PauseStatColumnWidth,
+                Width = MatchLayout.PauseStatisticColumnWidth,
                 Font = Fonts.Label,
                 TextColor = Theme.MutedInk,
                 TextAlign = TextHorizontalAlignment.Center,
@@ -38,19 +38,19 @@ namespace Torres.Client.Widgets
             return headerCell;
         }
 
-        internal static Label CreateStatCell(string cellText, Color textColor)
+        internal static Label CreateStatisticCell(string cellText, Color textColor)
         {
-            var statCell = new Label
+            var statisticCell = new Label
             {
                 Text = cellText,
-                Width = MatchLayout.PauseStatColumnWidth,
+                Width = MatchLayout.PauseStatisticColumnWidth,
                 Font = Fonts.Body,
                 TextColor = textColor,
                 TextAlign = TextHorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
 
-            return statCell;
+            return statisticCell;
         }
 
         internal Panel CreateCardLayer(Widget cardContent, int contentWidth)
@@ -145,7 +145,7 @@ namespace Torres.Client.Widgets
         {
             Panel totalCircle = PlayerBadges.CreateScoreCircle(_volumeTextures, score);
             totalCircle.HorizontalAlignment = HorizontalAlignment.Center;
-            var totalCell = new Panel { Width = MatchLayout.PauseStatColumnWidth };
+            var totalCell = new Panel { Width = MatchLayout.PauseStatisticColumnWidth };
             totalCell.Widgets.Add(totalCircle);
 
             return totalCell;

@@ -14,8 +14,8 @@ namespace Game.Persistence
 
         public DateTime ThresholdAt { get; set; }
 
-        public DateTime EffectiveFrom { get; set; }
+        public DateTime StartsAt { get; set; }
 
-        public DateTime? EffectiveUntil { get; set; }
+        public DateTime? EndsAt { get; set; }
     }
 }

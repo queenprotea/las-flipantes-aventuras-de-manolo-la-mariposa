@@ -26,12 +26,12 @@ namespace Game.Services
                 PlayerId = playerId,
                 IsPermanent = isPermanent,
                 ThresholdAt = thresholdAt,
-                EffectiveFrom = thresholdAt,
+                StartsAt = thresholdAt,
             };
             if (!isPermanent)
             {
                 newSanction.Level = (short)(previousSanctionCount + 1);
-                newSanction.EffectiveUntil = thresholdAt + _temporaryBanDurations[previousSanctionCount];
+                newSanction.EndsAt = thresholdAt + _temporaryBanDurations[previousSanctionCount];
             }
 
             return newSanction;

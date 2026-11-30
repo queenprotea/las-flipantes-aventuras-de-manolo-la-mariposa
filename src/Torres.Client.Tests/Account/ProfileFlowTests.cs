@@ -23,14 +23,20 @@ namespace Torres.Client.Tests
 
         public ProfileFlowTests()
         {
-            _playerSession.Start(new PlayerIdentity { PlayerId = SampleClients.AnaId, Username = SampleClients.AnaUsername, Email = SampleClients.AnaEmail });
+            var playerIdentity = new PlayerIdentity
+            {
+                PlayerId = SampleClients.AnaId,
+                Username = SampleClients.AnaUsername,
+                Email = SampleClients.AnaEmail,
+            };
+            _playerSession.Start(playerIdentity);
             _profileFlow = new ProfileFlow(_gameSessionConnection, _playerSession, new RecordingAvatarCache());
         }
 
         [Fact]
         public void Test_TakeOutcome_WithServerUnreachable_ShowsTheServerError()
         {
-            _gameSessionConnection.GetProfileReply = SampleClients.CreateFailedCallAsync<ProfileResponse>();
+            _gameSessionConnection.ProfileReply = SampleClients.CreateFailedCallAsync<ProfileResponse>();
             _profileFlow.Open();
             _profileFlow.Follow();
             _profileFlow.TakeOutcome();
@@ -76,7 +82,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_AfterTheProfileArrives_ShowsTheUsernameOfTheServer()
         {
-            _gameSessionConnection.GetProfileReply = Task.FromResult(new ProfileResponse { Username = ServerUsername, Email = SampleClients.AnaEmail });
+            var profileResponse = new ProfileResponse
+            {
+                Username = ServerUsername,
+                Email = SampleClients.AnaEmail,
+            };
+            _gameSessionConnection.ProfileReply = Task.FromResult(profileResponse);
             _profileFlow.Open();
             _profileFlow.Follow();
             _profileFlow.TakeOutcome();
@@ -89,7 +100,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Follow_AfterTheProfileArrives_RenamesTheSession()
         {
-            _gameSessionConnection.GetProfileReply = Task.FromResult(new ProfileResponse { Username = ServerUsername, Email = SampleClients.AnaEmail });
+            var profileResponse = new ProfileResponse
+            {
+                Username = ServerUsername,
+                Email = SampleClients.AnaEmail,
+            };
+            _gameSessionConnection.ProfileReply = Task.FromResult(profileResponse);
             _profileFlow.Open();
 
             _profileFlow.Follow();

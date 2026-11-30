@@ -83,7 +83,7 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_AfterTheListArrives_ShowsTheRooms()
         {
             var rooms = new List<RoomSummary>();
-            _gameSessionConnection.GetRoomsReply = Task.FromResult(new RoomListResponse { Rooms = rooms });
+            _gameSessionConnection.RoomsReply = Task.FromResult(new RoomListResponse { Rooms = rooms });
             _roomsFlow.RequestRooms();
 
             RoomsOutcome? outcome = _roomsFlow.TakeOutcome();
@@ -94,7 +94,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheListFails_ShowsTheServerError()
         {
-            _gameSessionConnection.GetRoomsReply = SampleClients.CreateFailedCallAsync<RoomListResponse>();
+            _gameSessionConnection.RoomsReply = SampleClients.CreateFailedCallAsync<RoomListResponse>();
             _roomsFlow.RequestRooms();
 
             RoomsOutcome? outcome = _roomsFlow.TakeOutcome();

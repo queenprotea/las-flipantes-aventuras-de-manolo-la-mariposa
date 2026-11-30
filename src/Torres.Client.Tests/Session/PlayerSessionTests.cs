@@ -16,10 +16,10 @@ namespace Torres.Client.Tests
         private const string NewUsername = "ana_g";
         private const string AvatarReference = "avatar-ana";
 
-        private static readonly DateTime _receivedAtUtc = new DateTime(2026, 11, 27, 12, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _stepEndsAtUtc = new DateTime(2026, 11, 27, 12, 1, 30, DateTimeKind.Utc);
-        private static readonly DateTime _lostAtUtc = new DateTime(2026, 11, 27, 12, 0, 10, DateTimeKind.Utc);
-        private static readonly DateTime _reconnectionEndsAtUtc = new DateTime(2026, 11, 27, 12, 1, 10, DateTimeKind.Utc);
+        private static readonly DateTime _receivedAt = new DateTime(2026, 11, 27, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _stepEndsAt = new DateTime(2026, 11, 27, 12, 1, 30, DateTimeKind.Utc);
+        private static readonly DateTime _lostAt = new DateTime(2026, 11, 27, 12, 0, 10, DateTimeKind.Utc);
+        private static readonly DateTime _reconnectionEndsAt = new DateTime(2026, 11, 27, 12, 1, 10, DateTimeKind.Utc);
         private static readonly TimeSpan _stepTimeLeft = TimeSpan.FromSeconds(90);
         private static readonly TimeSpan _reconnectionTime = TimeSpan.FromSeconds(60);
 
@@ -63,7 +63,12 @@ namespace Torres.Client.Tests
         public void Test_ApplyProfile_WithANewUsername_RenamesThePlayer()
         {
             var playerSession = new PlayerSession();
-            playerSession.Start(new PlayerIdentity { PlayerId = SampleClients.AnaId, Username = SampleClients.AnaUsername });
+            var playerIdentity = new PlayerIdentity
+            {
+                PlayerId = SampleClients.AnaId,
+                Username = SampleClients.AnaUsername,
+            };
+            playerSession.Start(playerIdentity);
 
             playerSession.ApplyProfile(NewUsername, AvatarReference);
 
@@ -113,7 +118,7 @@ namespace Torres.Client.Tests
 
             _playerSession.ApplyMatchChange(matchChange);
 
-            Assert.Equal(_stepEndsAtUtc, _playerSession.StepEndsAt);
+            Assert.Equal(_stepEndsAt, _playerSession.StepEndsAt);
         }
 
         [Fact]
@@ -142,9 +147,9 @@ namespace Torres.Client.Tests
         {
             _playerSession.ApplyMatchChange(CreateChange(MatchChangeKind.StateChanged, SampleClients.SeatNumberOne, _stepTimeLeft));
 
-            _playerSession.LoseConnection(_lostAtUtc);
+            _playerSession.LoseConnection(_lostAt);
 
-            Assert.Equal(_stepEndsAtUtc, _playerSession.ReconnectionEndsAt);
+            Assert.Equal(_stepEndsAt, _playerSession.ReconnectionEndsAt);
         }
 
         [Fact]
@@ -152,15 +157,15 @@ namespace Torres.Client.Tests
         {
             _playerSession.ApplyMatchChange(CreateChange(MatchChangeKind.StateChanged, SeatNumberTwo, _stepTimeLeft));
 
-            _playerSession.LoseConnection(_lostAtUtc);
+            _playerSession.LoseConnection(_lostAt);
 
-            Assert.Equal(_reconnectionEndsAtUtc, _playerSession.ReconnectionEndsAt);
+            Assert.Equal(_reconnectionEndsAt, _playerSession.ReconnectionEndsAt);
         }
 
         [Fact]
         public void Test_LoseConnection_OutsideAMatch_LeavesNoReconnectionEnd()
         {
-            _playerSession.LoseConnection(_lostAtUtc);
+            _playerSession.LoseConnection(_lostAt);
 
             Assert.Null(_playerSession.ReconnectionEndsAt);
         }
@@ -169,7 +174,7 @@ namespace Torres.Client.Tests
         public void Test_RecoverConnection_AfterLosingIt_ForgetsTheReconnectionEnd()
         {
             _playerSession.ApplyMatchChange(CreateChange(MatchChangeKind.StateChanged, SeatNumberTwo, _stepTimeLeft));
-            _playerSession.LoseConnection(_lostAtUtc);
+            _playerSession.LoseConnection(_lostAt);
 
             _playerSession.RecoverConnection();
 
@@ -227,7 +232,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_HasViewerReturned_WithTheViewerDisconnected_ReturnsFalse()
         {
-            MatchView matchView = CreateViewWithViewerSeat(MatchPhase.AwaitingPlayers, new MatchSeat { SeatNumber = SampleClients.SeatNumberOne, IsDisconnected = true });
+            var matchSeat = new MatchSeat
+            {
+                SeatNumber = SampleClients.SeatNumberOne,
+                IsDisconnected = true,
+            };
+            MatchView matchView = CreateViewWithViewerSeat(MatchPhase.AwaitingPlayers, matchSeat);
 
             bool hasReturned = PlayerSession.HasViewerReturned(matchView);
 
@@ -237,7 +247,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_IsViewerRetired_WithTheViewerRetired_ReturnsTrue()
         {
-            MatchView matchView = CreateViewWithViewerSeat(MatchPhase.PlayerTurn, new MatchSeat { SeatNumber = SampleClients.SeatNumberOne, IsRetired = true });
+            var matchSeat = new MatchSeat
+            {
+                SeatNumber = SampleClients.SeatNumberOne,
+                IsRetired = true,
+            };
+            MatchView matchView = CreateViewWithViewerSeat(MatchPhase.PlayerTurn, matchSeat);
 
             bool isRetired = PlayerSession.IsViewerRetired(matchView);
 
@@ -248,7 +263,7 @@ namespace Torres.Client.Tests
         public void Test_IsPlayingMatch_WithAFinishedMatch_ReturnsFalse()
         {
             MatchView matchView = CreateViewWithViewerSeat(MatchPhase.Finished, new MatchSeat { SeatNumber = SampleClients.SeatNumberOne });
-            _playerSession.ApplyMatchChange(new MatchChange(MatchChangeKind.StateChanged, matchView, _receivedAtUtc));
+            _playerSession.ApplyMatchChange(new MatchChange(MatchChangeKind.StateChanged, matchView, _receivedAt));
 
             bool isPlayingMatch = _playerSession.IsPlayingMatch;
 
@@ -266,7 +281,7 @@ namespace Torres.Client.Tests
                 StepTimeLeft = stepTimeLeft,
                 ReconnectionTime = _reconnectionTime,
             };
-            var matchChange = new MatchChange(changeKind, matchView, _receivedAtUtc);
+            var matchChange = new MatchChange(changeKind, matchView, _receivedAt);
 
             return matchChange;
         }

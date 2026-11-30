@@ -21,7 +21,7 @@ namespace Torres.Client.Flows
         private readonly PendingRequest<FriendRequestResponseResult> _responseRequest = new PendingRequest<FriendRequestResponseResult>();
         private readonly PendingRequest<FriendRemovalResult> _removalRequest = new PendingRequest<FriendRemovalResult>();
 
-        private TimeSpan _sinceFriendshipList;
+        private TimeSpan _sinceFriendshipRefresh;
         private bool _needsRender;
         private bool _hasFailed;
         private bool _showsSentRequests;
@@ -34,7 +34,7 @@ namespace Torres.Client.Flows
             _friendshipListRefreshPeriod = friendshipListRefreshPeriod;
         }
 
-        internal FriendshipListResponse FriendshipList { get; private set; } = CreateEmptyFriendshipList();
+        internal FriendshipListResponse Friendships { get; private set; } = CreateEmptyFriendshipList();
 
         internal PlayerSearchResponse? SearchResult => _playerSearch.Result;
 
@@ -48,7 +48,7 @@ namespace Torres.Client.Flows
         internal bool Open()
         {
             ForgetRequests();
-            FriendshipList = CreateEmptyFriendshipList();
+            Friendships = CreateEmptyFriendshipList();
             _playerSearch.Clear();
             bool canOpen = _playerSession.HasAccount && _gameSessionConnection.IsSessionOpen;
             if (canOpen)
@@ -61,8 +61,8 @@ namespace Torres.Client.Flows
 
         internal void Advance(TimeSpan elapsedTime)
         {
-            _sinceFriendshipList += elapsedTime;
-            bool isRefreshDue = (_sinceFriendshipList >= _friendshipListRefreshPeriod) && !_friendshipListRequest.IsWaiting;
+            _sinceFriendshipRefresh += elapsedTime;
+            bool isRefreshDue = (_sinceFriendshipRefresh >= _friendshipListRefreshPeriod) && !_friendshipListRequest.IsWaiting;
             if (isRefreshDue)
             {
                 StartFriendshipListRequest();
@@ -143,21 +143,21 @@ namespace Torres.Client.Flows
 
         private static FriendshipListResponse CreateEmptyFriendshipList()
         {
-            var emptyFriendshipList = new FriendshipListResponse
+            var emptyFriendships = new FriendshipListResponse
             {
                 Friends = new List<PlayerSummary>(),
                 ReceivedRequests = new List<PlayerSummary>(),
                 SentRequests = new List<PlayerSummary>(),
             };
 
-            return emptyFriendshipList;
+            return emptyFriendships;
         }
 
-        private static bool ShowsSameRows(FriendshipListResponse shownFriendshipList, FriendshipListResponse receivedFriendshipList)
+        private static bool ShowsSameRows(FriendshipListResponse shownFriendships, FriendshipListResponse receivedFriendships)
         {
-            bool showsSameRows = ShowsSameRows(shownFriendshipList.Friends, receivedFriendshipList.Friends)
-                && ShowsSameRows(shownFriendshipList.ReceivedRequests, receivedFriendshipList.ReceivedRequests)
-                && ShowsSameRows(shownFriendshipList.SentRequests, receivedFriendshipList.SentRequests);
+            bool showsSameRows = ShowsSameRows(shownFriendships.Friends, receivedFriendships.Friends)
+                && ShowsSameRows(shownFriendships.ReceivedRequests, receivedFriendships.ReceivedRequests)
+                && ShowsSameRows(shownFriendships.SentRequests, receivedFriendships.SentRequests);
 
             return showsSameRows;
         }
@@ -175,16 +175,16 @@ namespace Torres.Client.Flows
 
         private void FollowFriendshipListRequest()
         {
-            FinishedRequest<FriendshipListResponse>? finishedFriendshipList = _friendshipListRequest.TakeFinished();
-            if (finishedFriendshipList is null)
+            FinishedRequest<FriendshipListResponse>? finishedFriendshipRequest = _friendshipListRequest.TakeFinished();
+            if (finishedFriendshipRequest is null)
             {
                 return;
             }
 
-            if (finishedFriendshipList.IsSuccessful && (finishedFriendshipList.Reply is FriendshipListResponse receivedFriendshipList))
+            if (finishedFriendshipRequest.IsSuccessful && (finishedFriendshipRequest.Reply is FriendshipListResponse receivedFriendships))
             {
-                _needsRender |= !ShowsSameRows(FriendshipList, receivedFriendshipList);
-                FriendshipList = receivedFriendshipList;
+                _needsRender |= !ShowsSameRows(Friendships, receivedFriendships);
+                Friendships = receivedFriendships;
             }
             else
             {
@@ -234,6 +234,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case FriendRequestResult.AlreadyFriends:
+
                 case FriendRequestResult.RequestAlreadyPending:
                     _playerSearch.Repeat();
                     StartFriendshipListRequest();
@@ -295,7 +296,7 @@ namespace Torres.Client.Flows
 
         private void StartFriendshipListRequest()
         {
-            _sinceFriendshipList = TimeSpan.Zero;
+            _sinceFriendshipRefresh = TimeSpan.Zero;
             if (_gameSessionConnection.IsSessionOpen)
             {
                 _friendshipListRequest.Forget();

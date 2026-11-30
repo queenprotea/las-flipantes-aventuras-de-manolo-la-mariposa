@@ -15,7 +15,11 @@ namespace Torres.Client.Tests
 
         private static readonly BoardCell _boardCell = new BoardCell(CellRow, CellColumn);
 
-        private readonly MatchCell _matchCell = new MatchCell { Row = CellRow, Column = CellColumn };
+        private readonly MatchCell _matchCell = new MatchCell
+        {
+            Row = CellRow,
+            Column = CellColumn,
+        };
 
         [Fact]
         public void Test_ToBoardCell_OfAMatchCell_KeepsRowAndColumn()

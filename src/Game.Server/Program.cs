@@ -14,10 +14,9 @@ namespace Game.Server
     internal static class Program
     {
         private const string LogConfigurationFile = "log4net.config";
-        private const string HostLoggerName = "Game.Server.Host";
         private const string UnhandledFailureMessage = "An unexpected failure stopped the server.";
 
-        private static readonly ILog _hostLog = LogManager.GetLogger(typeof(ServerStatusService).Assembly, HostLoggerName);
+        private static readonly ILog _log = LogManager.GetLogger(typeof(Program));
 
         public static async Task Main(string[] args)
         {
@@ -26,12 +25,12 @@ namespace Game.Server
             AppDomain.CurrentDomain.UnhandledException += CurrentDomainOnUnhandledException;
             try
             {
-                var serverHost = new ServerHost(args, _hostLog);
+                var serverHost = new ServerHost(args);
                 await serverHost.RunAsync();
             }
             catch (Exception exception)
             {
-                _hostLog.Fatal(UnhandledFailureMessage, exception);
+                _log.Fatal(UnhandledFailureMessage, exception);
             }
         }
 
@@ -45,7 +44,7 @@ namespace Game.Server
         {
             if (e.ExceptionObject is Exception unhandledException)
             {
-                _hostLog.Fatal(UnhandledFailureMessage, unhandledException);
+                _log.Fatal(UnhandledFailureMessage, unhandledException);
             }
         }
     }

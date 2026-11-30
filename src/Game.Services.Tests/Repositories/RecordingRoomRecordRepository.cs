@@ -62,7 +62,7 @@ namespace Game.Services.Tests
             return creation;
         }
 
-        public Task CloseAsync(int roomId, DateTime closedAtUtc)
+        public Task CloseAsync(int roomId, DateTime closedAt)
         {
             lock (_recordLock)
             {
@@ -74,7 +74,7 @@ namespace Game.Services.Tests
             return closing;
         }
 
-        public Task<int> CloseAllOpenAsync(DateTime closedAtUtc)
+        public Task<int> CloseAllOpenAsync(DateTime closedAt)
         {
             Task<int> closing = Task.FromResult(NoRoomsClosed);
 

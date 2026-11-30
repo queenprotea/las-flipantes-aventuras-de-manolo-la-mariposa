@@ -52,13 +52,16 @@ namespace Torres.Client.Scene
                     FlowerParts.AddPart(meshBuilder, new PartPose(headCenter, _budScale, 0f, 0f), GardenPalette.AlliumBud);
                     FlowerParts.AddPart(meshBuilder, new PartPose(headCenter + new Vector3(0f, BudTipLift, 0f), _budTipScale, 0f, 0f), GardenPalette.AlliumBudTip);
                     break;
+
                 case FlowerPhase.Opening:
                     AddFlorets(meshBuilder, new BoundingSphere(headCenter, headRadius), flowerPhase);
                     FlowerParts.AddPart(meshBuilder, new PartPose(headCenter - new Vector3(0f, OpeningCupDrop, 0f), _openingCupScale, 0f, 0f), GardenPalette.AlliumBud);
                     break;
+
                 case FlowerPhase.FullBloom:
                     AddFlorets(meshBuilder, new BoundingSphere(headCenter, headRadius), flowerPhase);
                     break;
+
                 default:
                     throw new ArgumentOutOfRangeException(nameof(flowerLevel));
             }
@@ -80,7 +83,8 @@ namespace Torres.Client.Scene
                 float ringFraction = MathF.Sqrt((SphereTopFraction * SphereTopFraction) - (heightFraction * heightFraction));
                 Vector3 ringDirection = BoardGeometry.GetHeadingDirection(GoldenAngleDegrees * floretIndex);
                 Vector3 floretCenter = head.Center + (ringDirection * ringFraction * head.Radius) + new Vector3(0f, heightFraction * head.Radius, 0f);
-                Color floretColor = (floretIndex % FloretColorCycle) != 0 ? GardenPalette.AlliumFloret : GardenPalette.AlliumLightFloret;
+                bool isLightFloret = (floretIndex % FloretColorCycle) == 0;
+                Color floretColor = isLightFloret ? GardenPalette.AlliumLightFloret : GardenPalette.AlliumFloret;
                 FlowerParts.AddCoarsePart(meshBuilder, PartPose.CreateUpright(floretCenter, _floretScale), floretColor);
             }
         }

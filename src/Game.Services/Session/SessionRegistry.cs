@@ -1,6 +1,6 @@
 using System;
-using System.Globalization;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 
 using Game.Contracts;
@@ -134,7 +134,7 @@ namespace Game.Services
 
             if (absentSession is not null)
             {
-                _log.InfoFormat(SeatAbsentMessage, ownerId);
+                _log.InfoFormat(CultureInfo.InvariantCulture, SeatAbsentMessage, ownerId);
                 DeclareLost(absentSession);
             }
         }

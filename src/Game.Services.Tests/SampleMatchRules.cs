@@ -36,11 +36,31 @@ namespace Game.Services.Tests
 
         internal static IReadOnlyList<MatchCell> FiveFlowerCells { get; } = new MatchCell[]
         {
-            new MatchCell { Row = 1, Column = 1 },
-            new MatchCell { Row = 1, Column = 6 },
-            new MatchCell { Row = 3, Column = 3 },
-            new MatchCell { Row = 6, Column = 1 },
-            new MatchCell { Row = 6, Column = 6 },
+            new MatchCell
+            {
+                Row = 1,
+                Column = 1,
+            },
+            new MatchCell
+            {
+                Row = 1,
+                Column = 6,
+            },
+            new MatchCell
+            {
+                Row = 3,
+                Column = 3,
+            },
+            new MatchCell
+            {
+                Row = 6,
+                Column = 1,
+            },
+            new MatchCell
+            {
+                Row = 6,
+                Column = 6,
+            },
         };
 
         internal static IReadOnlyList<TurnLayout> TurnLayouts { get; } = _playerCounts.SelectMany(ListTurnLayoutsOf).ToList();
@@ -49,26 +69,75 @@ namespace Game.Services.Tests
 
         internal static IReadOnlyList<ActionCost> ActionCosts { get; } = new ActionCost[]
         {
-            new ActionCost { ActionCode = ActionCostCodes.CaterpillarPlacement, ActionPointCost = PlacementCost },
-            new ActionCost { ActionCode = ActionCostCodes.CaterpillarMovement, ActionPointCost = OnePoint },
-            new ActionCost { ActionCode = ActionCostCodes.LevelClimb, ActionPointCost = OnePoint },
-            new ActionCost { ActionCode = ActionCostCodes.FlowerLevelAddition, ActionPointCost = OnePoint },
-            new ActionCost { ActionCode = ActionCostCodes.CardDraw, ActionPointCost = OnePoint },
-            new ActionCost { ActionCode = ActionCostCodes.CardPlay, ActionPointCost = NoPoints },
+            new ActionCost
+            {
+                ActionCode = ActionCostCodes.CaterpillarPlacement,
+                ActionPointCost = PlacementCost,
+            },
+            new ActionCost
+            {
+                ActionCode = ActionCostCodes.CaterpillarMovement,
+                ActionPointCost = OnePoint,
+            },
+            new ActionCost
+            {
+                ActionCode = ActionCostCodes.LevelClimb,
+                ActionPointCost = OnePoint,
+            },
+            new ActionCost
+            {
+                ActionCode = ActionCostCodes.FlowerLevelAddition,
+                ActionPointCost = OnePoint,
+            },
+            new ActionCost
+            {
+                ActionCode = ActionCostCodes.CardDraw,
+                ActionPointCost = OnePoint,
+            },
+            new ActionCost
+            {
+                ActionCode = ActionCostCodes.CardPlay,
+                ActionPointCost = NoPoints,
+            },
         };
 
         private static IEnumerable<TurnLayout> ListTurnLayoutsOf(short playerCount)
         {
-            IEnumerable<TurnLayout> turnLayouts = _roundNumbers.Select(roundNumber => new TurnLayout { PlayerCount = playerCount, RoundNumber = roundNumber, TurnCount = OneTurnPerRound });
+            IEnumerable<TurnLayout> turnLayouts = _roundNumbers.Select(roundNumber => CreateTurnLayout(playerCount, roundNumber));
 
             return turnLayouts;
         }
 
         private static IEnumerable<BuildAllowance> ListBuildAllowancesOf(short playerCount)
         {
-            IEnumerable<BuildAllowance> buildAllowances = _roundNumbers.Select(roundNumber => new BuildAllowance { PlayerCount = playerCount, RoundNumber = roundNumber, TurnNumber = FirstTurn, BuildingCount = ThreeBuildings });
+            IEnumerable<BuildAllowance> buildAllowances = _roundNumbers.Select(roundNumber => CreateBuildAllowance(playerCount, roundNumber));
 
             return buildAllowances;
+        }
+
+        private static TurnLayout CreateTurnLayout(short playerCount, short roundNumber)
+        {
+            var turnLayout = new TurnLayout
+            {
+                PlayerCount = playerCount,
+                RoundNumber = roundNumber,
+                TurnCount = OneTurnPerRound,
+            };
+
+            return turnLayout;
+        }
+
+        private static BuildAllowance CreateBuildAllowance(short playerCount, short roundNumber)
+        {
+            var buildAllowance = new BuildAllowance
+            {
+                PlayerCount = playerCount,
+                RoundNumber = roundNumber,
+                TurnNumber = FirstTurn,
+                BuildingCount = ThreeBuildings,
+            };
+
+            return buildAllowance;
         }
     }
 }

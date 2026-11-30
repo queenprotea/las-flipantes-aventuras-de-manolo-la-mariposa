@@ -28,7 +28,12 @@ namespace Torres.Client.Tests
 
         internal static TimeSpan RefreshPeriod { get; } = TimeSpan.FromSeconds(5);
 
-        internal static PlayerIdentity Ana { get; } = new PlayerIdentity { PlayerId = AnaId, Username = AnaUsername, Email = AnaEmail };
+        internal static PlayerIdentity Ana { get; } = new PlayerIdentity
+        {
+            PlayerId = AnaId,
+            Username = AnaUsername,
+            Email = AnaEmail,
+        };
 
         internal static PlayerSession CreateSessionOfAna()
         {
@@ -40,7 +45,11 @@ namespace Torres.Client.Tests
 
         internal static Room CreateRoom()
         {
-            var room = new Room { RoomId = RoomId, Code = RoomCode };
+            var room = new Room
+            {
+                RoomId = RoomId,
+                Code = RoomCode,
+            };
 
             return room;
         }
@@ -61,7 +70,13 @@ namespace Torres.Client.Tests
 
         internal static MatchChange CreatePlacementChange()
         {
-            var placementView = new MatchView { Phase = MatchPhase.CaterpillarPlacement, ActiveSeatNumber = SeatNumberOne, ViewerSeatNumber = SeatNumberOne, RoomCode = RoomCode };
+            var placementView = new MatchView
+            {
+                Phase = MatchPhase.CaterpillarPlacement,
+                ActiveSeatNumber = SeatNumberOne,
+                ViewerSeatNumber = SeatNumberOne,
+                RoomCode = RoomCode,
+            };
             var placementChange = new MatchChange(MatchChangeKind.Started, placementView, DateTime.UtcNow);
 
             return placementChange;

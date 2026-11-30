@@ -24,8 +24,20 @@ namespace Game.Services.Tests
         [Fact]
         public async Task Test_GetGlobalRankingAsync_WithStoredRankings_ReturnsThemInTheStoredOrder()
         {
-            _rankingRepository.Rankings.Add(new PlayerRanking { PlayerId = SamplePlayers.AnaId, Username = SamplePlayers.AnaUsername, Wins = AnaWins });
-            _rankingRepository.Rankings.Add(new PlayerRanking { PlayerId = SamplePlayers.BetoId, Username = SamplePlayers.BetoUsername, Wins = BetoWins });
+            var anaRanking = new PlayerRanking
+            {
+                PlayerId = SamplePlayers.AnaId,
+                Username = SamplePlayers.AnaUsername,
+                Wins = AnaWins,
+            };
+            _rankingRepository.Rankings.Add(anaRanking);
+            var betoRanking = new PlayerRanking
+            {
+                PlayerId = SamplePlayers.BetoId,
+                Username = SamplePlayers.BetoUsername,
+                Wins = BetoWins,
+            };
+            _rankingRepository.Rankings.Add(betoRanking);
 
             GlobalRankingResponse ranking = await _rankingService.GetGlobalRankingAsync();
 
@@ -35,7 +47,13 @@ namespace Game.Services.Tests
         [Fact]
         public async Task Test_GetGlobalRankingAsync_WithStoredRankings_ReturnsTheWins()
         {
-            _rankingRepository.Rankings.Add(new PlayerRanking { PlayerId = SamplePlayers.AnaId, Username = SamplePlayers.AnaUsername, Wins = AnaWins });
+            var anaRanking = new PlayerRanking
+            {
+                PlayerId = SamplePlayers.AnaId,
+                Username = SamplePlayers.AnaUsername,
+                Wins = AnaWins,
+            };
+            _rankingRepository.Rankings.Add(anaRanking);
 
             GlobalRankingResponse ranking = await _rankingService.GetGlobalRankingAsync();
 

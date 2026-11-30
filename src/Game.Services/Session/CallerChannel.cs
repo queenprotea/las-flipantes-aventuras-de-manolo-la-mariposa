@@ -4,9 +4,6 @@ using Game.Contracts;
 
 namespace Game.Services
 {
-    /// <summary>
-    /// Reads the caller from the operation context of the current CoreWCF call.
-    /// </summary>
     public sealed class CallerChannel : ICallerChannel
     {
         public string? FindCallerSessionId()

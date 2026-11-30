@@ -133,7 +133,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<UpdateProfileResult> UpdateProfileAsync(string username, bool includesNewAvatar)
         {
-            PlayerSession callerSession = AccountOwnerGuard.RequireAccountSession(_sessionRegistry, _log, ProfileFeatureName);
+            PlayerSession callerSession = AccountOwnerGuard.RequireAccountSession(_sessionRegistry, ProfileFeatureName);
             int callerPlayerId = callerSession.Owner.OwnerId;
             string trimmedUsername = (username ?? string.Empty).Trim();
             UpdateProfileStatus? rejectionStatus = FindRejection(callerPlayerId, trimmedUsername);
@@ -155,7 +155,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<DeleteAccountResult> DeleteAccountAsync()
         {
-            PlayerSession callerSession = AccountOwnerGuard.RequireAccountSession(_sessionRegistry, _log, ProfileFeatureName);
+            PlayerSession callerSession = AccountOwnerGuard.RequireAccountSession(_sessionRegistry, ProfileFeatureName);
             int callerPlayerId = callerSession.Owner.OwnerId;
             DeleteAccountResult deletionResult = _roomService.HasMatchInProgress(callerPlayerId)
                 ? DeleteAccountResult.MatchInProgress
@@ -197,7 +197,7 @@ namespace Game.Services
 
         private int RequireCallerPlayerId()
         {
-            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, ProfileFeatureName).OwnerId;
+            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, ProfileFeatureName).OwnerId;
 
             return callerPlayerId;
         }

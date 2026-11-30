@@ -22,15 +22,15 @@ namespace Game.Services
 
         internal bool Admit(string emailAddress)
         {
-            DateTimeOffset requestTime = _timeProvider.GetUtcNow();
+            DateTimeOffset requestedAt = _timeProvider.GetUtcNow();
             bool isAdmitted;
             lock (_requestsLock)
             {
-                ForgetOldRequests(requestTime);
+                ForgetOldRequests(requestedAt);
                 isAdmitted = !_lastRequestTimesByEmail.ContainsKey(emailAddress);
                 if (isAdmitted)
                 {
-                    _lastRequestTimesByEmail[emailAddress] = requestTime;
+                    _lastRequestTimesByEmail[emailAddress] = requestedAt;
                 }
             }
 
@@ -45,10 +45,10 @@ namespace Game.Services
             }
         }
 
-        private void ForgetOldRequests(DateTimeOffset requestTime)
+        private void ForgetOldRequests(DateTimeOffset requestedAt)
         {
             List<string> oldEmails = _lastRequestTimesByEmail
-                .Where(lastRequestTime => requestTime - lastRequestTime.Value >= _requestInterval)
+                .Where(lastRequestTime => requestedAt - lastRequestTime.Value >= _requestInterval)
                 .Select(lastRequestTime => lastRequestTime.Key)
                 .ToList();
             foreach (string oldEmail in oldEmails)

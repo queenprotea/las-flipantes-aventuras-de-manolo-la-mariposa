@@ -45,18 +45,23 @@ namespace Torres.Client.Scene
                 case FlowerSpecies.Allium:
                     AlliumShapes.AddFlower(meshBuilder, cellCenter, plantedFlower.Level);
                     break;
+
                 case FlowerSpecies.Lavender:
                     LavenderShapes.AddFlower(meshBuilder, cellCenter, plantedFlower.Level);
                     break;
+
                 case FlowerSpecies.Protea:
                     ProteaShapes.AddFlower(meshBuilder, cellCenter, plantedFlower.Level);
                     break;
+
                 case FlowerSpecies.Coneflower:
                     ConeflowerShapes.AddFlower(meshBuilder, cellCenter, plantedFlower.Level);
                     break;
+
                 case FlowerSpecies.Narcissus:
                     NarcissusShapes.AddFlower(meshBuilder, cellCenter, plantedFlower.Level);
                     break;
+
                 default:
                     throw new ArgumentOutOfRangeException(nameof(plantedFlower));
             }

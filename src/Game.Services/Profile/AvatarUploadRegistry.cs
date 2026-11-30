@@ -1,6 +1,6 @@
 using System;
-using System.Globalization;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 
@@ -162,9 +162,9 @@ namespace Game.Services
 
         private DateTime ReadNow()
         {
-            DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+            DateTime readAt = _timeProvider.GetUtcNow().UtcDateTime;
 
-            return now;
+            return readAt;
         }
     }
 }

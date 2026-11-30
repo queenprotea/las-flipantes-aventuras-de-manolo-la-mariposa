@@ -48,7 +48,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithServerUnreachable_ReturnsNoPage()
         {
-            _gameSessionConnection.GetMatchHistoryReply = SampleClients.CreateFailedCallAsync<MatchHistoryResponse>();
+            _gameSessionConnection.MatchHistoryReply = SampleClients.CreateFailedCallAsync<MatchHistoryResponse>();
             _historyFlow.Open();
 
             HistoryOutcome? outcome = _historyFlow.TakeOutcome();
@@ -59,7 +59,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Retry_AfterAFailure_AsksForThePageAgain()
         {
-            _gameSessionConnection.GetMatchHistoryReply = SampleClients.CreateFailedCallAsync<MatchHistoryResponse>();
+            _gameSessionConnection.MatchHistoryReply = SampleClients.CreateFailedCallAsync<MatchHistoryResponse>();
             _historyFlow.Open();
             _historyFlow.TakeOutcome();
 

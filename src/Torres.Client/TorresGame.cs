@@ -368,7 +368,8 @@ namespace Torres.Client
 
         private void FollowMatchReturn()
         {
-            bool canReturn = _isMatchReturnPending && _playerSession.IsLoggedIn && !IsMatchScreen(_openScreen) && (_openScreen is not ScreenId.Login and not ScreenId.GuestAccess);
+            bool isOnReturnableScreen = !IsMatchScreen(_openScreen) && (_openScreen is not ScreenId.Login and not ScreenId.GuestAccess);
+            bool canReturn = _isMatchReturnPending && _playerSession.IsLoggedIn && isOnReturnableScreen;
             if (canReturn)
             {
                 _isMatchReturnPending = false;

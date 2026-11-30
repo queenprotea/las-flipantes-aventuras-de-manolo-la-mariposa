@@ -27,7 +27,13 @@ namespace Torres.Client.Tests
         {
             _registerFlow = new RegisterFlow(_accountConnection, _gameSessionConnection, new PlayerSession());
             _accountConnection.RequestRegistrationCodeReply = Task.FromResult(RegistrationResult.CodeSent);
-            _accountConnection.ConfirmRegistrationReply = Task.FromResult(new RegistrationConfirmationResult { Status = RegistrationConfirmationStatus.Created, Player = SampleClients.Ana, SessionToken = SampleClients.SessionToken });
+            var registrationConfirmationResult = new RegistrationConfirmationResult
+            {
+                Status = RegistrationConfirmationStatus.Created,
+                Player = SampleClients.Ana,
+                SessionToken = SampleClients.SessionToken,
+            };
+            _accountConnection.ConfirmRegistrationReply = Task.FromResult(registrationConfirmationResult);
             _gameSessionConnection.OpenReply = SampleClients.CreateOpenedSessionAsync();
         }
 

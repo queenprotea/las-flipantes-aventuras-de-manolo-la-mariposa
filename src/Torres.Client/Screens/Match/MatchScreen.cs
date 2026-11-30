@@ -461,11 +461,8 @@ namespace Torres.Client.Screens
 
         private bool IsShortcutToMove(MatchView matchView, BoardCell clickedCell)
         {
-            bool isShortcutToMove = (_actionMode == TurnActionMode.None)
-                && !_cardHand.IsChoosingCells
-                && !_matchFlow.IsActing
-                && MatchFlow.IsViewerPlaying(matchView)
-                && FindMoveOrigins(matchView).Contains(clickedCell);
+            bool isIdle = (_actionMode == TurnActionMode.None) && !_cardHand.IsChoosingCells && !_matchFlow.IsActing;
+            bool isShortcutToMove = isIdle && MatchFlow.IsViewerPlaying(matchView) && FindMoveOrigins(matchView).Contains(clickedCell);
 
             return isShortcutToMove;
         }

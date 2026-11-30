@@ -20,7 +20,12 @@ namespace Torres.Client.Tests
 
         public HistoryFlowPageTests()
         {
-            _gameSessionConnection.GetMatchHistoryReply = Task.FromResult(new MatchHistoryResponse { PageNumber = SecondPage, PageCount = ThreePages });
+            var matchHistoryResponse = new MatchHistoryResponse
+            {
+                PageNumber = SecondPage,
+                PageCount = ThreePages,
+            };
+            _gameSessionConnection.MatchHistoryReply = Task.FromResult(matchHistoryResponse);
             _historyFlow = new HistoryFlow(_gameSessionConnection, _playerSession);
         }
 

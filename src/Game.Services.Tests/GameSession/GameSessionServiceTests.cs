@@ -25,7 +25,11 @@ namespace Game.Services.Tests
 
         private readonly FakeTimeProvider _fakeTimeProvider = new FakeTimeProvider();
         private readonly CallerSessions _callerSessions = new CallerSessions();
-        private readonly MatchCell _boardCell = new MatchCell { Row = 0, Column = 0 };
+        private readonly MatchCell _boardCell = new MatchCell
+        {
+            Row = 0,
+            Column = 0,
+        };
         private readonly GameSessionService _gameSessionService;
 
         public GameSessionServiceTests()
@@ -60,17 +64,17 @@ namespace Game.Services.Tests
         [Fact]
         public void Test_GetRooms_WithoutRooms_ReturnsNoRooms()
         {
-            RoomListResponse roomList = _gameSessionService.GetRooms();
+            RoomListResponse roomResponse = _gameSessionService.GetRooms();
 
-            Assert.Empty(roomList.Rooms);
+            Assert.Empty(roomResponse.Rooms);
         }
 
         [Fact]
         public void Test_FindRoom_WithAnUnknownCode_ReturnsNoRooms()
         {
-            RoomListResponse roomList = _gameSessionService.FindRoom(UnknownRoomCode);
+            RoomListResponse roomResponse = _gameSessionService.FindRoom(UnknownRoomCode);
 
-            Assert.Empty(roomList.Rooms);
+            Assert.Empty(roomResponse.Rooms);
         }
 
         [Fact]

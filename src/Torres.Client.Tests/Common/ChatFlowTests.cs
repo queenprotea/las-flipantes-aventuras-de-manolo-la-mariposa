@@ -16,7 +16,14 @@ namespace Torres.Client.Tests
         private const int ReportedMessageId = 3;
         private const int BetoMemberId = 2;
 
-        private static readonly ChatMessage _betoMessage = new ChatMessage { RoomId = SampleClients.RoomId, MessageId = ReportedMessageId, SenderMemberId = BetoMemberId, SenderDisplayName = SampleClients.BetoUsername, Text = Greeting };
+        private static readonly ChatMessage _betoMessage = new ChatMessage
+        {
+            RoomId = SampleClients.RoomId,
+            MessageId = ReportedMessageId,
+            SenderMemberId = BetoMemberId,
+            SenderDisplayName = SampleClients.BetoUsername,
+            Text = Greeting,
+        };
 
         private readonly RecordingGameSessionConnection _gameSessionConnection = new RecordingGameSessionConnection();
         private readonly ChatFlow _chatFlow;

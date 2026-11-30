@@ -17,7 +17,11 @@ namespace Torres.Client.Tests
 
         private readonly RecordingGameSessionConnection _gameSessionConnection = new RecordingGameSessionConnection();
         private readonly PlayerSession _playerSession = SampleClients.CreateSessionOfAna();
-        private readonly RoomInvitation _invitation = new RoomInvitation { RoomId = SampleClients.RoomId, RoomCode = SampleClients.RoomCode };
+        private readonly RoomInvitation _invitation = new RoomInvitation
+        {
+            RoomId = SampleClients.RoomId,
+            RoomCode = SampleClients.RoomCode,
+        };
         private readonly InvitationsFlow _invitationsFlow;
 
         public InvitationsFlowAnswerTests()
@@ -59,7 +63,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_AfterTheInvitationsArrive_LoadsThem()
         {
-            _gameSessionConnection.GetPendingInvitationsReply = Task.FromResult(new PendingInvitationsResponse { Invitations = new List<RoomInvitation>() });
+            _gameSessionConnection.PendingInvitationsReply = Task.FromResult(new PendingInvitationsResponse { Invitations = new List<RoomInvitation>() });
             _invitationsFlow.Open();
 
             _invitationsFlow.TakeOutcome();
@@ -70,7 +74,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheInvitationsFail_ShowsTheServerError()
         {
-            _gameSessionConnection.GetPendingInvitationsReply = SampleClients.CreateFailedCallAsync<PendingInvitationsResponse>();
+            _gameSessionConnection.PendingInvitationsReply = SampleClients.CreateFailedCallAsync<PendingInvitationsResponse>();
             _invitationsFlow.Open();
 
             InvitationsOutcome? outcome = _invitationsFlow.TakeOutcome();

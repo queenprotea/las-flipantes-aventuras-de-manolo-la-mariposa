@@ -83,8 +83,14 @@ namespace Game.Services.Tests
         public async Task Test_StartMatchAsync_WithABannedMember_ReturnsPlayerBanned()
         {
             await PrepareRoomOfAnaAndBetoAsync();
-            DateTime nowUtc = _fakeTimeProvider.GetUtcNow().UtcDateTime;
-            _sanctionRepository.Sanctions.Add(new Sanction { PlayerId = SamplePlayers.BetoId, EffectiveFrom = nowUtc, EffectiveUntil = nowUtc + _temporaryBanLength });
+            DateTime banStartsAt = _fakeTimeProvider.GetUtcNow().UtcDateTime;
+            var sanction = new Sanction
+            {
+                PlayerId = SamplePlayers.BetoId,
+                StartsAt = banStartsAt,
+                EndsAt = banStartsAt + _temporaryBanLength,
+            };
+            _sanctionRepository.Sanctions.Add(sanction);
 
             StartMatchResult startResult = await _matchService.StartMatchAsync();
 

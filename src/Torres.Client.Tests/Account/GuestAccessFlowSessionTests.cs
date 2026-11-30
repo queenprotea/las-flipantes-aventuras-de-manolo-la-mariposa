@@ -22,7 +22,12 @@ namespace Torres.Client.Tests
 
         public GuestAccessFlowSessionTests()
         {
-            _accountConnection.EnterAsGuestReply = Task.FromResult(new GuestAccessResult { Status = GuestAccessStatus.Entered, SessionToken = SampleClients.SessionToken });
+            var guestAccessResult = new GuestAccessResult
+            {
+                Status = GuestAccessStatus.Entered,
+                SessionToken = SampleClients.SessionToken,
+            };
+            _accountConnection.EnterAsGuestReply = Task.FromResult(guestAccessResult);
             _gameSessionConnection.OpenReply = SampleClients.CreateOpenedSessionAsync();
             _guestAccessFlow = new GuestAccessFlow(_accountConnection, _gameSessionConnection, _playerSession);
         }
@@ -64,7 +69,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithAnOpenRoom_GoesToTheRoom()
         {
-            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentRoom = SampleClients.CreateRoom() });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentRoom = SampleClients.CreateRoom(),
+            };
+            _gameSessionConnection.OpenReply = Task.FromResult(openSessionResult);
             _guestAccessFlow.StartGuestAccess(SampleClients.GuestAlias);
 
             GuestAccessOutcome? outcome = _guestAccessFlow.TakeOutcome();
@@ -75,7 +85,16 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithTheAliasGivenByTheServer_UsesThatAlias()
         {
-            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, Identity = new SessionIdentity { DisplayName = GivenAlias, IsGuest = true } });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                Identity = new SessionIdentity
+                {
+                    DisplayName = GivenAlias,
+                    IsGuest = true,
+                },
+            };
+            _gameSessionConnection.OpenReply = Task.FromResult(openSessionResult);
             _guestAccessFlow.StartGuestAccess(SampleClients.GuestAlias);
 
             _guestAccessFlow.TakeOutcome();

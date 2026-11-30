@@ -22,17 +22,17 @@ namespace Game.Server
         private const string MetadataHostName = "localhost";
         private const string MetadataPublishedMessage = "Service metadata published on {0}";
 
+        private static readonly ILog _log = LogManager.GetLogger(typeof(ServerEndpoints));
+
         private readonly ServerSettings _serverSettings;
         private readonly SessionSettings _sessionSettings;
         private readonly Uri _metadataBaseAddress;
-        private readonly ILog _hostLog;
 
-        public ServerEndpoints(ServerSettings serverSettings, SessionSettings sessionSettings, ILog hostLog)
+        public ServerEndpoints(ServerSettings serverSettings, SessionSettings sessionSettings)
         {
             _serverSettings = serverSettings;
             _sessionSettings = sessionSettings;
             _metadataBaseAddress = new UriBuilder(Uri.UriSchemeHttp, MetadataHostName, serverSettings.MetadataHttpPort).Uri;
-            _hostLog = hostLog;
         }
 
         public void ConfigureHost(WebApplicationBuilder builder)
@@ -52,7 +52,7 @@ namespace Game.Server
             {
                 ServiceMetadataBehavior metadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
                 metadataBehavior.HttpGetEnabled = true;
-                _hostLog.InfoFormat(CultureInfo.InvariantCulture, MetadataPublishedMessage, _metadataBaseAddress);
+                _log.InfoFormat(CultureInfo.InvariantCulture, MetadataPublishedMessage, _metadataBaseAddress);
             }
 
             app.UseServiceModel(AddEndpoints);

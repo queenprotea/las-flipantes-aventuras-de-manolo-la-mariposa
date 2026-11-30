@@ -21,13 +21,28 @@ namespace Torres.Client.Tests
         private const string BlankUsername = "   ";
 
         private readonly RecordingGameSessionConnection _gameSessionConnection = new RecordingGameSessionConnection();
-        private readonly PlayerSummary _beto = new PlayerSummary { PlayerId = SampleClients.BetoId, Username = SampleClients.BetoUsername };
+        private readonly PlayerSummary _beto = new PlayerSummary
+        {
+            PlayerId = SampleClients.BetoId,
+            Username = SampleClients.BetoUsername,
+        };
         private readonly FriendsFlow _friendsFlow;
 
         public FriendsFlowRequestTests()
         {
-            _gameSessionConnection.GetFriendshipListReply = Task.FromResult(new FriendshipListResponse { Friends = new List<PlayerSummary> { _beto }, ReceivedRequests = new List<PlayerSummary>(), SentRequests = new List<PlayerSummary>() });
-            _gameSessionConnection.FindPlayerByUsernameReply = Task.FromResult(new PlayerSearchResponse { Status = PlayerSearchStatus.Found, Player = _beto });
+            var friendshipListResponse = new FriendshipListResponse
+            {
+                Friends = new List<PlayerSummary> { _beto },
+                ReceivedRequests = new List<PlayerSummary>(),
+                SentRequests = new List<PlayerSummary>(),
+            };
+            _gameSessionConnection.FriendshipListReply = Task.FromResult(friendshipListResponse);
+            var playerSearchResponse = new PlayerSearchResponse
+            {
+                Status = PlayerSearchStatus.Found,
+                Player = _beto,
+            };
+            _gameSessionConnection.FindPlayerByUsernameReply = Task.FromResult(playerSearchResponse);
             _friendsFlow = new FriendsFlow(_gameSessionConnection, SampleClients.CreateSessionOfAna(), SampleClients.RefreshPeriod);
         }
 
@@ -68,7 +83,7 @@ namespace Torres.Client.Tests
 
             _friendsFlow.TakeOutcome();
 
-            IEnumerable<int> friendIds = _friendsFlow.FriendshipList.Friends.Select(friend => friend.PlayerId);
+            IEnumerable<int> friendIds = _friendsFlow.Friendships.Friends.Select(friend => friend.PlayerId);
             Assert.Equal(new int[] { SampleClients.BetoId }, friendIds);
         }
 
@@ -86,7 +101,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheFriendsFail_ReportsTheFailure()
         {
-            _gameSessionConnection.GetFriendshipListReply = SampleClients.CreateFailedCallAsync<FriendshipListResponse>();
+            _gameSessionConnection.FriendshipListReply = SampleClients.CreateFailedCallAsync<FriendshipListResponse>();
             _friendsFlow.Open();
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();

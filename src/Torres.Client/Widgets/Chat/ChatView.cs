@@ -17,7 +17,7 @@ namespace Torres.Client.Widgets
     internal sealed class ChatView
     {
         private readonly NoticeBox _noticeBox = new NoticeBox();
-        private readonly VerticalStackPanel _messageList = new VerticalStackPanel { Spacing = Metrics.ChatSpacing };
+        private readonly VerticalStackPanel _messageRows = new VerticalStackPanel { Spacing = Metrics.ChatSpacing };
         private readonly ScrollViewer _messageScroller;
         private readonly LimitedTextBox _inputBox = new LimitedTextBox(0);
         private readonly LocalizedLabel _inputHint = new LocalizedLabel(TextKeys.Chat.InputPlaceholder);
@@ -36,10 +36,10 @@ namespace Torres.Client.Widgets
 
         internal ChatView(int panelWidth)
         {
-            _messageList.Width = panelWidth - Metrics.ChatPadding.Left - Metrics.ChatPadding.Right - Metrics.ChatScrollbarAllowance;
+            _messageRows.Width = panelWidth - Metrics.ChatPadding.Left - Metrics.ChatPadding.Right - Metrics.ChatScrollbarAllowance;
             _messageScroller = new ScrollViewer
             {
-                Content = _messageList,
+                Content = _messageRows,
                 ShowVerticalScrollBar = true,
                 ShowHorizontalScrollBar = false,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -90,10 +90,10 @@ namespace Torres.Client.Widgets
 
         internal void ShowMessages(IReadOnlyList<ChatMessage> messages, HashSet<int> reportableMessageIds)
         {
-            _messageList.Widgets.Clear();
+            _messageRows.Widgets.Clear();
             if (messages.Count == 0)
             {
-                _messageList.Widgets.Add(new LocalizedLabel(TextKeys.Chat.NoMessages)
+                _messageRows.Widgets.Add(new LocalizedLabel(TextKeys.Chat.NoMessages)
                 {
                     Font = Fonts.Small,
                     TextColor = Theme.MutedInk,
@@ -103,7 +103,7 @@ namespace Torres.Client.Widgets
 
             foreach (ChatMessage message in messages)
             {
-                _messageList.Widgets.Add(BuildMessageRow(message, reportableMessageIds.Contains(message.MessageId)));
+                _messageRows.Widgets.Add(BuildMessageRow(message, reportableMessageIds.Contains(message.MessageId)));
             }
 
             _isScrollToEndPending = true;

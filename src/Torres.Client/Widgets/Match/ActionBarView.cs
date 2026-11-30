@@ -14,7 +14,6 @@ namespace Torres.Client.Widgets
 {
     internal sealed class ActionBarView
     {
-
         private readonly FigureIcons _figureIcons;
         private readonly VolumeTextures _volumeTextures;
         private readonly Image _caterpillarIcon;

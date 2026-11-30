@@ -119,7 +119,11 @@ namespace Torres.Client.Tests
 
         private static ChatMessage CreateMessage(int roomId, int messageId)
         {
-            var message = new ChatMessage { RoomId = roomId, MessageId = messageId };
+            var message = new ChatMessage
+            {
+                RoomId = roomId,
+                MessageId = messageId,
+            };
 
             return message;
         }

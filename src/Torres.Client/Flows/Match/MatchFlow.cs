@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using Game.Contracts;
 
@@ -11,6 +12,31 @@ namespace Torres.Client.Flows
 {
     internal sealed class MatchFlow
     {
+        private static readonly Dictionary<MatchActionResult, string> _rejectionKeysByResult = new Dictionary<MatchActionResult, string>
+        {
+            [MatchActionResult.NotYourTurn] = TextKeys.Match.NotYourTurnNotice,
+            [MatchActionResult.WrongPhase] = TextKeys.Match.NotYourTurnNotice,
+            [MatchActionResult.TimeExpired] = TextKeys.Match.TimeExpiredNotice,
+            [MatchActionResult.NotEnoughActionPoints] = TextKeys.Match.NotEnoughPointsNotice,
+            [MatchActionResult.NoCaterpillarsLeft] = TextKeys.Match.NoCaterpillarsLeftNotice,
+            [MatchActionResult.NotAFlower] = TextKeys.Match.NotAFlowerNotice,
+            [MatchActionResult.OutsideBoard] = TextKeys.Match.NotAFlowerNotice,
+            [MatchActionResult.CellOccupied] = TextKeys.Match.CellOccupiedNotice,
+            [MatchActionResult.NotYourCaterpillar] = TextKeys.Match.NotYourCaterpillarNotice,
+            [MatchActionResult.NotNeighborCell] = TextKeys.Match.NotNeighborNotice,
+            [MatchActionResult.ClimbTooHigh] = TextKeys.Match.ClimbTooHighNotice,
+            [MatchActionResult.FlowerAtMaximumLevel] = TextKeys.Match.FlowerAtMaximumNotice,
+            [MatchActionResult.NoBuildsLeft] = TextKeys.Match.NoBuildsLeftNotice,
+            [MatchActionResult.NotNextToPlanter] = TextKeys.Match.NotNextToPlanterNotice,
+            [MatchActionResult.JoinsPlanters] = TextKeys.Match.JoinsPlantersNotice,
+            [MatchActionResult.DeckEmpty] = TextKeys.Match.DeckEmptyNotice,
+            [MatchActionResult.CardNotInHand] = TextKeys.Match.CardNotInHandNotice,
+            [MatchActionResult.PointsCardAlreadyUsed] = TextKeys.Match.PointsCardUsedNotice,
+            [MatchActionResult.WrongCardTarget] = TextKeys.Match.WrongCardTargetNotice,
+            [MatchActionResult.NotInMatch] = TextKeys.Common.ServerErrorTitle,
+            [MatchActionResult.NotIdentified] = TextKeys.Common.ServerErrorTitle,
+        };
+
         private readonly IGameSessionConnection _gameSessionConnection;
         private readonly PlayerSession _playerSession;
         private readonly PendingRequest<MatchActionResult> _actionRequest = new PendingRequest<MatchActionResult>();
@@ -127,29 +153,10 @@ namespace Torres.Client.Flows
 
         private static string ToRejectionKey(MatchActionResult actionRejection)
         {
-            string rejectionKey = actionRejection switch
+            if (!_rejectionKeysByResult.TryGetValue(actionRejection, out string? rejectionKey))
             {
-                MatchActionResult.NotYourTurn or MatchActionResult.WrongPhase => TextKeys.Match.NotYourTurnNotice,
-                MatchActionResult.TimeExpired => TextKeys.Match.TimeExpiredNotice,
-                MatchActionResult.NotEnoughActionPoints => TextKeys.Match.NotEnoughPointsNotice,
-                MatchActionResult.NoCaterpillarsLeft => TextKeys.Match.NoCaterpillarsLeftNotice,
-                MatchActionResult.NotAFlower or MatchActionResult.OutsideBoard => TextKeys.Match.NotAFlowerNotice,
-                MatchActionResult.CellOccupied => TextKeys.Match.CellOccupiedNotice,
-                MatchActionResult.NotYourCaterpillar => TextKeys.Match.NotYourCaterpillarNotice,
-                MatchActionResult.NotNeighborCell => TextKeys.Match.NotNeighborNotice,
-                MatchActionResult.ClimbTooHigh => TextKeys.Match.ClimbTooHighNotice,
-                MatchActionResult.FlowerAtMaximumLevel => TextKeys.Match.FlowerAtMaximumNotice,
-                MatchActionResult.NoBuildsLeft => TextKeys.Match.NoBuildsLeftNotice,
-                MatchActionResult.NotNextToPlanter => TextKeys.Match.NotNextToPlanterNotice,
-                MatchActionResult.JoinsPlanters => TextKeys.Match.JoinsPlantersNotice,
-                MatchActionResult.DeckEmpty => TextKeys.Match.DeckEmptyNotice,
-                MatchActionResult.CardNotInHand => TextKeys.Match.CardNotInHandNotice,
-                MatchActionResult.PointsCardAlreadyUsed => TextKeys.Match.PointsCardUsedNotice,
-                MatchActionResult.WrongCardTarget => TextKeys.Match.WrongCardTargetNotice,
-                MatchActionResult.NotInMatch or MatchActionResult.NotIdentified => TextKeys.Common.ServerErrorTitle,
-                MatchActionResult.Applied => throw new ArgumentOutOfRangeException(nameof(actionRejection)),
-                _ => throw new ArgumentOutOfRangeException(nameof(actionRejection)),
-            };
+                throw new ArgumentOutOfRangeException(nameof(actionRejection));
+            }
 
             return rejectionKey;
         }

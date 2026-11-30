@@ -21,7 +21,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_AfterCreatingTheRoom_GoesToTheRoom()
         {
-            _gameSessionConnection.CreateRoomReply = Task.FromResult(new CreateRoomResult { Status = CreateRoomStatus.Created, Room = SampleClients.CreateRoom() });
+            var createRoomResult = new CreateRoomResult
+            {
+                Status = CreateRoomStatus.Created,
+                Room = SampleClients.CreateRoom(),
+            };
+            _gameSessionConnection.CreateRoomReply = Task.FromResult(createRoomResult);
             _createRoomFlow.StartCreation(true);
 
             ScreenOutcome? outcome = _createRoomFlow.TakeOutcome();

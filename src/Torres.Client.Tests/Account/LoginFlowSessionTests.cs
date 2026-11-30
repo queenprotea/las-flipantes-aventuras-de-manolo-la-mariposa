@@ -23,7 +23,13 @@ namespace Torres.Client.Tests
 
         public LoginFlowSessionTests()
         {
-            _accountConnection.LoginReply = Task.FromResult(new LoginResult { Status = LoginStatus.LoggedIn, Player = SampleClients.Ana, SessionToken = SampleClients.SessionToken });
+            var loginResult = new LoginResult
+            {
+                Status = LoginStatus.LoggedIn,
+                Player = SampleClients.Ana,
+                SessionToken = SampleClients.SessionToken,
+            };
+            _accountConnection.LoginReply = Task.FromResult(loginResult);
             _gameSessionConnection.OpenReply = SampleClients.CreateOpenedSessionAsync();
             _loginFlow = new LoginFlow(_accountConnection, _gameSessionConnection, _playerSession);
         }
@@ -31,7 +37,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheLoginComesWithoutToken_ShowsTheServerError()
         {
-            _accountConnection.LoginReply = Task.FromResult(new LoginResult { Status = LoginStatus.LoggedIn, Player = SampleClients.Ana });
+            var loginResult = new LoginResult
+            {
+                Status = LoginStatus.LoggedIn,
+                Player = SampleClients.Ana,
+            };
+            _accountConnection.LoginReply = Task.FromResult(loginResult);
             _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
 
             LoginOutcome? outcome = _loginFlow.TakeOutcome();
@@ -96,7 +107,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithAnOpenRoom_GoesToTheRoom()
         {
-            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentRoom = SampleClients.CreateRoom() });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentRoom = SampleClients.CreateRoom(),
+            };
+            _gameSessionConnection.OpenReply = Task.FromResult(openSessionResult);
             _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
 
             LoginOutcome? outcome = _loginFlow.TakeOutcome();
@@ -108,7 +124,12 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_WithAnOpenRoom_EntersTheRoom()
         {
             Room room = SampleClients.CreateRoom();
-            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentRoom = room });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentRoom = room,
+            };
+            _gameSessionConnection.OpenReply = Task.FromResult(openSessionResult);
             _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
 
             _loginFlow.TakeOutcome();
@@ -119,7 +140,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithAMatchWithoutRoom_RemembersTheRoomCode()
         {
-            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode } });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode },
+            };
+            _gameSessionConnection.OpenReply = Task.FromResult(openSessionResult);
             _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
 
             _loginFlow.TakeOutcome();

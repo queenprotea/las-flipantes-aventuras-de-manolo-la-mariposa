@@ -5,7 +5,7 @@ namespace Game.Persistence
 {
     public interface ISanctionRepository
     {
-        Task<Sanction?> FindInForceAsync(int playerId, DateTime nowUtc);
+        Task<Sanction?> FindInForceAsync(int playerId, DateTime checkedAt);
 
         Task<bool> HasPermanentAsync(int playerId);
 

@@ -16,12 +16,12 @@ namespace Game.Services.Tests
             throw new NpgsqlException(FailureMessage);
         }
 
-        public Task CloseAsync(int roomId, DateTime closedAtUtc)
+        public Task CloseAsync(int roomId, DateTime closedAt)
         {
             throw new NpgsqlException(FailureMessage);
         }
 
-        public Task<int> CloseAllOpenAsync(DateTime closedAtUtc)
+        public Task<int> CloseAllOpenAsync(DateTime closedAt)
         {
             throw new NpgsqlException(FailureMessage);
         }

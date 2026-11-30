@@ -61,7 +61,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<PendingInvitationsResponse> GetPendingInvitationsAsync()
         {
-            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, InvitationsFeatureName).OwnerId;
+            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, InvitationsFeatureName).OwnerId;
             PendingInvitationsResponse pendingInvitations;
             try
             {
@@ -80,7 +80,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<RoomInviteesResponse> GetRoomInviteesAsync()
         {
-            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, InvitationsFeatureName).OwnerId;
+            int callerPlayerId = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, InvitationsFeatureName).OwnerId;
             LiveRoom? room = _roomRegistry.FindRoomOf(callerPlayerId);
             var invitees = new RoomInviteesResponse();
             if (room is null)
@@ -105,7 +105,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<SendInvitationResult> SendInvitationAsync(int targetPlayerId)
         {
-            SessionOwner inviter = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, InvitationsFeatureName);
+            SessionOwner inviter = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, InvitationsFeatureName);
             LiveRoom? room = _roomRegistry.FindRoomOf(inviter.OwnerId);
             SendInvitationResult sendResult = SendInvitationResult.NotInRoom;
             if (room is not null)
@@ -120,7 +120,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<SendInvitationResult> SendInvitationByEmailAsync(int targetPlayerId)
         {
-            SessionOwner inviter = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, InvitationsFeatureName);
+            SessionOwner inviter = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, InvitationsFeatureName);
             LiveRoom? room = _roomRegistry.FindRoomOf(inviter.OwnerId);
             if (room is null)
             {
@@ -141,7 +141,7 @@ namespace Game.Services
         /// <inheritdoc/>
         public async Task<RespondInvitationResult> RespondInvitationAsync(int roomId, bool accept)
         {
-            SessionOwner invitee = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, InvitationsFeatureName);
+            SessionOwner invitee = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, InvitationsFeatureName);
             var answer = new RespondInvitationResult { Status = RespondInvitationStatus.InvitationNoLongerExists };
             if (roomId <= 0)
             {
@@ -176,13 +176,11 @@ namespace Game.Services
             List<Player> inviters = await _playerRepository.ListByIdsAsync(inviterIds);
             Dictionary<int, Player> invitersByPlayerId = inviters.ToDictionary(inviter => inviter.PlayerId);
 
-            var pendingInvitations = new PendingInvitationsResponse
-            {
-                Invitations = openInvitations
-                    .Where(openInvitation => invitersByPlayerId.ContainsKey(openInvitation.InviterPlayerId))
-                    .Select(openInvitation => ToRoomInvitation(openInvitation, roomCodesByRoomId[openInvitation.RoomId], invitersByPlayerId[openInvitation.InviterPlayerId]))
-                    .ToList(),
-            };
+            List<RoomInvitation> invitations = openInvitations
+                .Where(openInvitation => invitersByPlayerId.ContainsKey(openInvitation.InviterPlayerId))
+                .Select(openInvitation => ToRoomInvitation(openInvitation, roomCodesByRoomId[openInvitation.RoomId], invitersByPlayerId[openInvitation.InviterPlayerId]))
+                .ToList();
+            var pendingInvitations = new PendingInvitationsResponse { Invitations = invitations };
 
             return pendingInvitations;
         }

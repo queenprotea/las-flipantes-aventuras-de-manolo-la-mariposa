@@ -58,7 +58,7 @@ namespace Game.Services.Tests
             return creation;
         }
 
-        public Task FinishAsync(int matchId, string endReason, DateTime finishedAtUtc)
+        public Task FinishAsync(int matchId, string endReason, DateTime finishedAt)
         {
             Task finishing = Task.CompletedTask;
 
@@ -92,7 +92,8 @@ namespace Game.Services.Tests
 
         public Task<int> DeleteFinishedWithoutParticipantsAsync(IReadOnlyCollection<int> matchIds)
         {
-            int deletedCount = FinishedMatches.RemoveAll(match => matchIds.Contains(match.MatchId) && !_participantRepository.Participants.Exists(participant => participant.MatchId == match.MatchId));
+            HashSet<int> participatedMatchIds = _participantRepository.Participants.Select(participant => participant.MatchId).ToHashSet();
+            int deletedCount = FinishedMatches.RemoveAll(match => matchIds.Contains(match.MatchId) && !participatedMatchIds.Contains(match.MatchId));
             Task<int> deletion = Task.FromResult(deletedCount);
 
             return deletion;

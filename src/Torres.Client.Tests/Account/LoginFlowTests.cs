@@ -21,7 +21,13 @@ namespace Torres.Client.Tests
         public LoginFlowTests()
         {
             _loginFlow = new LoginFlow(_accountConnection, _gameSessionConnection, new PlayerSession());
-            _accountConnection.LoginReply = Task.FromResult(new LoginResult { Status = LoginStatus.LoggedIn, Player = SampleClients.Ana, SessionToken = SampleClients.SessionToken });
+            var loginResult = new LoginResult
+            {
+                Status = LoginStatus.LoggedIn,
+                Player = SampleClients.Ana,
+                SessionToken = SampleClients.SessionToken,
+            };
+            _accountConnection.LoginReply = Task.FromResult(loginResult);
             _gameSessionConnection.OpenReply = SampleClients.CreateOpenedSessionAsync();
         }
 
@@ -87,8 +93,17 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WithAMatchAwaitingPlayers_GoesToTheMatchInProgress()
         {
-            var awaitingMatch = new MatchSeating { RoomCode = SampleClients.RoomCode, IsAwaitingPlayers = true };
-            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentMatch = awaitingMatch });
+            var awaitingMatch = new MatchSeating
+            {
+                RoomCode = SampleClients.RoomCode,
+                IsAwaitingPlayers = true,
+            };
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentMatch = awaitingMatch,
+            };
+            _gameSessionConnection.OpenReply = Task.FromResult(openSessionResult);
             _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
 
             LoginOutcome? outcome = _loginFlow.TakeOutcome();

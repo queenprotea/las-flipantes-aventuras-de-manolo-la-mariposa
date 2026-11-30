@@ -61,11 +61,11 @@ namespace Torres.Client.UI
         internal static Color SeatRed { get; } = new Color(0xE8, 0x74, 0x6B);
         internal static Color SeatYellow { get; } = new Color(0xE8, 0xC1, 0x3E);
 
-        internal static Color TablePlank { get; } = new Color(0xD9, 0xBD, 0x93);
-        internal static Color TablePlankSeam { get; } = new Color(0xC4, 0xA3, 0x75);
-        internal static Color TablePlankEdge { get; } = new Color(0xD2, 0xB4, 0x86);
-        internal static Color FreeSeat { get; } = new Color(0xEC, 0xDE, 0xC9);
-        internal static Color FreeSeatLine { get; } = new Color(0xC4, 0xA3, 0x75);
+        internal static Color TablePlank { get; } = new Color(0xF7, 0xEB, 0xD6);
+        internal static Color TablePlankAlt { get; } = new Color(0xEF, 0xE1, 0xC9);
+        internal static Color TablePlankSeam { get; } = new Color(0xDE, 0xD3, 0xBE);
+        internal static Color FreeSeat { get; } = new Color(0xFB, 0xF5, 0xEA);
+        internal static Color FreeSeatLine { get; } = new Color(0xD8, 0xBE, 0x91);
         internal static Color BoardFrameTop { get; } = new Color(0xE9, 0xD1, 0xA6);
         internal static Color BoardFrame { get; } = new Color(0xDF, 0xC2, 0x92);
         internal static Color BoardFrameLine { get; } = new Color(0xC2, 0x9E, 0x6C);

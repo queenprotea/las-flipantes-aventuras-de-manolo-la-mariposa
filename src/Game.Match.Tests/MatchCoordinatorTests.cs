@@ -715,7 +715,11 @@ namespace Game.Match.Tests
         public async Task Test_MoveCaterpillar_ToGroundNeighbor_ReturnsApplied()
         {
             await StartPlayedOpeningAsync(SampleMatches.Rules);
-            var move = new MatchMove { Origin = SampleMatches.NorthWestFlower, Destination = SampleMatches.SouthOfNorthWest };
+            var move = new MatchMove
+            {
+                Origin = SampleMatches.NorthWestFlower,
+                Destination = SampleMatches.SouthOfNorthWest,
+            };
 
             MatchActionResult actionResult = _coordinator.MoveCaterpillar(SampleMatches.Ana.EntrantId, move);
 

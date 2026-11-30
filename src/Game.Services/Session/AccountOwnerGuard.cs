@@ -12,9 +12,11 @@ namespace Game.Services
         private const string GuestNotAllowedMessage = "Guests cannot use {0}.";
         private const string GuestRejectedMessage = "Guest {0} tried to use {1} and was rejected.";
 
-        internal static SessionOwner RequireAccountOwner(SessionRegistry sessionRegistry, ILog featureLog, string featureName)
+        private static readonly ILog _log = LogManager.GetLogger(typeof(AccountOwnerGuard));
+
+        internal static SessionOwner RequireAccountOwner(SessionRegistry sessionRegistry, string featureName)
         {
-            SessionOwner accountOwner = RequireAccountSession(sessionRegistry, featureLog, featureName).Owner;
+            SessionOwner accountOwner = RequireAccountSession(sessionRegistry, featureName).Owner;
 
             return accountOwner;
         }
@@ -30,12 +32,12 @@ namespace Game.Services
             return caller;
         }
 
-        internal static PlayerSession RequireAccountSession(SessionRegistry sessionRegistry, ILog featureLog, string featureName)
+        internal static PlayerSession RequireAccountSession(SessionRegistry sessionRegistry, string featureName)
         {
             PlayerSession caller = RequireSession(sessionRegistry);
             if (caller.Owner.IsGuest)
             {
-                featureLog.WarnFormat(CultureInfo.InvariantCulture, GuestRejectedMessage, caller.Owner.OwnerId, featureName);
+                _log.WarnFormat(CultureInfo.InvariantCulture, GuestRejectedMessage, caller.Owner.OwnerId, featureName);
                 string rejectionReason = string.Format(CultureInfo.InvariantCulture, GuestNotAllowedMessage, featureName);
                 throw new FaultException(rejectionReason);
             }

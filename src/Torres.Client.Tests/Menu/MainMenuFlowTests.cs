@@ -22,7 +22,7 @@ namespace Torres.Client.Tests
 
         public MainMenuFlowTests()
         {
-            _gameSessionConnection.GetPendingInvitationsReply = Task.FromResult(new PendingInvitationsResponse { Invitations = new List<RoomInvitation> { new RoomInvitation { RoomId = SampleClients.RoomId } } });
+            _gameSessionConnection.PendingInvitationsReply = Task.FromResult(new PendingInvitationsResponse { Invitations = new List<RoomInvitation> { new RoomInvitation { RoomId = SampleClients.RoomId } } });
             _mainMenuFlow = new MainMenuFlow(_gameSessionConnection, _playerSession);
         }
 
@@ -68,7 +68,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Follow_WhenTheInvitationsFail_KeepsTheInboxEmpty()
         {
-            _gameSessionConnection.GetPendingInvitationsReply = SampleClients.CreateFailedCallAsync<PendingInvitationsResponse>();
+            _gameSessionConnection.PendingInvitationsReply = SampleClients.CreateFailedCallAsync<PendingInvitationsResponse>();
             _mainMenuFlow.Open();
 
             _mainMenuFlow.Follow();

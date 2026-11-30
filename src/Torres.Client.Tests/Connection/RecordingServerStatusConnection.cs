@@ -9,7 +9,7 @@ namespace Torres.Client.Tests
 {
     internal sealed class RecordingServerStatusConnection : IServerStatusConnection
     {
-        internal Task<ServerStatus> GetStatusReply { get; set; } = Task.FromResult(default(ServerStatus));
+        internal Task<ServerStatus> StatusReply { get; set; } = Task.FromResult(default(ServerStatus));
 
         internal List<string> CalledMethods { get; } = new List<string>();
 
@@ -17,7 +17,7 @@ namespace Torres.Client.Tests
         {
             CalledMethods.Add(nameof(GetStatusAsync));
 
-            return GetStatusReply;
+            return StatusReply;
         }
 
         public void ReleaseChannel()

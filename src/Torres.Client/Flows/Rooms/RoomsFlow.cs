@@ -94,10 +94,10 @@ namespace Torres.Client.Flows
         internal RoomsOutcome? TakeOutcome()
         {
             ScreenOutcome? joinOutcome = FollowJoinRequest();
-            FinishedRequest<RoomListResponse>? finishedList = _listRequest.TakeFinished();
-            List<RoomSummary>? rooms = ReadRooms(finishedList);
+            FinishedRequest<RoomListResponse>? finishedRoomRequest = _listRequest.TakeFinished();
+            List<RoomSummary>? rooms = ReadRooms(finishedRoomRequest);
             Notice? notice = joinOutcome?.Notice;
-            if ((finishedList is not null) && (rooms is null))
+            if ((finishedRoomRequest is not null) && (rooms is null))
             {
                 notice = Notice.CreateServerError();
             }
@@ -112,10 +112,10 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private static List<RoomSummary>? ReadRooms(FinishedRequest<RoomListResponse>? finishedList)
+        private static List<RoomSummary>? ReadRooms(FinishedRequest<RoomListResponse>? finishedRoomRequest)
         {
             List<RoomSummary>? rooms = null;
-            if ((finishedList is not null) && finishedList.IsSuccessful && (finishedList.Reply is RoomListResponse roomList))
+            if ((finishedRoomRequest is not null) && finishedRoomRequest.IsSuccessful && (finishedRoomRequest.Reply is RoomListResponse roomList))
             {
                 rooms = roomList.Rooms;
             }

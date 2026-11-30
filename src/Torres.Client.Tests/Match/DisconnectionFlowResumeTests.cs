@@ -96,7 +96,12 @@ namespace Torres.Client.Tests
         public void Test_TakeOutcome_WhenTheRoomIsStillOpen_EntersTheRoom()
         {
             Room room = SampleClients.CreateRoom();
-            ReopenWith(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentRoom = room });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentRoom = room,
+            };
+            ReopenWith(openSessionResult);
 
             _disconnectionFlow.TakeOutcome();
 
@@ -106,7 +111,16 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheMatchAwaitsPlayers_ReportsIt()
         {
-            ReopenWith(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode, IsAwaitingPlayers = true } });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentMatch = new MatchSeating
+                {
+                    RoomCode = SampleClients.RoomCode,
+                    IsAwaitingPlayers = true,
+                },
+            };
+            ReopenWith(openSessionResult);
 
             DisconnectionOutcome? outcome = _disconnectionFlow.TakeOutcome();
 
@@ -117,7 +131,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_TakeOutcome_WhenTheMatchGoesOnWithoutRoom_RemembersTheRoomCode()
         {
-            ReopenWith(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode } });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode },
+            };
+            ReopenWith(openSessionResult);
 
             _disconnectionFlow.TakeOutcome();
 
@@ -159,7 +178,12 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Advance_WhileWaitingForTheMatch_DoesNotTryAgain()
         {
-            ReopenWith(new OpenSessionResult { Status = OpenSessionStatus.SessionOpened, CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode } });
+            var openSessionResult = new OpenSessionResult
+            {
+                Status = OpenSessionStatus.SessionOpened,
+                CurrentMatch = new MatchSeating { RoomCode = SampleClients.RoomCode },
+            };
+            ReopenWith(openSessionResult);
             _disconnectionFlow.TakeOutcome();
 
             _disconnectionFlow.Advance(_gameSessionConnection.ReconnectionRetryInterval);

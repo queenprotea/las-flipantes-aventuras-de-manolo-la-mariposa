@@ -24,7 +24,7 @@ namespace Game.Match
         internal static string Write(MatchCheckpoint checkpoint)
         {
             var documentText = new StringBuilder();
-            using (var documentWriter = XmlWriter.Create(documentText, _writerSettings))
+            using (XmlWriter documentWriter = XmlWriter.Create(documentText, _writerSettings))
             {
                 _checkpointSerializer.WriteObject(documentWriter, checkpoint);
             }
@@ -37,7 +37,7 @@ namespace Game.Match
         internal static MatchCheckpoint Read(string stateDocument)
         {
             using var documentText = new StringReader(stateDocument);
-            using var documentReader = XmlReader.Create(documentText, _readerSettings);
+            using XmlReader documentReader = XmlReader.Create(documentText, _readerSettings);
             MatchCheckpoint checkpoint = _checkpointSerializer.ReadObject(documentReader) as MatchCheckpoint ?? throw new SerializationException(WrongDocumentMessage);
 
             return checkpoint;

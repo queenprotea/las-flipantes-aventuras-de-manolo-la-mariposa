@@ -1,4 +1,5 @@
 using System;
+
 using Microsoft.Xna.Framework;
 
 namespace Torres.Client.Scene
@@ -75,12 +76,15 @@ namespace Torres.Client.Scene
                 case FlowerPhase.Bud:
                     whorlColor = isAlternateWhorl ? GardenPalette.LavenderBudGreen : GardenPalette.LavenderBudGray;
                     break;
+
                 case FlowerPhase.Opening:
                     whorlColor = spikeFraction < OpeningBloomFraction ? GardenPalette.LavenderBloom : GardenPalette.LavenderBudGreen;
                     break;
+
                 case FlowerPhase.FullBloom:
                     whorlColor = isAlternateWhorl ? GardenPalette.LavenderBloom : GardenPalette.LavenderDeepBloom;
                     break;
+
                 default:
                     throw new ArgumentOutOfRangeException(nameof(flowerPhase));
             }

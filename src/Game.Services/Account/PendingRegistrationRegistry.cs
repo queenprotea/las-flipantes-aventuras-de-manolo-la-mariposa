@@ -69,9 +69,9 @@ namespace Game.Services
 
         private void ForgetExpired()
         {
-            DateTimeOffset now = _timeProvider.GetUtcNow();
+            DateTimeOffset checkedAt = _timeProvider.GetUtcNow();
             List<string> expiredEmails = _registrationsByEmail
-                .Where(registration => registration.Value.ExpiresAt <= now)
+                .Where(registration => registration.Value.ExpiresAt <= checkedAt)
                 .Select(registration => registration.Key)
                 .ToList();
             foreach (string expiredEmail in expiredEmails)

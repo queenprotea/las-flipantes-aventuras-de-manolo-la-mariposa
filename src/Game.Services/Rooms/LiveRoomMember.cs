@@ -38,10 +38,10 @@ namespace Game.Services
 
         internal DateTime? BecameInactiveAt { get; private set; }
 
-        internal void MarkInactive(DateTime now)
+        internal void MarkInactive(DateTime becameInactiveAt)
         {
             IsActive = false;
-            BecameInactiveAt = now;
+            BecameInactiveAt = becameInactiveAt;
         }
 
         internal void MarkActive()

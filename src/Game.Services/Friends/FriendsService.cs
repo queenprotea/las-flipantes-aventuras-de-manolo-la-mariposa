@@ -47,10 +47,10 @@ namespace Game.Services
         public FriendshipListResponse GetFriendshipList()
         {
             int callerPlayerId = RequireAccountOwner().OwnerId;
-            FriendshipListResponse friendshipList;
+            FriendshipListResponse friendshipResponse;
             try
             {
-                friendshipList = ReadFriendshipList(callerPlayerId);
+                friendshipResponse = ReadFriendshipList(callerPlayerId);
             }
             catch (NpgsqlException exception)
             {
@@ -59,7 +59,7 @@ namespace Game.Services
                 throw new FaultException(FriendsUnavailableReason);
             }
 
-            return friendshipList;
+            return friendshipResponse;
         }
 
         public PlayerSearchResponse FindPlayerByUsername(string username)
@@ -149,7 +149,7 @@ namespace Game.Services
 
         private SessionOwner RequireAccountOwner()
         {
-            SessionOwner accountOwner = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, _log, FriendsFeatureName);
+            SessionOwner accountOwner = AccountOwnerGuard.RequireAccountOwner(_sessionRegistry, FriendsFeatureName);
 
             return accountOwner;
         }
@@ -160,17 +160,17 @@ namespace Game.Services
             Dictionary<int, Friendship> friendshipsByOtherPlayer = friendships.ToDictionary(friendship => FindOtherPlayerId(friendship, callerPlayerId));
             List<Player> otherPlayers = _playerRepository.ListByIds(friendshipsByOtherPlayer.Keys);
 
-            var friendshipList = new FriendshipListResponse();
+            var friendshipResponse = new FriendshipListResponse();
             foreach (Player otherPlayer in otherPlayers)
             {
                 FriendRelationship relationship = ToRelationship(friendshipsByOtherPlayer[otherPlayer.PlayerId], callerPlayerId);
-                List<PlayerSummary> relationshipPlayers = SelectRelationshipPlayers(friendshipList, relationship);
+                List<PlayerSummary> relationshipPlayers = SelectRelationshipPlayers(friendshipResponse, relationship);
                 PlayerSummary otherPlayerSummary = ToPlayerSummary(otherPlayer);
                 otherPlayerSummary.IsOnline = (relationship == FriendRelationship.Friend) && _sessionRegistry.HasOpenSession(otherPlayer.PlayerId);
                 relationshipPlayers.Add(otherPlayerSummary);
             }
 
-            return friendshipList;
+            return friendshipResponse;
         }
 
         private PlayerSearchResponse SearchPlayer(string username, int callerPlayerId)
@@ -324,13 +324,13 @@ namespace Game.Services
             return takenPairResult;
         }
 
-        private static List<PlayerSummary> SelectRelationshipPlayers(FriendshipListResponse friendshipList, FriendRelationship relationship)
+        private static List<PlayerSummary> SelectRelationshipPlayers(FriendshipListResponse friendshipResponse, FriendRelationship relationship)
         {
             List<PlayerSummary> relationshipPlayers = relationship switch
             {
-                FriendRelationship.Friend => friendshipList.Friends,
-                FriendRelationship.RequestSent => friendshipList.SentRequests,
-                FriendRelationship.RequestReceived => friendshipList.ReceivedRequests,
+                FriendRelationship.Friend => friendshipResponse.Friends,
+                FriendRelationship.RequestSent => friendshipResponse.SentRequests,
+                FriendRelationship.RequestReceived => friendshipResponse.ReceivedRequests,
                 _ => throw new ArgumentOutOfRangeException(nameof(relationship), relationship, null),
             };
 

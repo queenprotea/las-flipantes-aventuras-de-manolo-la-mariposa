@@ -40,11 +40,7 @@ namespace Torres.Client.Screens
 
         internal Widget? HeaderLead { get; private protected set; }
 
-        protected VerticalStackPanel ConfirmationPlaceholder => _confirmationPlaceholder ??= new VerticalStackPanel
-        {
-            Spacing = Metrics.FieldSpacing,
-            Visible = false,
-        };
+        protected VerticalStackPanel ConfirmationPlaceholder => _confirmationPlaceholder ??= CreateConfirmationPlaceholder();
 
         internal virtual void Update(GameTime gameTime)
         {
@@ -111,6 +107,17 @@ namespace Torres.Client.Screens
             {
                 noticeBox.ShowTitle(onlyTitleKey);
             }
+        }
+
+        private static VerticalStackPanel CreateConfirmationPlaceholder()
+        {
+            var confirmationPlaceholder = new VerticalStackPanel
+            {
+                Spacing = Metrics.FieldSpacing,
+                Visible = false,
+            };
+
+            return confirmationPlaceholder;
         }
     }
 }

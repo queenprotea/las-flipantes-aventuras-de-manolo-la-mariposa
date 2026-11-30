@@ -85,22 +85,22 @@ namespace Game.Services
                 .Where(IsListed)
                 .Select(ToSummary)
                 .ToList();
-            var roomList = new RoomListResponse { Rooms = publicRooms };
+            var roomResponse = new RoomListResponse { Rooms = publicRooms };
 
-            return roomList;
+            return roomResponse;
         }
 
         public RoomListResponse FindRoom(string roomCode)
         {
             string? normalizedCode = RoomCodeAlphabet.Normalize(roomCode);
             LiveRoom? foundRoom = normalizedCode is null ? null : _roomRegistry.FindByCode(normalizedCode);
-            var roomList = new RoomListResponse();
+            var roomResponse = new RoomListResponse();
             if (foundRoom is not null)
             {
-                roomList.Rooms.Add(foundRoom.BuildSummary());
+                roomResponse.Rooms.Add(foundRoom.BuildSummary());
             }
 
-            return roomList;
+            return roomResponse;
         }
 
         public async Task<JoinRoomResult> JoinRoomAsync(int roomId)
@@ -263,7 +263,7 @@ namespace Game.Services
                     joining = new JoinRoomResult
                     {
                         Status = JoinRoomStatus.Banned,
-                        BanEndsAt = banInForce.EffectiveUntil,
+                        BanEndsAt = banInForce.EndsAt,
                     };
                 }
             }
@@ -339,7 +339,7 @@ namespace Game.Services
                     creation = new CreateRoomResult
                     {
                         Status = CreateRoomStatus.Banned,
-                        BanEndsAt = banInForce.EffectiveUntil,
+                        BanEndsAt = banInForce.EndsAt,
                     };
                 }
             }
@@ -610,9 +610,9 @@ namespace Game.Services
 
         private DateTime ReadNow()
         {
-            DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+            DateTime readAt = _timeProvider.GetUtcNow().UtcDateTime;
 
-            return now;
+            return readAt;
         }
     }
 }

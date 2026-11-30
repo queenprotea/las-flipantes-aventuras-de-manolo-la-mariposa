@@ -28,7 +28,14 @@ namespace Game.Services.Tests
             FriendRequestCreationOutcome creationOutcome = FriendRequestCreationOutcome.PairTaken;
             if (FindBetween(requesterId, addresseeId) is null)
             {
-                Friendships.Add(new Friendship { RequesterId = requesterId, AddresseeId = addresseeId, Status = FriendshipStatuses.Pending, RequestedAt = DateTime.UnixEpoch });
+                var friendship = new Friendship
+                {
+                    RequesterId = requesterId,
+                    AddresseeId = addresseeId,
+                    Status = FriendshipStatuses.Pending,
+                    RequestedAt = DateTime.UnixEpoch,
+                };
+                Friendships.Add(friendship);
                 creationOutcome = FriendRequestCreationOutcome.Created;
             }
 
@@ -66,8 +73,9 @@ namespace Game.Services.Tests
 
         private static bool IsPair(Friendship friendship, int firstPlayerId, int secondPlayerId)
         {
-            bool isPair = ((friendship.RequesterId == firstPlayerId) && (friendship.AddresseeId == secondPlayerId))
-                || ((friendship.RequesterId == secondPlayerId) && (friendship.AddresseeId == firstPlayerId));
+            bool isSameOrder = (friendship.RequesterId == firstPlayerId) && (friendship.AddresseeId == secondPlayerId);
+            bool isReversedOrder = (friendship.RequesterId == secondPlayerId) && (friendship.AddresseeId == firstPlayerId);
+            bool isPair = isSameOrder || isReversedOrder;
 
             return isPair;
         }

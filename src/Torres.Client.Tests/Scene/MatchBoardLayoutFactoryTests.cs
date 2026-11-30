@@ -23,15 +23,37 @@ namespace Torres.Client.Tests
         {
             Flowers = new List<MatchFlower>
             {
-                new MatchFlower { Cell = new MatchCell { Row = FlowerRow, Column = FlowerColumn }, PlanterNumber = SampleBoards.SecondPlanterNumber, Level = SampleBoards.FlowerLevelTwo },
+                new MatchFlower
+                {
+                    Cell = new MatchCell
+                    {
+                        Row = FlowerRow,
+                        Column = FlowerColumn,
+                    },
+                    PlanterNumber = SampleBoards.SecondPlanterNumber,
+                    Level = SampleBoards.FlowerLevelTwo,
+                },
             },
             Caterpillars = new List<MatchCaterpillar>
             {
-                new MatchCaterpillar { Cell = new MatchCell { Row = CaterpillarRow, Column = CaterpillarColumn }, SeatNumber = SeatNumberTwo },
+                new MatchCaterpillar
+                {
+                    Cell = new MatchCell
+                    {
+                        Row = CaterpillarRow,
+                        Column = CaterpillarColumn,
+                    },
+                    SeatNumber = SeatNumberTwo,
+                },
             },
             Seats = new List<MatchSeat>
             {
-                new MatchSeat { SeatNumber = SeatNumberTwo, Color = SeatColor.Blue, RoundScores = new List<MatchRoundScore>() },
+                new MatchSeat
+                {
+                    SeatNumber = SeatNumberTwo,
+                    Color = SeatColor.Blue,
+                    RoundScores = new List<MatchRoundScore>(),
+                },
             },
         };
 

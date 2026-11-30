@@ -25,7 +25,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_FollowCheck_WithTheServerReady_ReturnsReady()
         {
-            _statusConnection.GetStatusReply = Task.FromResult(ServerStatus.Ready);
+            _statusConnection.StatusReply = Task.FromResult(ServerStatus.Ready);
 
             ServerCheckState checkState = _startupFlow.FollowCheck();
 
@@ -35,7 +35,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_FollowCheck_WithTheDatabaseUnavailable_ReturnsUnreachable()
         {
-            _statusConnection.GetStatusReply = Task.FromResult(ServerStatus.DatabaseUnavailable);
+            _statusConnection.StatusReply = Task.FromResult(ServerStatus.DatabaseUnavailable);
 
             ServerCheckState checkState = _startupFlow.FollowCheck();
 
@@ -45,7 +45,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_FollowCheck_WithTheServerUnreachable_ReturnsUnreachable()
         {
-            _statusConnection.GetStatusReply = SampleClients.CreateFailedCallAsync<ServerStatus>();
+            _statusConnection.StatusReply = SampleClients.CreateFailedCallAsync<ServerStatus>();
 
             ServerCheckState checkState = _startupFlow.FollowCheck();
 
@@ -55,7 +55,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_FollowCheck_WhileTheServerAnswers_ReturnsChecking()
         {
-            _statusConnection.GetStatusReply = new TaskCompletionSource<ServerStatus>().Task;
+            _statusConnection.StatusReply = new TaskCompletionSource<ServerStatus>().Task;
 
             ServerCheckState checkState = _startupFlow.FollowCheck();
 
@@ -65,7 +65,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Retry_AfterAFailedCheck_ChecksAgain()
         {
-            _statusConnection.GetStatusReply = SampleClients.CreateFailedCallAsync<ServerStatus>();
+            _statusConnection.StatusReply = SampleClients.CreateFailedCallAsync<ServerStatus>();
             _startupFlow.FollowCheck();
             _startupFlow.Retry();
 

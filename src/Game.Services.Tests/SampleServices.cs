@@ -26,12 +26,12 @@ namespace Game.Services.Tests
             return roomService;
         }
 
-        internal static MatchService CreateMatchService(CallerSessions callerSessions, RoomRegistry roomRegistry, RoomService roomService, FakeTimeProvider fakeTimeProvider)
+        internal static MatchService CreateMatchService(CallerSessions callerSessions, RoomSetup roomSetup, FakeTimeProvider fakeTimeProvider)
         {
             var participantRepository = new RecordingMatchParticipantRepository();
             var matchService = new MatchService(
-                roomRegistry,
-                roomService,
+                roomSetup.Registry,
+                roomSetup.Service,
                 callerSessions.Registry,
                 new SystemParameterReader(CreateParameterRepository()),
                 CreateRuleReader(),
@@ -61,7 +61,7 @@ namespace Game.Services.Tests
             var participantRepository = new RecordingMatchParticipantRepository();
             var sanctionRepository = new RecordingSanctionRepository();
             RoomService roomService = CreateRoomService(callerSessions, roomRegistry, fakeTimeProvider);
-            MatchService matchService = CreateMatchService(callerSessions, roomRegistry, roomService, fakeTimeProvider);
+            MatchService matchService = CreateMatchService(callerSessions, new RoomSetup(roomRegistry, roomService), fakeTimeProvider);
             AvatarUploadRegistry avatarUploadRegistry = CreateAvatarUploadRegistry(callerSessions, fakeTimeProvider);
             var sessionService = new SessionService(callerSessions.Registry, new SessionTokenIssuer(SigningKey, fakeTimeProvider), roomService, matchService, avatarUploadRegistry);
             var friendsService = new FriendsService(callerSessions.Registry, playerRepository, new RecordingFriendshipRepository());

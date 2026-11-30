@@ -337,6 +337,7 @@ namespace Game.Domain
                     break;
 
                 case TablePhase.PlayerTurn:
+
                 case TablePhase.Finished:
                     throw new InvalidOperationException(NoPlacementOpenMessage);
 

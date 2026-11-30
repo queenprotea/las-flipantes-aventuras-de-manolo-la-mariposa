@@ -102,9 +102,9 @@ namespace Game.Services.Tests
         [Fact]
         public void Test_GetRooms_WithoutOpenRooms_ReturnsNoRooms()
         {
-            RoomListResponse roomList = _roomService.GetRooms();
+            RoomListResponse roomResponse = _roomService.GetRooms();
 
-            Assert.Empty(roomList.Rooms);
+            Assert.Empty(roomResponse.Rooms);
         }
 
         [Fact]
@@ -112,17 +112,17 @@ namespace Game.Services.Tests
         {
             int roomId = await CreateRoomAsAsync(SamplePlayers.Ana);
 
-            RoomListResponse roomList = _roomService.GetRooms();
+            RoomListResponse roomResponse = _roomService.GetRooms();
 
-            Assert.Equal(new int[] { roomId }, roomList.Rooms.Select(room => room.RoomId));
+            Assert.Equal(new int[] { roomId }, roomResponse.Rooms.Select(room => room.RoomId));
         }
 
         [Fact]
         public void Test_FindRoom_WithUnknownCode_ReturnsNoRooms()
         {
-            RoomListResponse roomList = _roomService.FindRoom(UnknownRoomCode);
+            RoomListResponse roomResponse = _roomService.FindRoom(UnknownRoomCode);
 
-            Assert.Empty(roomList.Rooms);
+            Assert.Empty(roomResponse.Rooms);
         }
 
         [Fact]
@@ -151,8 +151,14 @@ namespace Game.Services.Tests
         public async Task Test_JoinRoomAsync_WithTemporaryBan_ReturnsBanned()
         {
             int roomId = await CreateRoomAsAsync(SamplePlayers.Ana);
-            DateTime nowUtc = _fakeTimeProvider.GetUtcNow().UtcDateTime;
-            _sanctionRepository.Sanctions.Add(new Sanction { PlayerId = SamplePlayers.BetoId, EffectiveFrom = nowUtc, EffectiveUntil = nowUtc + _temporaryBanLength });
+            DateTime banStartsAt = _fakeTimeProvider.GetUtcNow().UtcDateTime;
+            var sanction = new Sanction
+            {
+                PlayerId = SamplePlayers.BetoId,
+                StartsAt = banStartsAt,
+                EndsAt = banStartsAt + _temporaryBanLength,
+            };
+            _sanctionRepository.Sanctions.Add(sanction);
             _callerSessions.ActAs(SamplePlayers.Beto);
 
             JoinRoomResult joining = await _roomService.JoinRoomAsync(roomId);

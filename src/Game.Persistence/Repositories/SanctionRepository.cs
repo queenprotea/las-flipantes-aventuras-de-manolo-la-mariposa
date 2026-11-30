@@ -15,16 +15,16 @@ namespace Game.Persistence
             _contextFactory = contextFactory;
         }
 
-        public async Task<Sanction?> FindInForceAsync(int playerId, DateTime now)
+        public async Task<Sanction?> FindInForceAsync(int playerId, DateTime checkedAt)
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
 
             Sanction? sanctionInForce = await databaseContext.Sanctions
                 .AsNoTracking()
-                .Where(storedSanction => (storedSanction.PlayerId == playerId) && (storedSanction.EffectiveFrom <= now))
-                .Where(storedSanction => storedSanction.IsPermanent || (storedSanction.EffectiveUntil > now))
+                .Where(storedSanction => (storedSanction.PlayerId == playerId) && (storedSanction.StartsAt <= checkedAt))
+                .Where(storedSanction => storedSanction.IsPermanent || (storedSanction.EndsAt > checkedAt))
                 .OrderByDescending(storedSanction => storedSanction.IsPermanent)
-                .ThenByDescending(storedSanction => storedSanction.EffectiveUntil)
+                .ThenByDescending(storedSanction => storedSanction.EndsAt)
                 .FirstOrDefaultAsync();
 
             return sanctionInForce;

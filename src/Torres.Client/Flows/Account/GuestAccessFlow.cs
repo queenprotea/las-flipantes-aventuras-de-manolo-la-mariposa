@@ -91,6 +91,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case GuestAccessStatus.AliasRequired:
+
                 case GuestAccessStatus.AliasTooLong:
                     _enteringAlias = null;
                     _outcome = new GuestAccessOutcome(TextKeys.Common.RequiredField, null, false);

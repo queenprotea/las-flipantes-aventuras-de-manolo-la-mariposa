@@ -60,14 +60,17 @@ namespace Torres.Client.Scene
                     FlowerParts.AddPart(meshBuilder, new PartPose(headPoint + new Vector3(0f, BudLift, 0f), _budScale, 0f, 0f), GardenPalette.ConeflowerBud);
                     FlowerParts.AddRing(meshBuilder, headPoint, _budSepals);
                     break;
+
                 case FlowerPhase.Opening:
                     AddPetals(meshBuilder, headPoint + new Vector3(0f, OpeningPetalLift, 0f), _openingPetals);
                     AddCone(meshBuilder, headPoint, coneHeight);
                     break;
+
                 case FlowerPhase.FullBloom:
                     AddPetals(meshBuilder, headPoint + new Vector3(0f, FullBloomPetalLift, 0f), _fullBloomPetals);
                     AddCone(meshBuilder, headPoint, coneHeight);
                     break;
+
                 default:
                     throw new ArgumentOutOfRangeException(nameof(flowerLevel));
             }
