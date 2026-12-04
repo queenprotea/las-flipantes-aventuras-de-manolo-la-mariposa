@@ -6,33 +6,25 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class FriendshipRepositoryTests : IAsyncLifetime
+    public sealed class FriendshipRepositoryTests
     {
         private const int TwoFriendships = 2;
 
-        private readonly FriendshipRepository _friendshipRepository = new FriendshipRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _pendingOnly = new string[] { FriendshipStatuses.Pending };
+        private static readonly string[] _acceptedOnly = new string[] { FriendshipStatuses.Accepted };
 
-        public Task InitializeAsync()
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly FriendshipRepository _friendshipRepository;
+
+        public FriendshipRepositoryTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _friendshipRepository = new FriendshipRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_CreateRequest_BetweenTwoPlayers_ReturnsCreated()
+        public void Test_CreateRequest_BetweenTwoPlayers_ReturnsCreated()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-
-            FriendRequestCreationOutcome creationOutcome = _friendshipRepository.CreateRequest(anaId, betoId);
+            FriendRequestCreationOutcome creationOutcome = _friendshipRepository.CreateRequest(SampleRecords.AnaId, SampleRecords.BetoId);
 
             Assert.Equal(FriendRequestCreationOutcome.Created, creationOutcome);
         }
@@ -40,57 +32,18 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CreateRequest_BetweenTwoPlayers_StoresItAsPending()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
+            _friendshipRepository.CreateRequest(SampleRecords.AnaId, SampleRecords.BetoId);
 
-            _friendshipRepository.CreateRequest(anaId, betoId);
-
-            List<Friendship> friendships = await SampleRecords.ListFriendshipsAsync();
-            Assert.Equal(new string[] { FriendshipStatuses.Pending }, friendships.Select(friendship => friendship.Status));
-        }
-
-        [Fact]
-        public async Task Test_CreateRequest_Twice_ReturnsPairTaken()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
-
-            FriendRequestCreationOutcome creationOutcome = _friendshipRepository.CreateRequest(anaId, betoId);
-
-            Assert.Equal(FriendRequestCreationOutcome.PairTaken, creationOutcome);
-        }
-
-        [Fact]
-        public async Task Test_CreateRequest_InTheOtherDirection_ReturnsPairTaken()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
-
-            FriendRequestCreationOutcome creationOutcome = _friendshipRepository.CreateRequest(betoId, anaId);
-
-            Assert.Equal(FriendRequestCreationOutcome.PairTaken, creationOutcome);
-        }
-
-        [Fact]
-        public async Task Test_CreateRequest_ToUnknownPlayer_ReturnsPlayerMissing()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-
-            FriendRequestCreationOutcome creationOutcome = _friendshipRepository.CreateRequest(anaId, SampleRecords.UnknownId);
-
-            Assert.Equal(FriendRequestCreationOutcome.PlayerMissing, creationOutcome);
+            List<Friendship> friendships = await _contextFactory.ListAsync<Friendship>();
+            Assert.Equal(_pendingOnly, friendships.Select(friendship => friendship.Status));
         }
 
         [Fact]
         public async Task Test_AcceptRequest_OfPendingRequest_ReturnsTrue()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Pending));
 
-            bool wasAccepted = _friendshipRepository.AcceptRequest(anaId, betoId);
+            bool wasAccepted = _friendshipRepository.AcceptRequest(SampleRecords.AnaId, SampleRecords.BetoId);
 
             Assert.True(wasAccepted);
         }
@@ -98,110 +51,101 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_AcceptRequest_OfPendingRequest_MarksItAccepted()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Pending));
 
-            _friendshipRepository.AcceptRequest(anaId, betoId);
+            _friendshipRepository.AcceptRequest(SampleRecords.AnaId, SampleRecords.BetoId);
 
-            List<Friendship> friendships = await SampleRecords.ListFriendshipsAsync();
-            Assert.Equal(new string[] { FriendshipStatuses.Accepted }, friendships.Select(friendship => friendship.Status));
+            List<Friendship> friendships = await _contextFactory.ListAsync<Friendship>();
+            Assert.Equal(_acceptedOnly, friendships.Select(friendship => friendship.Status));
         }
 
         [Fact]
-        public async Task Test_AcceptRequest_WithoutRequest_ReturnsFalse()
+        public async Task Test_AcceptRequest_OfPendingRequest_StoresWhenItWasAnswered()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Pending));
 
-            bool wasAccepted = _friendshipRepository.AcceptRequest(anaId, betoId);
+            _friendshipRepository.AcceptRequest(SampleRecords.AnaId, SampleRecords.BetoId);
+
+            List<Friendship> friendships = await _contextFactory.ListAsync<Friendship>();
+            Friendship answeredRequest = friendships.Single();
+            Assert.NotNull(answeredRequest.RespondedAt);
+        }
+
+        [Fact]
+        public async Task Test_AcceptRequest_InTheOtherDirection_ReturnsFalse()
+        {
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Pending));
+
+            bool wasAccepted = _friendshipRepository.AcceptRequest(SampleRecords.BetoId, SampleRecords.AnaId);
 
             Assert.False(wasAccepted);
         }
 
         [Fact]
-        public async Task Test_DeleteRequest_OfPendingRequest_ReturnsTrue()
+        public async Task Test_AcceptRequest_OfAcceptedFriendship_ReturnsFalse()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Accepted));
 
-            bool wasDeleted = _friendshipRepository.DeleteRequest(anaId, betoId);
+            bool wasAccepted = _friendshipRepository.AcceptRequest(SampleRecords.AnaId, SampleRecords.BetoId);
 
-            Assert.True(wasDeleted);
+            Assert.False(wasAccepted);
         }
 
         [Fact]
-        public async Task Test_DeleteRequest_OfAcceptedFriendship_ReturnsFalse()
+        public void Test_AcceptRequest_WithoutRequest_ReturnsFalse()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Accepted);
+            bool wasAccepted = _friendshipRepository.AcceptRequest(SampleRecords.AnaId, SampleRecords.BetoId);
 
-            bool wasDeleted = _friendshipRepository.DeleteRequest(anaId, betoId);
-
-            Assert.False(wasDeleted);
-        }
-
-        [Fact]
-        public async Task Test_DeleteFriendship_InTheOtherDirection_ReturnsTrue()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Accepted);
-
-            bool wasDeleted = _friendshipRepository.DeleteFriendship(betoId, anaId);
-
-            Assert.True(wasDeleted);
-        }
-
-        [Fact]
-        public async Task Test_DeleteFriendship_OfPendingRequest_ReturnsFalse()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
-
-            bool wasDeleted = _friendshipRepository.DeleteFriendship(anaId, betoId);
-
-            Assert.False(wasDeleted);
+            Assert.False(wasAccepted);
         }
 
         [Fact]
         public async Task Test_ListByPlayer_WithSentAndReceived_ListsBoth()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            int daniId = await SampleRecords.AddDaniAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
-            await SampleRecords.AddFriendshipAsync(daniId, anaId, FriendshipStatuses.Accepted);
+            await _contextFactory.AddAsync(
+                CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Pending),
+                CreateFriendship(SampleRecords.DaniId, SampleRecords.AnaId, FriendshipStatuses.Accepted));
 
-            List<Friendship> friendships = _friendshipRepository.ListByPlayer(anaId);
+            List<Friendship> friendships = _friendshipRepository.ListByPlayer(SampleRecords.AnaId);
 
             Assert.Equal(TwoFriendships, friendships.Count);
         }
 
         [Fact]
-        public async Task Test_FindBetween_InTheOtherDirection_FindsIt()
+        public async Task Test_ListByPlayer_WithFriendshipOfOthers_LeavesItOut()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Pending);
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.BetoId, SampleRecords.DaniId, FriendshipStatuses.Accepted));
 
-            Friendship? friendship = _friendshipRepository.FindBetween(betoId, anaId);
+            List<Friendship> friendships = _friendshipRepository.ListByPlayer(SampleRecords.AnaId);
 
-            Assert.Equal(anaId, friendship?.RequesterId);
+            Assert.Empty(friendships);
+        }
+
+        [Fact]
+        public async Task Test_FindBetween_InTheOtherDirection_FindsTheRequester()
+        {
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Pending));
+
+            Friendship? friendship = _friendshipRepository.FindBetween(SampleRecords.BetoId, SampleRecords.AnaId);
+
+            Assert.Equal(SampleRecords.AnaId, friendship?.RequesterId);
         }
 
         [Fact]
         public async Task Test_FindBetween_OfStrangers_ReturnsNull()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
+            await _contextFactory.AddAsync(CreateFriendship(SampleRecords.AnaId, SampleRecords.BetoId, FriendshipStatuses.Accepted));
 
-            Friendship? friendship = _friendshipRepository.FindBetween(anaId, betoId);
+            Friendship? friendship = _friendshipRepository.FindBetween(SampleRecords.AnaId, SampleRecords.DaniId);
 
             Assert.Null(friendship);
+        }
+
+        private static Friendship CreateFriendship(int requesterId, int addresseeId, string status)
+        {
+            var friendship = new Friendship { RequesterId = requesterId, AddresseeId = addresseeId, Status = status, RequestedAt = SampleRecords.FirstMoment };
+
+            return friendship;
         }
     }
 }

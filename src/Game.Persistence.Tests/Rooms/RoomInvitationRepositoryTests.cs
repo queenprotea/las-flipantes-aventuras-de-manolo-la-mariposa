@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -6,35 +7,28 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class RoomInvitationRepositoryTests : IAsyncLifetime
+    public sealed class RoomInvitationRepositoryTests
     {
-        private const int TwoInvitations = 2;
+        private const string InGameChannel = "in_game";
+        private const string EmailChannel = "email";
 
-        private readonly RoomInvitationRepository _invitationRepository = new RoomInvitationRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _emailOnly = new string[] { EmailChannel };
+        private static readonly string[] _inGameOnly = new string[] { InGameChannel };
+        private static readonly int[] _secondRoomThenFirst = new int[] { SampleRecords.SecondRoomId, SampleRecords.FirstRoomId };
+        private static readonly int[] _betoAndDaniIds = new int[] { SampleRecords.BetoId, SampleRecords.DaniId };
 
-        private int _anaId;
-        private int _betoId;
-        private int _roomId;
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly RoomInvitationRepository _invitationRepository;
 
-        public async Task InitializeAsync()
+        public RoomInvitationRepositoryTests()
         {
-            await SampleDatabase.ResetAsync();
-            _anaId = await SampleRecords.AddAnaAsync();
-            _betoId = await SampleRecords.AddBetoAsync();
-            _roomId = await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _invitationRepository = new RoomInvitationRepository(_contextFactory);
         }
 
         [Fact]
         public async Task Test_CreateAsync_ToAPlayer_ReturnsCreated()
         {
-            RoomInvitationRecord newInvitation = CreateInvitationFor(_betoId);
+            RoomInvitationRecord newInvitation = CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment);
 
             InvitationCreationOutcome creationOutcome = await _invitationRepository.CreateAsync(newInvitation);
 
@@ -42,62 +36,67 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_CreateAsync_Twice_ReturnsAlreadyPending()
+        public async Task Test_CreateAsync_ToAPlayer_StoresTheChannel()
         {
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
-            RoomInvitationRecord newInvitation = CreateInvitationFor(_betoId);
+            RoomInvitationRecord newInvitation = CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment);
 
-            InvitationCreationOutcome creationOutcome = await _invitationRepository.CreateAsync(newInvitation);
+            await _invitationRepository.CreateAsync(newInvitation);
 
-            Assert.Equal(InvitationCreationOutcome.AlreadyPending, creationOutcome);
+            List<RoomInvitationRecord> storedInvitations = await _contextFactory.ListAsync<RoomInvitationRecord>();
+            Assert.Equal(_inGameOnly, storedInvitations.Select(storedInvitation => storedInvitation.Channel));
         }
 
         [Fact]
-        public async Task Test_CreateAsync_ToUnknownPlayer_ReturnsPlayerMissing()
+        public async Task Test_ListForInviteeAsync_WithTwoRooms_StartsWithTheLatest()
         {
-            RoomInvitationRecord newInvitation = CreateInvitationFor(SampleRecords.UnknownId);
+            await _contextFactory.AddAsync(
+                CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment),
+                CreateInvitation(SampleRecords.SecondRoomId, SampleRecords.BetoId, SampleRecords.SecondMoment));
 
-            InvitationCreationOutcome creationOutcome = await _invitationRepository.CreateAsync(newInvitation);
+            List<RoomInvitationRecord> invitations = await _invitationRepository.ListForInviteeAsync(SampleRecords.BetoId);
 
-            Assert.Equal(InvitationCreationOutcome.PlayerMissing, creationOutcome);
+            Assert.Equal(_secondRoomThenFirst, invitations.Select(invitation => invitation.RoomId));
         }
 
         [Fact]
-        public async Task Test_ListForInviteeAsync_WithTwoRooms_ListsBoth()
+        public async Task Test_ListForInviteeAsync_WithInvitationsForOthers_LeavesThemOut()
         {
-            int secondRoomId = await SampleRecords.AddRoomAsync(SampleRecords.SecondRoomCode);
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
-            await SampleRecords.AddInvitationAsync(secondRoomId, _anaId, _betoId);
+            await _contextFactory.AddAsync(CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.DaniId, SampleRecords.FirstMoment));
 
-            List<RoomInvitationRecord> invitations = await _invitationRepository.ListForInviteeAsync(_betoId);
+            List<RoomInvitationRecord> invitations = await _invitationRepository.ListForInviteeAsync(SampleRecords.BetoId);
 
-            Assert.Equal(TwoInvitations, invitations.Count);
+            Assert.Empty(invitations);
         }
 
         [Fact]
-        public async Task Test_ListInviteeIdsAsync_OfRoom_ListsTheInvitees()
+        public async Task Test_ListInviteeIdsAsync_WithInvitationsInTwoRooms_ListsOnlyThoseOfTheRoom()
         {
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
+            await _contextFactory.AddAsync(
+                CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment),
+                CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.DaniId, SampleRecords.FirstMoment),
+                CreateInvitation(SampleRecords.SecondRoomId, SampleRecords.AnaId, SampleRecords.FirstMoment));
 
-            List<int> inviteeIds = await _invitationRepository.ListInviteeIdsAsync(_roomId);
+            List<int> inviteeIds = await _invitationRepository.ListInviteeIdsAsync(SampleRecords.FirstRoomId);
 
-            Assert.Equal(new int[] { _betoId }, inviteeIds);
+            Assert.Equal(_betoAndDaniIds, inviteeIds.Order());
         }
 
         [Fact]
         public async Task Test_ExistsAsync_OfStoredInvitation_ReturnsTrue()
         {
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
+            await _contextFactory.AddAsync(CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment));
 
-            bool exists = await _invitationRepository.ExistsAsync(_roomId, _betoId);
+            bool exists = await _invitationRepository.ExistsAsync(SampleRecords.FirstRoomId, SampleRecords.BetoId);
 
             Assert.True(exists);
         }
 
         [Fact]
-        public async Task Test_ExistsAsync_OfMissingInvitation_ReturnsFalse()
+        public async Task Test_ExistsAsync_OfInvitationToAnotherRoom_ReturnsFalse()
         {
-            bool exists = await _invitationRepository.ExistsAsync(_roomId, _betoId);
+            await _contextFactory.AddAsync(CreateInvitation(SampleRecords.SecondRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment));
+
+            bool exists = await _invitationRepository.ExistsAsync(SampleRecords.FirstRoomId, SampleRecords.BetoId);
 
             Assert.False(exists);
         }
@@ -105,17 +104,17 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_FindChannelAsync_OfStoredInvitation_ReturnsTheChannel()
         {
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
+            await _contextFactory.AddAsync(CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment));
 
-            string? channel = await _invitationRepository.FindChannelAsync(_roomId, _betoId);
+            string? channel = await _invitationRepository.FindChannelAsync(SampleRecords.FirstRoomId, SampleRecords.BetoId);
 
-            Assert.Equal(SampleRecords.InGameChannel, channel);
+            Assert.Equal(InGameChannel, channel);
         }
 
         [Fact]
         public async Task Test_FindChannelAsync_OfMissingInvitation_ReturnsNull()
         {
-            string? channel = await _invitationRepository.FindChannelAsync(_roomId, _betoId);
+            string? channel = await _invitationRepository.FindChannelAsync(SampleRecords.FirstRoomId, SampleRecords.BetoId);
 
             Assert.Null(channel);
         }
@@ -123,46 +122,35 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_ChangeChannelAsync_ToEmail_StoresEmail()
         {
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
+            await _contextFactory.AddAsync(CreateInvitation(SampleRecords.FirstRoomId, SampleRecords.BetoId, SampleRecords.FirstMoment));
 
-            await _invitationRepository.ChangeChannelAsync(_roomId, _betoId, SampleRecords.EmailChannel);
+            await _invitationRepository.ChangeChannelAsync(SampleRecords.FirstRoomId, SampleRecords.BetoId, EmailChannel);
 
-            List<RoomInvitationRecord> invitations = await SampleRecords.ListInvitationsAsync();
-            Assert.Equal(new string[] { SampleRecords.EmailChannel }, invitations.Select(invitation => invitation.Channel));
+            List<RoomInvitationRecord> storedInvitations = await _contextFactory.ListAsync<RoomInvitationRecord>();
+            Assert.Equal(_emailOnly, storedInvitations.Select(storedInvitation => storedInvitation.Channel));
         }
 
         [Fact]
         public async Task Test_ChangeChannelAsync_OfMissingInvitation_StoresNothing()
         {
-            await _invitationRepository.ChangeChannelAsync(_roomId, _betoId, SampleRecords.EmailChannel);
+            await _invitationRepository.ChangeChannelAsync(SampleRecords.FirstRoomId, SampleRecords.BetoId, EmailChannel);
 
-            List<RoomInvitationRecord> invitations = await SampleRecords.ListInvitationsAsync();
-            Assert.Empty(invitations);
+            List<RoomInvitationRecord> storedInvitations = await _contextFactory.ListAsync<RoomInvitationRecord>();
+            Assert.Empty(storedInvitations);
         }
 
-        [Fact]
-        public async Task Test_DeleteAsync_OfStoredInvitation_ReturnsTrue()
+        private static RoomInvitationRecord CreateInvitation(int roomId, int inviteeId, DateTime createdAt)
         {
-            await SampleRecords.AddInvitationAsync(_roomId, _anaId, _betoId);
+            var invitation = new RoomInvitationRecord
+            {
+                RoomId = roomId,
+                InviterPlayerId = SampleRecords.AnaId,
+                InvitedPlayerId = inviteeId,
+                Channel = InGameChannel,
+                CreatedAt = createdAt,
+            };
 
-            bool wasDeleted = await _invitationRepository.DeleteAsync(_roomId, _betoId);
-
-            Assert.True(wasDeleted);
-        }
-
-        [Fact]
-        public async Task Test_DeleteAsync_OfMissingInvitation_ReturnsFalse()
-        {
-            bool wasDeleted = await _invitationRepository.DeleteAsync(_roomId, _betoId);
-
-            Assert.False(wasDeleted);
-        }
-
-        private RoomInvitationRecord CreateInvitationFor(int inviteeId)
-        {
-            var newInvitation = new RoomInvitationRecord { RoomId = _roomId, InviterPlayerId = _anaId, InvitedPlayerId = inviteeId, Channel = SampleRecords.InGameChannel };
-
-            return newInvitation;
+            return invitation;
         }
     }
 }

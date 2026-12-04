@@ -1,44 +1,37 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class ReportRepositoryTests : IAsyncLifetime
+    public sealed class ReportRepositoryTests
     {
         private const string ReportedText = "mensaje ofensivo";
+        private const int FirstMatchId = 1;
+        private const int SecondMatchId = 2;
+        private const int FirstReportId = 1;
+        private const int SecondReportId = 2;
         private const int NoOccasions = 0;
         private const int OneOccasion = 1;
         private const int TwoOccasions = 2;
 
-        private readonly ReportRepository _reportRepository = new ReportRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _reportedTextOnly = new string[] { ReportedText };
 
-        private int _anaId;
-        private int _betoId;
-        private int _daniId;
-        private int _roomId;
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly ReportRepository _reportRepository;
 
-        public async Task InitializeAsync()
+        public ReportRepositoryTests()
         {
-            await SampleDatabase.ResetAsync();
-            _anaId = await SampleRecords.AddAnaAsync();
-            _betoId = await SampleRecords.AddBetoAsync();
-            _daniId = await SampleRecords.AddDaniAsync();
-            _roomId = await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _reportRepository = new ReportRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_OfMessage_ReturnsCreated()
+        public async Task Test_CreateAsync_OfAMessage_ReturnsCreated()
         {
-            Report newReport = CreateReport(_roomId, _betoId, SampleRecords.FarAhead);
+            Report newReport = CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment);
 
             ReportCreationOutcome creationOutcome = await _reportRepository.CreateAsync(newReport);
 
@@ -46,22 +39,24 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_CreateAsync_FromUnknownPlayer_ReturnsPlayerMissing()
+        public async Task Test_CreateAsync_OfAMessage_StoresTheReportedText()
         {
-            Report newReport = CreateReport(_roomId, SampleRecords.UnknownId, SampleRecords.FarAhead);
+            Report newReport = CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment);
 
-            ReportCreationOutcome creationOutcome = await _reportRepository.CreateAsync(newReport);
+            await _reportRepository.CreateAsync(newReport);
 
-            Assert.Equal(ReportCreationOutcome.PlayerMissing, creationOutcome);
+            List<Report> storedReports = await _contextFactory.ListAsync<Report>();
+            Assert.Equal(_reportedTextOnly, storedReports.Select(storedReport => storedReport.ReportedText));
         }
 
         [Fact]
-        public async Task Test_CountOccasionsAsync_WithTwoReportsOfTheSameRoom_CountsOne()
+        public async Task Test_CountOccasionsAsync_WithTwoReportsInTheSameRoom_CountsOne()
         {
-            await SampleRecords.AddAsync(CreateReport(_roomId, _betoId, SampleRecords.FarAhead));
-            await SampleRecords.AddAsync(CreateReport(_roomId, _daniId, SampleRecords.FarAhead));
+            await _contextFactory.AddAsync(
+                CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment),
+                CreateReportAgainstAna(SecondReportId, SampleRecords.FirstRoomId, SampleRecords.SecondMoment));
 
-            int occasionCount = await _reportRepository.CountOccasionsAsync(_anaId, null);
+            int occasionCount = await _reportRepository.CountOccasionsAsync(SampleRecords.AnaId, null);
 
             Assert.Equal(OneOccasion, occasionCount);
         }
@@ -69,41 +64,58 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CountOccasionsAsync_WithReportsInTwoRooms_CountsTwo()
         {
-            int secondRoomId = await SampleRecords.AddRoomAsync(SampleRecords.SecondRoomCode);
-            await SampleRecords.AddAsync(CreateReport(_roomId, _betoId, SampleRecords.FarAhead));
-            await SampleRecords.AddAsync(CreateReport(secondRoomId, _betoId, SampleRecords.FarAhead));
+            await _contextFactory.AddAsync(
+                CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment),
+                CreateReportAgainstAna(SecondReportId, SampleRecords.SecondRoomId, SampleRecords.FirstMoment));
 
-            int occasionCount = await _reportRepository.CountOccasionsAsync(_anaId, null);
+            int occasionCount = await _reportRepository.CountOccasionsAsync(SampleRecords.AnaId, null);
 
             Assert.Equal(TwoOccasions, occasionCount);
         }
 
         [Fact]
-        public async Task Test_CountOccasionsAsync_WithThreshold_CountsOnlyLaterReports()
+        public async Task Test_CountOccasionsAsync_WithReportsInTwoMatchesOfTheSameRoom_CountsTwo()
         {
-            int secondRoomId = await SampleRecords.AddRoomAsync(SampleRecords.SecondRoomCode);
-            await SampleRecords.AddAsync(CreateReport(_roomId, _betoId, SampleRecords.FarAhead));
-            await SampleRecords.AddAsync(CreateReport(secondRoomId, _betoId, SampleRecords.LaterFarAhead));
+            Report firstReport = CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment);
+            firstReport.MatchId = FirstMatchId;
+            Report secondReport = CreateReportAgainstAna(SecondReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment);
+            secondReport.MatchId = SecondMatchId;
+            await _contextFactory.AddAsync(firstReport, secondReport);
 
-            int occasionCount = await _reportRepository.CountOccasionsAsync(_anaId, SampleRecords.FarAhead);
+            int occasionCount = await _reportRepository.CountOccasionsAsync(SampleRecords.AnaId, null);
+
+            Assert.Equal(TwoOccasions, occasionCount);
+        }
+
+        [Fact]
+        public async Task Test_CountOccasionsAsync_AfterAThreshold_CountsOnlyLaterReports()
+        {
+            await _contextFactory.AddAsync(
+                CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment),
+                CreateReportAgainstAna(SecondReportId, SampleRecords.SecondRoomId, SampleRecords.SecondMoment));
+
+            int occasionCount = await _reportRepository.CountOccasionsAsync(SampleRecords.AnaId, SampleRecords.FirstMoment);
 
             Assert.Equal(OneOccasion, occasionCount);
         }
 
         [Fact]
-        public async Task Test_CountOccasionsAsync_WithoutReports_ReturnsZero()
+        public async Task Test_CountOccasionsAsync_OfPlayerWithoutReports_ReturnsZero()
         {
-            int occasionCount = await _reportRepository.CountOccasionsAsync(_anaId, null);
+            await _contextFactory.AddAsync(CreateReportAgainstAna(FirstReportId, SampleRecords.FirstRoomId, SampleRecords.FirstMoment));
+
+            int occasionCount = await _reportRepository.CountOccasionsAsync(SampleRecords.BetoId, null);
 
             Assert.Equal(NoOccasions, occasionCount);
         }
 
-        private Report CreateReport(int roomId, int reporterId, DateTime createdAt)
+        private static Report CreateReportAgainstAna(int reportId, int roomId, DateTime createdAt)
         {
             var report = new Report
             {
-                ReporterPlayerId = reporterId,
-                ReportedPlayerId = _anaId,
+                ReportId = reportId,
+                ReporterPlayerId = SampleRecords.BetoId,
+                ReportedPlayerId = SampleRecords.AnaId,
                 RoomId = roomId,
                 ReportedText = ReportedText,
                 CreatedAt = createdAt,

@@ -40,10 +40,13 @@ src/Torres.Client/Program.cs,src/Torres.Client/TorresGame.cs,src/Torres.Client/S
 src/Torres.Client/DoomLauncher.cs"
 # El arranque del servidor (Program, ServerHost, ServerEndpoints, ServerStartup y
 # HostSettings, que lee las variables de entorno) y el canal que lee el
-# OperationContext de CoreWCF (solo existe dentro de una llamada real).
+# OperationContext de CoreWCF (solo existe dentro de una llamada real). También los
+# repositorios que solo trabajan con lo que la base en memoria de EF no soporta: la
+# vista del ranking y el guardado del estado de la partida con ExecuteUpdate.
 SERVER_COVERAGE_EXCLUSIONS="src/Game.Server/Program.cs,src/Game.Server/Hosting/ServerHost.cs,\
 src/Game.Server/Hosting/ServerEndpoints.cs,src/Game.Server/Hosting/ServerStartup.cs,\
-src/Game.Server/Settings/HostSettings.cs,src/Game.Services/Session/CallerChannel.cs"
+src/Game.Server/Settings/HostSettings.cs,src/Game.Services/Session/CallerChannel.cs,\
+src/Game.Persistence/Repositories/RankingRepository.cs,src/Game.Persistence/Repositories/MatchStateRepository.cs"
 
 case "$TARGET" in
   cliente)

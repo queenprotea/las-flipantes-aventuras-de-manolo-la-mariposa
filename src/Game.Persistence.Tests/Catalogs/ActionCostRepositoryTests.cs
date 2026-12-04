@@ -6,42 +6,33 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class ActionCostRepositoryTests : IAsyncLifetime
+    public sealed class ActionCostRepositoryTests
     {
-        private const int SeededCosts = 6;
+        private const string PlacementCode = "caterpillar_placement";
+        private const string GrowthCode = "flower_growth";
         private const short PlacementCost = 2;
+        private const short GrowthCost = 1;
 
-        private readonly ActionCostRepository _costRepository = new ActionCostRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _codesInOrder = new string[] { PlacementCode, GrowthCode };
 
-        public Task InitializeAsync()
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly ActionCostRepository _costRepository;
+
+        public ActionCostRepositoryTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _costRepository = new ActionCostRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_GetAllAsync_AfterTheSeed_ListsEveryCost()
+        public async Task Test_GetAllAsync_WithStoredCosts_SortsByCode()
         {
+            await _contextFactory.AddAsync(
+                new ActionCost { ActionCode = GrowthCode, ActionPointCost = GrowthCost },
+                new ActionCost { ActionCode = PlacementCode, ActionPointCost = PlacementCost });
+
             List<ActionCost> actionCosts = await _costRepository.GetAllAsync();
 
-            Assert.Equal(SeededCosts, actionCosts.Count);
-        }
-
-        [Fact]
-        public async Task Test_GetAllAsync_AfterTheSeed_ChargesTwoForAPlacement()
-        {
-            List<ActionCost> actionCosts = await _costRepository.GetAllAsync();
-
-            ActionCost placementCost = actionCosts.Single(actionCost => actionCost.ActionCode == ActionCostCodes.CaterpillarPlacement);
-            Assert.Equal(PlacementCost, placementCost.ActionPointCost);
+            Assert.Equal(_codesInOrder, actionCosts.Select(actionCost => actionCost.ActionCode));
         }
     }
 }

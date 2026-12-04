@@ -6,13 +6,11 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-using Npgsql;
-
 namespace Game.Persistence
 {
     public sealed class RoomRecordRepository : IRoomRecordRepository
     {
-        private const string OpenCodeIndex = "ux_room_code_open";
+        internal const string OpenCodeIndex = "ux_room_code_open";
         private const string UnexpectedViolationMessage = "The room row broke the unique index {0}.";
 
         private readonly IDbContextFactory<TorresDbContext> _contextFactory;
@@ -38,9 +36,9 @@ namespace Game.Persistence
                 createdRoomId = newRoom.RoomId;
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } uniqueViolation)
+                when (DatabaseViolation.IsUniqueViolation(exception))
             {
-                RejectUnexpectedViolation(uniqueViolation, exception);
+                RejectUnexpectedViolation(exception);
             }
 
             return createdRoomId;
@@ -74,14 +72,15 @@ namespace Game.Persistence
             return closedCount;
         }
 
-        private static void RejectUnexpectedViolation(PostgresException uniqueViolation, DbUpdateException exception)
+        internal static void RejectUnexpectedViolation(DbUpdateException exception)
         {
-            if (uniqueViolation.ConstraintName == OpenCodeIndex)
+            string? violatedIndex = DatabaseViolation.FindViolatedConstraint(exception);
+            if (violatedIndex == OpenCodeIndex)
             {
                 return;
             }
 
-            string violationMessage = string.Format(CultureInfo.InvariantCulture, UnexpectedViolationMessage, uniqueViolation.ConstraintName);
+            string violationMessage = string.Format(CultureInfo.InvariantCulture, UnexpectedViolationMessage, violatedIndex);
             throw new InvalidOperationException(violationMessage, exception);
         }
     }

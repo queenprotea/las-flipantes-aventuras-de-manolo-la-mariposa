@@ -4,8 +4,6 @@ using System.Threading.Tasks;
 
 using Microsoft.EntityFrameworkCore;
 
-using Npgsql;
-
 namespace Game.Persistence
 {
     public sealed class RoomInvitationRepository : IRoomInvitationRepository
@@ -76,12 +74,12 @@ namespace Game.Persistence
                 await databaseContext.SaveChangesAsync();
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+                when (DatabaseViolation.IsUniqueViolation(exception))
             {
                 creationOutcome = InvitationCreationOutcome.AlreadyPending;
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+                when (DatabaseViolation.IsForeignKeyViolation(exception))
             {
                 creationOutcome = InvitationCreationOutcome.PlayerMissing;
             }

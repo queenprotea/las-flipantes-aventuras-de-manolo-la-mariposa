@@ -1,36 +1,50 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class BuildAllowanceRepositoryTests : IAsyncLifetime
+    public sealed class BuildAllowanceRepositoryTests
     {
-        private const int SeededAllowances = 32;
+        private const short FirstRound = 1;
+        private const short FirstTurn = 1;
+        private const short SecondTurn = 2;
+        private const short ThirdTurn = 3;
+        private const short BuildingCount = 1;
 
-        private readonly BuildAllowanceRepository _allowanceRepository = new BuildAllowanceRepository(SampleDatabase.ContextFactory);
+        private static readonly short[] _turnsInOrder = new short[] { FirstTurn, SecondTurn, ThirdTurn };
 
-        public Task InitializeAsync()
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly BuildAllowanceRepository _allowanceRepository;
+
+        public BuildAllowanceRepositoryTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _allowanceRepository = new BuildAllowanceRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_GetAllAsync_AfterTheSeed_ListsEveryAllowance()
+        public async Task Test_GetAllAsync_WithStoredAllowances_SortsByTurn()
         {
+            await _contextFactory.AddAsync(CreateAllowance(ThirdTurn), CreateAllowance(FirstTurn), CreateAllowance(SecondTurn));
+
             List<BuildAllowance> buildAllowances = await _allowanceRepository.GetAllAsync();
 
-            Assert.Equal(SeededAllowances, buildAllowances.Count);
+            Assert.Equal(_turnsInOrder, buildAllowances.Select(buildAllowance => buildAllowance.TurnNumber));
+        }
+
+        private static BuildAllowance CreateAllowance(short turnNumber)
+        {
+            var buildAllowance = new BuildAllowance
+            {
+                PlayerCount = SampleRecords.TwoPlayers,
+                RoundNumber = FirstRound,
+                TurnNumber = turnNumber,
+                BuildingCount = BuildingCount,
+            };
+
+            return buildAllowance;
         }
     }
 }

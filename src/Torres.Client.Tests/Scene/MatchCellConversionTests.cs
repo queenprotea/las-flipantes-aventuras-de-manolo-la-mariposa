@@ -22,7 +22,7 @@ namespace Torres.Client.Tests
         };
 
         [Fact]
-        public void Test_ToBoardCell_OfAMatchCell_KeepsRowAndColumn()
+        public void Test_CreateBoardCell_OfAMatchCell_KeepsItsPosition()
         {
             BoardCell boardCell = MatchCellConversion.CreateBoardCell(_matchCell);
 
@@ -30,7 +30,7 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_ToBoardCells_OfOneMatchCell_ReturnsItsBoardCell()
+        public void Test_CreateBoardCells_OfOneMatchCell_ReturnsItsBoardCell()
         {
             IReadOnlyList<BoardCell> boardCells = MatchCellConversion.CreateBoardCells(new List<MatchCell> { _matchCell });
 
@@ -38,7 +38,7 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_ToMatchCell_OfABoardCell_KeepsTheRow()
+        public void Test_BuildMatchCell_OfABoardCell_KeepsTheRow()
         {
             MatchCell matchCell = MatchCellConversion.BuildMatchCell(_boardCell);
 
@@ -46,7 +46,7 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_ToMatchCell_OfABoardCell_KeepsTheColumn()
+        public void Test_BuildMatchCell_OfABoardCell_KeepsTheColumn()
         {
             MatchCell matchCell = MatchCellConversion.BuildMatchCell(_boardCell);
 

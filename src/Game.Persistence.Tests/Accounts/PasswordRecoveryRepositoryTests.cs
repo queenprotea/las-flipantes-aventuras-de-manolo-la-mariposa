@@ -1,61 +1,56 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class PasswordRecoveryRepositoryTests : IAsyncLifetime
+    public sealed class PasswordRecoveryRepositoryTests
     {
         private const string FirstCode = "482915";
         private const string SecondCode = "731046";
-        private const string NewPasswordHash = "$2a$11$hash.nuevo.de.prueba.que.no.se.revisa.aqui";
+        private const string NewPasswordHash = "$2a$11$hash.nuevo.de.prueba";
 
-        private readonly PasswordRecoveryRepository _recoveryRepository = new PasswordRecoveryRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _secondCodeOnly = new string[] { SecondCode };
 
-        private int _anaId;
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly PasswordRecoveryRepository _recoveryRepository;
 
-        public async Task InitializeAsync()
+        public PasswordRecoveryRepositoryTests()
         {
-            await SampleDatabase.ResetAsync();
-            _anaId = await SampleRecords.AddAnaAsync();
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _recoveryRepository = new PasswordRecoveryRepository(_contextFactory);
         }
 
         [Fact]
         public async Task Test_ReplaceAsync_WithoutPreviousCode_StoresTheCode()
         {
-            PasswordRecovery newRecovery = CreateRecovery(SecondCode);
+            PasswordRecovery newRecovery = CreateRecoveryOfAna(SecondCode);
 
             await _recoveryRepository.ReplaceAsync(newRecovery);
 
-            PasswordRecovery? storedRecovery = await SampleRecords.FindRecoveryAsync(_anaId);
-            Assert.Equal(SecondCode, storedRecovery?.Code);
+            List<PasswordRecovery> storedRecoveries = await _contextFactory.ListAsync<PasswordRecovery>();
+            Assert.Equal(_secondCodeOnly, storedRecoveries.Select(storedRecovery => storedRecovery.Code));
         }
 
         [Fact]
-        public async Task Test_ReplaceAsync_WithPreviousCode_ReplacesTheCode()
+        public async Task Test_ReplaceAsync_WithPreviousCode_KeepsOnlyTheNewCode()
         {
-            await SampleRecords.AddAsync(CreateRecovery(FirstCode));
-            PasswordRecovery newRecovery = CreateRecovery(SecondCode);
+            await _contextFactory.AddAsync(CreateRecoveryOfAna(FirstCode));
+            PasswordRecovery newRecovery = CreateRecoveryOfAna(SecondCode);
 
             await _recoveryRepository.ReplaceAsync(newRecovery);
 
-            PasswordRecovery? storedRecovery = await SampleRecords.FindRecoveryAsync(_anaId);
-            Assert.Equal(SecondCode, storedRecovery?.Code);
+            List<PasswordRecovery> storedRecoveries = await _contextFactory.ListAsync<PasswordRecovery>();
+            Assert.Equal(_secondCodeOnly, storedRecoveries.Select(storedRecovery => storedRecovery.Code));
         }
 
         [Fact]
         public async Task Test_FindAsync_OfStoredRecovery_ReturnsTheCode()
         {
-            await SampleRecords.AddAsync(CreateRecovery(FirstCode));
+            await _contextFactory.AddAsync(CreateRecoveryOfAna(FirstCode));
 
-            PasswordRecovery? foundRecovery = await _recoveryRepository.FindAsync(_anaId);
+            PasswordRecovery? foundRecovery = await _recoveryRepository.FindAsync(SampleRecords.AnaId);
 
             Assert.Equal(FirstCode, foundRecovery?.Code);
         }
@@ -63,7 +58,7 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_FindAsync_WithoutRecovery_ReturnsNull()
         {
-            PasswordRecovery? foundRecovery = await _recoveryRepository.FindAsync(_anaId);
+            PasswordRecovery? foundRecovery = await _recoveryRepository.FindAsync(SampleRecords.AnaId);
 
             Assert.Null(foundRecovery);
         }
@@ -71,9 +66,10 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CompleteAsync_WithPendingRecovery_ReturnsTrue()
         {
-            await SampleRecords.AddAsync(CreateRecovery(FirstCode));
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
+            await _contextFactory.AddAsync(CreateRecoveryOfAna(FirstCode));
 
-            bool wasCompleted = await _recoveryRepository.CompleteAsync(_anaId, NewPasswordHash);
+            bool wasCompleted = await _recoveryRepository.CompleteAsync(SampleRecords.AnaId, NewPasswordHash);
 
             Assert.True(wasCompleted);
         }
@@ -81,36 +77,52 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CompleteAsync_WithPendingRecovery_StoresTheNewHash()
         {
-            await SampleRecords.AddAsync(CreateRecovery(FirstCode));
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
+            await _contextFactory.AddAsync(CreateRecoveryOfAna(FirstCode));
 
-            await _recoveryRepository.CompleteAsync(_anaId, NewPasswordHash);
+            await _recoveryRepository.CompleteAsync(SampleRecords.AnaId, NewPasswordHash);
 
-            Player? storedPlayer = await SampleRecords.FindPlayerAsync(_anaId);
-            Assert.Equal(NewPasswordHash, storedPlayer?.PasswordHash);
+            List<Player> storedPlayers = await _contextFactory.ListAsync<Player>();
+            Player storedAna = storedPlayers.Single();
+            Assert.Equal(NewPasswordHash, storedAna.PasswordHash);
         }
 
         [Fact]
-        public async Task Test_CompleteAsync_WithPendingRecovery_RemovesTheRecovery()
+        public async Task Test_CompleteAsync_WithPendingRecovery_RemovesTheCode()
         {
-            await SampleRecords.AddAsync(CreateRecovery(FirstCode));
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
+            await _contextFactory.AddAsync(CreateRecoveryOfAna(FirstCode));
 
-            await _recoveryRepository.CompleteAsync(_anaId, NewPasswordHash);
+            await _recoveryRepository.CompleteAsync(SampleRecords.AnaId, NewPasswordHash);
 
-            PasswordRecovery? storedRecovery = await SampleRecords.FindRecoveryAsync(_anaId);
-            Assert.Null(storedRecovery);
+            List<PasswordRecovery> storedRecoveries = await _contextFactory.ListAsync<PasswordRecovery>();
+            Assert.Empty(storedRecoveries);
         }
 
         [Fact]
         public async Task Test_CompleteAsync_WithoutRecovery_ReturnsFalse()
         {
-            bool wasCompleted = await _recoveryRepository.CompleteAsync(_anaId, NewPasswordHash);
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
+
+            bool wasCompleted = await _recoveryRepository.CompleteAsync(SampleRecords.AnaId, NewPasswordHash);
 
             Assert.False(wasCompleted);
         }
 
-        private PasswordRecovery CreateRecovery(string code)
+        [Fact]
+        public async Task Test_CompleteAsync_WithoutPlayer_KeepsTheCode()
         {
-            var recovery = new PasswordRecovery { PlayerId = _anaId, Code = code, CreatedAt = SampleRecords.FarAhead };
+            await _contextFactory.AddAsync(CreateRecoveryOfAna(FirstCode));
+
+            await _recoveryRepository.CompleteAsync(SampleRecords.AnaId, NewPasswordHash);
+
+            List<PasswordRecovery> storedRecoveries = await _contextFactory.ListAsync<PasswordRecovery>();
+            Assert.Single(storedRecoveries);
+        }
+
+        private static PasswordRecovery CreateRecoveryOfAna(string code)
+        {
+            var recovery = new PasswordRecovery { PlayerId = SampleRecords.AnaId, Code = code, CreatedAt = SampleRecords.FirstMoment };
 
             return recovery;
         }

@@ -29,9 +29,9 @@ namespace Game.Server.Tests
         private static readonly string _encodedShortKey = Convert.ToBase64String(new byte[ShortKeyBytes]);
 
         [Fact]
-        public void Test_Read_WithPositiveTimes_ReturnsTheMaintenancePeriod()
+        public void Test_Read_WithPositiveTimes_ReadsTheMaintenancePeriodInSeconds()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(MaintenancePeriodText));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(MaintenancePeriodText, ReceiveTimeoutText, SendTimeoutText));
 
             SessionSettings settings = SessionSettings.Read(configuration);
 
@@ -39,9 +39,9 @@ namespace Game.Server.Tests
         }
 
         [Fact]
-        public void Test_Read_WithPositiveTimes_ReturnsTheReceiveTimeout()
+        public void Test_Read_WithPositiveTimes_ReadsTheReceiveTimeoutInMinutes()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(MaintenancePeriodText));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(MaintenancePeriodText, ReceiveTimeoutText, SendTimeoutText));
 
             SessionSettings settings = SessionSettings.Read(configuration);
 
@@ -49,19 +49,22 @@ namespace Game.Server.Tests
         }
 
         [Fact]
-        public void Test_Read_WithPositiveTimes_ReturnsTheSendTimeout()
+        public void Test_Read_WithPositiveTimes_ReadsTheSendTimeoutInSeconds()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(MaintenancePeriodText));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(MaintenancePeriodText, ReceiveTimeoutText, SendTimeoutText));
 
             SessionSettings settings = SessionSettings.Read(configuration);
 
             Assert.Equal(_sendTimeout, settings.SendTimeout);
         }
 
-        [Fact]
-        public void Test_Read_WithZeroMaintenancePeriod_ThrowsInvalidOperationException()
+        [Theory]
+        [InlineData(ZeroText, ReceiveTimeoutText, SendTimeoutText)]
+        [InlineData(MaintenancePeriodText, ZeroText, SendTimeoutText)]
+        [InlineData(MaintenancePeriodText, ReceiveTimeoutText, ZeroText)]
+        public void Test_Read_WithAZeroTime_ThrowsInvalidOperationException(string maintenancePeriodText, string receiveTimeoutText, string sendTimeoutText)
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(ZeroText));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateSessionValues(maintenancePeriodText, receiveTimeoutText, sendTimeoutText));
 
             Assert.Throws<InvalidOperationException>(() => SessionSettings.Read(configuration));
         }
@@ -100,13 +103,13 @@ namespace Game.Server.Tests
             Assert.Throws<InvalidOperationException>(() => SessionSettings.DecodeSigningKey(null));
         }
 
-        private static Dictionary<string, string?> CreateSessionValues(string maintenancePeriodText)
+        private static Dictionary<string, string?> CreateSessionValues(string maintenancePeriodText, string receiveTimeoutText, string sendTimeoutText)
         {
             var sessionValues = new Dictionary<string, string?>
             {
                 { MaintenancePeriodKey, maintenancePeriodText },
-                { ReceiveTimeoutKey, ReceiveTimeoutText },
-                { SendTimeoutKey, SendTimeoutText },
+                { ReceiveTimeoutKey, receiveTimeoutText },
+                { SendTimeoutKey, sendTimeoutText },
             };
 
             return sessionValues;

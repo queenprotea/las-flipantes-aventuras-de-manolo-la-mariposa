@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-using Game.Services;
-
 using Microsoft.Extensions.Configuration;
 
 using Xunit;
@@ -21,6 +19,8 @@ namespace Game.Server.Tests
         private const string RealPortKey = "Email:Real:Port";
         private const string TrueText = "true";
         private const string FalseText = "false";
+        private const string BlankText = "   ";
+        private const string ZeroText = "0";
         private const string SenderAddress = "torres@torres.mx";
         private const string SenderName = "Torres";
         private const string SendTimeoutText = "10";
@@ -37,7 +37,7 @@ namespace Game.Server.Tests
         [Fact]
         public void Test_Read_UsingTheLocalServer_ChoosesTheLocalHost()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(FalseText, SenderAddress));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(FalseText));
 
             EmailSettings settings = EmailSettings.Read(configuration);
 
@@ -47,7 +47,7 @@ namespace Game.Server.Tests
         [Fact]
         public void Test_Read_UsingTheLocalServer_ChoosesTheLocalPort()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(FalseText, SenderAddress));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(FalseText));
 
             EmailSettings settings = EmailSettings.Read(configuration);
 
@@ -57,7 +57,7 @@ namespace Game.Server.Tests
         [Fact]
         public void Test_Read_UsingTheRealServer_ChoosesTheRealHost()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(TrueText, SenderAddress));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(TrueText));
 
             EmailSettings settings = EmailSettings.Read(configuration);
 
@@ -67,7 +67,7 @@ namespace Game.Server.Tests
         [Fact]
         public void Test_Read_UsingTheRealServer_ChoosesTheRealPort()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(TrueText, SenderAddress));
+            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(TrueText));
 
             EmailSettings settings = EmailSettings.Read(configuration);
 
@@ -75,9 +75,28 @@ namespace Game.Server.Tests
         }
 
         [Fact]
-        public void Test_Read_WithoutSenderAddress_ThrowsInvalidOperationException()
+        public void Test_Read_UsingTheLocalServerWithoutRealPort_ChoosesTheLocalPort()
         {
-            IConfiguration configuration = SampleSettings.CreateConfiguration(CreateEmailValues(FalseText, string.Empty));
+            Dictionary<string, string?> emailValues = CreateEmailValues(FalseText);
+            emailValues[RealPortKey] = ZeroText;
+            IConfiguration configuration = SampleSettings.CreateConfiguration(emailValues);
+
+            EmailSettings settings = EmailSettings.Read(configuration);
+
+            Assert.Equal(LocalPort, settings.ChosenPort);
+        }
+
+        [Theory]
+        [InlineData(FalseText, SenderAddressKey, BlankText)]
+        [InlineData(FalseText, SenderNameKey, BlankText)]
+        [InlineData(FalseText, SendTimeoutKey, ZeroText)]
+        [InlineData(FalseText, LocalHostKey, BlankText)]
+        [InlineData(TrueText, RealPortKey, ZeroText)]
+        public void Test_Read_WithAMissingValue_ThrowsInvalidOperationException(string usesRealServerText, string missingKey, string missingValue)
+        {
+            Dictionary<string, string?> emailValues = CreateEmailValues(usesRealServerText);
+            emailValues[missingKey] = missingValue;
+            IConfiguration configuration = SampleSettings.CreateConfiguration(emailValues);
 
             Assert.Throws<InvalidOperationException>(() => EmailSettings.Read(configuration));
         }
@@ -91,31 +110,34 @@ namespace Game.Server.Tests
         }
 
         [Fact]
-        public void Test_CreateSender_ForTheLocalServer_ReturnsASender()
+        public void Test_CreateSender_ForTheLocalServerWithoutCredentials_AcceptsIt()
         {
             EmailSettings settings = CreateSettings(false);
 
-            EmailSender emailSender = settings.CreateSender(null, null);
+            Exception? rejection = Record.Exception(() => settings.CreateSender(null, null));
 
-            Assert.NotNull(emailSender);
+            Assert.Null(rejection);
         }
 
         [Fact]
-        public void Test_CreateSender_ForTheRealServerWithCredentials_ReturnsASender()
+        public void Test_CreateSender_ForTheRealServerWithCredentials_AcceptsIt()
         {
             EmailSettings settings = CreateSettings(true);
 
-            EmailSender emailSender = settings.CreateSender(SmtpUserName, SmtpPassword);
+            Exception? rejection = Record.Exception(() => settings.CreateSender(SmtpUserName, SmtpPassword));
 
-            Assert.NotNull(emailSender);
+            Assert.Null(rejection);
         }
 
-        [Fact]
-        public void Test_CreateSender_ForTheRealServerWithoutPassword_ThrowsInvalidOperationException()
+        [Theory]
+        [InlineData(SmtpUserName, null)]
+        [InlineData(null, SmtpPassword)]
+        [InlineData(BlankText, SmtpPassword)]
+        public void Test_CreateSender_ForTheRealServerWithIncompleteCredentials_ThrowsInvalidOperationException(string? smtpUserName, string? smtpPassword)
         {
             EmailSettings settings = CreateSettings(true);
 
-            Assert.Throws<InvalidOperationException>(() => settings.CreateSender(SmtpUserName, null));
+            Assert.Throws<InvalidOperationException>(() => settings.CreateSender(smtpUserName, smtpPassword));
         }
 
         private static EmailSettings CreateSettings(bool usesRealServer)
@@ -133,12 +155,12 @@ namespace Game.Server.Tests
             return settings;
         }
 
-        private static Dictionary<string, string?> CreateEmailValues(string usesRealServerText, string senderAddress)
+        private static Dictionary<string, string?> CreateEmailValues(string usesRealServerText)
         {
             var emailValues = new Dictionary<string, string?>
             {
                 { UsesRealServerKey, usesRealServerText },
-                { SenderAddressKey, senderAddress },
+                { SenderAddressKey, SenderAddress },
                 { SenderNameKey, SenderName },
                 { SendTimeoutKey, SendTimeoutText },
                 { LocalHostKey, LocalHost },

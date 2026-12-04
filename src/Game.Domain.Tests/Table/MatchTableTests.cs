@@ -296,7 +296,7 @@ namespace Game.Domain.Tests
         }
 
         [Fact]
-        public void Test_Restore_WithPlacedCaterpillars_RestoresThem()
+        public void Test_RestoreFromSnapshot_WithPlacedCaterpillars_RestoresThem()
         {
             var placedCaterpillars = new Caterpillar[] { _seatOneCaterpillar, _seatTwoCaterpillar };
             MatchSnapshot snapshot = CreateThreeSeatSnapshot(TablePhase.CaterpillarPlacement, SampleRules.SeatNumberThree, placedCaterpillars);
@@ -307,7 +307,7 @@ namespace Game.Domain.Tests
         }
 
         [Fact]
-        public void Test_Restore_WithActiveSeatBeyondSeatCount_ThrowsArgumentOutOfRangeException()
+        public void Test_RestoreFromSnapshot_WithActiveSeatBeyondSeatCount_ThrowsArgumentOutOfRangeException()
         {
             MatchSnapshot snapshot = CreateThreeSeatSnapshot(TablePhase.CaterpillarPlacement, SeatNumberFour, Array.Empty<Caterpillar>());
 
@@ -315,7 +315,7 @@ namespace Game.Domain.Tests
         }
 
         [Fact]
-        public void Test_Restore_WithCaterpillarOutsideBoard_ThrowsArgumentOutOfRangeException()
+        public void Test_RestoreFromSnapshot_WithCaterpillarOutsideBoard_ThrowsArgumentOutOfRangeException()
         {
             var outsideCaterpillars = new Caterpillar[] { new Caterpillar(SampleRules.SeatNumberOne, SampleLayouts.OutsideCell) };
             MatchSnapshot snapshot = CreateThreeSeatSnapshot(TablePhase.CaterpillarPlacement, SampleRules.SeatNumberOne, outsideCaterpillars);
@@ -324,7 +324,7 @@ namespace Game.Domain.Tests
         }
 
         [Fact]
-        public void Test_Restore_WithTurnBeyondTheRound_ThrowsArgumentOutOfRangeException()
+        public void Test_RestoreFromSnapshot_WithTurnBeyondTheRound_ThrowsArgumentOutOfRangeException()
         {
             int turnBeyondTheRound = SampleRules.ThreeSeatRules.GetTurnCount(MatchTable.FirstRoundNumber) + 1;
             var snapshot = new MatchSnapshot(TablePhase.PlayerTurn, MatchTable.FirstRoundNumber, turnBeyondTheRound, SampleRules.ThreeSeatCount, SampleRules.SeatNumberOne, SampleRules.NoActionPoints, NoBuilds, SampleLayouts.FiveStartingFlowers, Array.Empty<Caterpillar>(), null, Array.Empty<SeatStanding>(), Array.Empty<SeatCards>(), Array.Empty<int>(), null);

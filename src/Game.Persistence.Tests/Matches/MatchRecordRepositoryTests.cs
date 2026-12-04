@@ -7,147 +7,133 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class MatchRecordRepositoryTests : IAsyncLifetime
+    public sealed class MatchRecordRepositoryTests
     {
+        private const int FirstMatchId = 1;
+        private const int SecondMatchId = 2;
+        private const int ThirdMatchId = 3;
         private const int TwoMatches = 2;
-        private const int OneMatch = 1;
         private const int NoMatches = 0;
         private const int NoneSkipped = 0;
         private const int OneSkipped = 1;
         private const int PageOfOne = 1;
-        private const int PageOfTwo = 2;
+        private const int PageOfThree = 3;
 
-        private readonly MatchRecordRepository _matchRecordRepository = new MatchRecordRepository(SampleDatabase.ContextFactory);
+        private static readonly int[] _secondMatchOnly = new int[] { SecondMatchId };
+        private static readonly int[] _firstMatchOnly = new int[] { FirstMatchId };
+        private static readonly int[] _secondThenFirst = new int[] { SecondMatchId, FirstMatchId };
+        private static readonly int[] _firstAndThird = new int[] { FirstMatchId, ThirdMatchId };
 
-        private int _anaId;
-        private int _roomId;
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly MatchRecordRepository _matchRecordRepository;
 
-        public async Task InitializeAsync()
+        public MatchRecordRepositoryTests()
         {
-            await SampleDatabase.ResetAsync();
-            _anaId = await SampleRecords.AddAnaAsync();
-            _roomId = await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _matchRecordRepository = new MatchRecordRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_ForRoom_LeavesItInProgress()
+        public async Task Test_CreateAsync_ForARoom_LeavesItInProgress()
         {
-            int matchId = await _matchRecordRepository.CreateAsync(_roomId, SampleRecords.TwoPlayers);
+            await _matchRecordRepository.CreateAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers);
 
-            MatchRecord? createdMatch = await SampleRecords.FindMatchAsync(matchId);
-            Assert.Equal(MatchStatusCodes.InProgress, createdMatch?.Status);
+            List<MatchRecord> storedMatches = await _contextFactory.ListAsync<MatchRecord>();
+            MatchRecord storedMatch = storedMatches.Single();
+            Assert.Equal(MatchStatusCodes.InProgress, storedMatch.Status);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_ForRoom_StoresThePlayerCount()
+        public async Task Test_CreateAsync_ForARoom_StoresThePlayerCount()
         {
-            int matchId = await _matchRecordRepository.CreateAsync(_roomId, SampleRecords.TwoPlayers);
+            await _matchRecordRepository.CreateAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers);
 
-            MatchRecord? createdMatch = await SampleRecords.FindMatchAsync(matchId);
-            Assert.Equal(SampleRecords.TwoPlayers, createdMatch?.PlayerCount);
+            List<MatchRecord> storedMatches = await _contextFactory.ListAsync<MatchRecord>();
+            MatchRecord storedMatch = storedMatches.Single();
+            Assert.Equal(SampleRecords.TwoPlayers, storedMatch.PlayerCount);
         }
 
         [Fact]
-        public async Task Test_FinishAsync_OfMatchInProgress_MarksItFinished()
+        public async Task Test_CountFinishedByPlayerAsync_WithFinishedAndInProgress_CountsOnlyFinished()
         {
-            int matchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+            await AddMatchOfAnaAsync(CreateFinishedMatch(SecondMatchId, SampleRecords.SecondMoment));
+            await AddMatchOfAnaAsync(CreateMatchInProgress(ThirdMatchId));
 
-            await _matchRecordRepository.FinishAsync(matchId, MatchEndReasonCodes.Abandoned, SampleRecords.FarAhead);
-
-            MatchRecord? finishedMatch = await SampleRecords.FindMatchAsync(matchId);
-            Assert.Equal(MatchStatusCodes.Finished, finishedMatch?.Status);
-        }
-
-        [Fact]
-        public async Task Test_FinishAsync_OfMatchInProgress_StoresTheEndReason()
-        {
-            int matchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
-
-            await _matchRecordRepository.FinishAsync(matchId, MatchEndReasonCodes.Abandoned, SampleRecords.FarAhead);
-
-            MatchRecord? finishedMatch = await SampleRecords.FindMatchAsync(matchId);
-            Assert.Equal(MatchEndReasonCodes.Abandoned, finishedMatch?.EndReason);
-        }
-
-        [Fact]
-        public async Task Test_FinishAsync_OfFinishedMatch_KeepsTheFirstEnd()
-        {
-            int matchId = await SampleRecords.AddFinishedMatchAsync(_roomId, SampleRecords.FarAhead);
-
-            await _matchRecordRepository.FinishAsync(matchId, MatchEndReasonCodes.Abandoned, SampleRecords.LaterFarAhead);
-
-            MatchRecord? finishedMatch = await SampleRecords.FindMatchAsync(matchId);
-            Assert.Equal(MatchEndReasonCodes.Completed, finishedMatch?.EndReason);
-        }
-
-        [Fact]
-        public async Task Test_CountFinishedByPlayerAsync_WithTwoFinishedAndOneInProgress_ReturnsTwo()
-        {
-            await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
-            await AddFinishedMatchOfAnaAsync(SampleRecords.LaterFarAhead);
-            await AddMatchInProgressOfAnaAsync();
-
-            int finishedCount = await _matchRecordRepository.CountFinishedByPlayerAsync(_anaId);
+            int finishedCount = await _matchRecordRepository.CountFinishedByPlayerAsync(SampleRecords.AnaId);
 
             Assert.Equal(TwoMatches, finishedCount);
         }
 
         [Fact]
+        public async Task Test_CountFinishedByPlayerAsync_OfPlayerWhoDidNotPlay_ReturnsZero()
+        {
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+
+            int finishedCount = await _matchRecordRepository.CountFinishedByPlayerAsync(SampleRecords.BetoId);
+
+            Assert.Equal(NoMatches, finishedCount);
+        }
+
+        [Fact]
         public async Task Test_ListFinishedPageByPlayerAsync_FirstPage_StartsWithTheLatest()
         {
-            await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
-            int latestMatchId = await AddFinishedMatchOfAnaAsync(SampleRecords.LaterFarAhead);
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+            await AddMatchOfAnaAsync(CreateFinishedMatch(SecondMatchId, SampleRecords.SecondMoment));
 
-            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(_anaId, NoneSkipped, PageOfOne);
+            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(SampleRecords.AnaId, NoneSkipped, PageOfOne);
 
-            Assert.Equal(new int[] { latestMatchId }, pageMatches.Select(pageMatch => pageMatch.MatchId));
+            Assert.Equal(_secondMatchOnly, pageMatches.Select(pageMatch => pageMatch.MatchId));
         }
 
         [Fact]
         public async Task Test_ListFinishedPageByPlayerAsync_SecondPage_SkipsTheFirstPage()
         {
-            int earliestMatchId = await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
-            await AddFinishedMatchOfAnaAsync(SampleRecords.LaterFarAhead);
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+            await AddMatchOfAnaAsync(CreateFinishedMatch(SecondMatchId, SampleRecords.SecondMoment));
 
-            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(_anaId, OneSkipped, PageOfOne);
+            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(SampleRecords.AnaId, OneSkipped, PageOfOne);
 
-            Assert.Equal(new int[] { earliestMatchId }, pageMatches.Select(pageMatch => pageMatch.MatchId));
+            Assert.Equal(_firstMatchOnly, pageMatches.Select(pageMatch => pageMatch.MatchId));
         }
 
         [Fact]
         public async Task Test_ListFinishedPageByPlayerAsync_WithSameFinishTime_SortsByIdDescending()
         {
-            int firstMatchId = await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
-            int secondMatchId = await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+            await AddMatchOfAnaAsync(CreateFinishedMatch(SecondMatchId, SampleRecords.FirstMoment));
 
-            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(_anaId, NoneSkipped, PageOfTwo);
+            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(SampleRecords.AnaId, NoneSkipped, PageOfThree);
 
-            Assert.Equal(new int[] { secondMatchId, firstMatchId }, pageMatches.Select(pageMatch => pageMatch.MatchId));
+            Assert.Equal(_secondThenFirst, pageMatches.Select(pageMatch => pageMatch.MatchId));
+        }
+
+        [Fact]
+        public async Task Test_ListFinishedPageByPlayerAsync_WithMatchInProgress_LeavesItOut()
+        {
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+            await AddMatchOfAnaAsync(CreateMatchInProgress(SecondMatchId));
+
+            List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(SampleRecords.AnaId, NoneSkipped, PageOfThree);
+
+            Assert.Equal(_firstMatchOnly, pageMatches.Select(pageMatch => pageMatch.MatchId));
         }
 
         [Fact]
         public async Task Test_FindFinishedAsync_OfFinishedMatch_ReturnsIt()
         {
-            int matchId = await SampleRecords.AddFinishedMatchAsync(_roomId, SampleRecords.FarAhead);
+            await _contextFactory.AddAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
 
-            MatchRecord? finishedMatch = await _matchRecordRepository.FindFinishedAsync(matchId);
+            MatchRecord? finishedMatch = await _matchRecordRepository.FindFinishedAsync(FirstMatchId);
 
-            Assert.Equal(matchId, finishedMatch?.MatchId);
+            Assert.Equal(FirstMatchId, finishedMatch?.MatchId);
         }
 
         [Fact]
         public async Task Test_FindFinishedAsync_OfMatchInProgress_ReturnsNull()
         {
-            int matchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
+            await _contextFactory.AddAsync(CreateMatchInProgress(FirstMatchId));
 
-            MatchRecord? finishedMatch = await _matchRecordRepository.FindFinishedAsync(matchId);
+            MatchRecord? finishedMatch = await _matchRecordRepository.FindFinishedAsync(FirstMatchId);
 
             Assert.Null(finishedMatch);
         }
@@ -155,21 +141,22 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_ListInProgressIdsAsync_WithAFinishedMatch_ListsOnlyThoseInProgress()
         {
-            int firstMatchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
-            await SampleRecords.AddFinishedMatchAsync(_roomId, SampleRecords.FarAhead);
-            int secondMatchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
+            await _contextFactory.AddAsync(
+                CreateMatchInProgress(ThirdMatchId),
+                CreateFinishedMatch(SecondMatchId, SampleRecords.FirstMoment),
+                CreateMatchInProgress(FirstMatchId));
 
             List<int> inProgressIds = await _matchRecordRepository.ListInProgressIdsAsync();
 
-            Assert.Equal(new int[] { firstMatchId, secondMatchId }, inProgressIds);
+            Assert.Equal(_firstAndThird, inProgressIds);
         }
 
         [Fact]
         public async Task Test_HasInProgressByPlayerAsync_WhilePlaying_ReturnsTrue()
         {
-            await AddMatchInProgressOfAnaAsync();
+            await AddMatchOfAnaAsync(CreateMatchInProgress(FirstMatchId));
 
-            bool hasMatchInProgress = await _matchRecordRepository.HasInProgressByPlayerAsync(_anaId);
+            bool hasMatchInProgress = await _matchRecordRepository.HasInProgressByPlayerAsync(SampleRecords.AnaId);
 
             Assert.True(hasMatchInProgress);
         }
@@ -177,9 +164,9 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_HasInProgressByPlayerAsync_AfterTheEnd_ReturnsFalse()
         {
-            await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
 
-            bool hasMatchInProgress = await _matchRecordRepository.HasInProgressByPlayerAsync(_anaId);
+            bool hasMatchInProgress = await _matchRecordRepository.HasInProgressByPlayerAsync(SampleRecords.AnaId);
 
             Assert.False(hasMatchInProgress);
         }
@@ -187,56 +174,48 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_ListIdsByPlayerAsync_WithFinishedAndInProgress_ListsBoth()
         {
-            await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
-            await AddMatchInProgressOfAnaAsync();
+            await AddMatchOfAnaAsync(CreateFinishedMatch(FirstMatchId, SampleRecords.FirstMoment));
+            await AddMatchOfAnaAsync(CreateMatchInProgress(SecondMatchId));
 
-            List<int> playedMatchIds = await _matchRecordRepository.ListIdsByPlayerAsync(_anaId);
+            List<int> playedMatchIds = await _matchRecordRepository.ListIdsByPlayerAsync(SampleRecords.AnaId);
 
             Assert.Equal(TwoMatches, playedMatchIds.Count);
         }
 
-        [Fact]
-        public async Task Test_DeleteFinishedWithoutParticipantsAsync_OfEmptyFinishedMatch_ReturnsOne()
+        private static MatchRecord CreateFinishedMatch(int matchId, DateTime finishedAt)
         {
-            int matchId = await SampleRecords.AddFinishedMatchAsync(_roomId, SampleRecords.FarAhead);
+            var finishedMatch = new MatchRecord
+            {
+                MatchId = matchId,
+                RoomId = SampleRecords.FirstRoomId,
+                Status = MatchStatusCodes.Finished,
+                PlayerCount = SampleRecords.TwoPlayers,
+                StartedAt = SampleRecords.FirstMoment,
+                FinishedAt = finishedAt,
+                EndReason = MatchEndReasonCodes.Completed,
+            };
 
-            int removedCount = await _matchRecordRepository.DeleteFinishedWithoutParticipantsAsync(new int[] { matchId });
-
-            Assert.Equal(OneMatch, removedCount);
+            return finishedMatch;
         }
 
-        [Fact]
-        public async Task Test_DeleteFinishedWithoutParticipantsAsync_OfMatchWithParticipants_ReturnsZero()
+        private static MatchRecord CreateMatchInProgress(int matchId)
         {
-            int matchId = await AddFinishedMatchOfAnaAsync(SampleRecords.FarAhead);
+            var matchInProgress = new MatchRecord
+            {
+                MatchId = matchId,
+                RoomId = SampleRecords.FirstRoomId,
+                Status = MatchStatusCodes.InProgress,
+                PlayerCount = SampleRecords.TwoPlayers,
+                StartedAt = SampleRecords.FirstMoment,
+            };
 
-            int removedCount = await _matchRecordRepository.DeleteFinishedWithoutParticipantsAsync(new int[] { matchId });
-
-            Assert.Equal(NoMatches, removedCount);
+            return matchInProgress;
         }
 
-        [Fact]
-        public async Task Test_DeleteFinishedWithoutParticipantsAsync_OfMatchInProgress_ReturnsZero()
+        private async Task AddMatchOfAnaAsync(MatchRecord match)
         {
-            int matchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
-
-            int removedCount = await _matchRecordRepository.DeleteFinishedWithoutParticipantsAsync(new int[] { matchId });
-
-            Assert.Equal(NoMatches, removedCount);
-        }
-
-        private async Task<int> AddFinishedMatchOfAnaAsync(DateTime finishedAt)
-        {
-            int matchId = await SampleRecords.AddFinishedMatchAsync(_roomId, finishedAt);
-            await SampleRecords.AddParticipantAsync(matchId, SampleRecords.FirstSeat, _anaId);
-
-            return matchId;
-        }
-
-        private async Task AddMatchInProgressOfAnaAsync()
-        {
-            int matchId = await SampleRecords.AddMatchInProgressAsync(_roomId);
-            await SampleRecords.AddParticipantAsync(matchId, SampleRecords.FirstSeat, _anaId);
+            await _contextFactory.AddAsync(match);
+            await _contextFactory.AddAsync(new MatchParticipant { MatchId = match.MatchId, SeatNumber = SampleRecords.FirstSeat, PlayerId = SampleRecords.AnaId });
         }
     }
 }

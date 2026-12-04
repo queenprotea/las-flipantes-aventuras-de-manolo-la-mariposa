@@ -6,13 +6,11 @@ using System.Threading.Tasks;
 
 using Microsoft.EntityFrameworkCore;
 
-using Npgsql;
-
 namespace Game.Persistence
 {
     public sealed class PlayerRepository : IPlayerRepository
     {
-        private const string UsernameIndex = "ux_player_username_lower";
+        internal const string UsernameIndex = "ux_player_username_lower";
         private const string LowerCaseIndexJustification = "EF Core translates ToLower() into lower(), which uses the unique lower(...) index of the table; string.Equals with a StringComparison is not translated into SQL.";
 
         private readonly IDbContextFactory<TorresDbContext> _contextFactory;
@@ -47,9 +45,9 @@ namespace Game.Persistence
                 await databaseContext.SaveChangesAsync();
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } uniqueViolation)
+                when (DatabaseViolation.IsUniqueViolation(exception))
             {
-                creationOutcome = DetermineTakenOutcome(uniqueViolation.ConstraintName);
+                creationOutcome = DetermineTakenOutcome(DatabaseViolation.FindViolatedConstraint(exception));
             }
 
             return creationOutcome;
@@ -199,7 +197,7 @@ namespace Game.Persistence
                 await databaseContext.SaveChangesAsync();
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: UsernameIndex })
+                when (DatabaseViolation.IsUniqueViolationOf(exception, UsernameIndex))
             {
                 updateOutcome = ProfileUpdateOutcome.UsernameTaken;
             }
@@ -219,7 +217,7 @@ namespace Game.Persistence
             return wasRemoved;
         }
 
-        private static PlayerCreationOutcome DetermineTakenOutcome(string? violatedIndex)
+        internal static PlayerCreationOutcome DetermineTakenOutcome(string? violatedIndex)
         {
             PlayerCreationOutcome takenOutcome = violatedIndex == UsernameIndex
                 ? PlayerCreationOutcome.UsernameTaken

@@ -58,7 +58,8 @@ namespace Game.Persistence.Tests
             settings.ConfigureContext(optionsBuilder);
 
             using var databaseContext = new TorresDbContext(optionsBuilder.Options);
-            Assert.Equal(CommandTimeoutSeconds, databaseContext.Database.GetCommandTimeout());
+            int? commandTimeout = databaseContext.Database.GetCommandTimeout();
+            Assert.Equal(CommandTimeoutSeconds, commandTimeout);
         }
     }
 }

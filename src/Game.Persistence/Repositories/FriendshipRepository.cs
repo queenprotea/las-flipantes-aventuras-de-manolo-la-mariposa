@@ -4,8 +4,6 @@ using System.Linq;
 
 using Microsoft.EntityFrameworkCore;
 
-using Npgsql;
-
 namespace Game.Persistence
 {
     public sealed class FriendshipRepository : IFriendshipRepository
@@ -58,12 +56,12 @@ namespace Game.Persistence
                 databaseContext.SaveChanges();
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+                when (DatabaseViolation.IsUniqueViolation(exception))
             {
                 creationOutcome = FriendRequestCreationOutcome.PairTaken;
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+                when (DatabaseViolation.IsForeignKeyViolation(exception))
             {
                 creationOutcome = FriendRequestCreationOutcome.PlayerMissing;
             }

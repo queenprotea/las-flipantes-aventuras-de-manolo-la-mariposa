@@ -4,8 +4,6 @@ using System.Threading.Tasks;
 
 using Microsoft.EntityFrameworkCore;
 
-using Npgsql;
-
 namespace Game.Persistence
 {
     public sealed class ReportRepository : IReportRepository
@@ -41,7 +39,7 @@ namespace Game.Persistence
                 await databaseContext.SaveChangesAsync();
             }
             catch (DbUpdateException exception)
-                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+                when (DatabaseViolation.IsForeignKeyViolation(exception))
             {
                 creationOutcome = ReportCreationOutcome.PlayerMissing;
             }

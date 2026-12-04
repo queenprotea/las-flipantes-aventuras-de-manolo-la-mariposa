@@ -44,7 +44,7 @@ namespace Game.Server.Tests
         }
 
         [Fact]
-        public void Test_ToStartingCells_WithAFlower_KeepsItsRow()
+        public void Test_BuildStartingCells_WithAFlower_KeepsItsRow()
         {
             MatchBoardSettings settings = CreateSettingsWithOneFlower();
 
@@ -55,7 +55,7 @@ namespace Game.Server.Tests
         }
 
         [Fact]
-        public void Test_ToStartingCells_WithAFlower_KeepsItsColumn()
+        public void Test_BuildStartingCells_WithAFlower_KeepsItsColumn()
         {
             MatchBoardSettings settings = CreateSettingsWithOneFlower();
 

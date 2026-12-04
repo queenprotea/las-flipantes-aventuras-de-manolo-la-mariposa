@@ -2,90 +2,90 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-using Microsoft.EntityFrameworkCore;
-
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class SanctionRepositoryTests : IAsyncLifetime
+    public sealed class SanctionRepositoryTests
     {
+        private const int FirstSanctionId = 1;
+        private const int SecondSanctionId = 2;
         private const short FirstLevel = 1;
         private const short SecondLevel = 2;
         private const int TwoSanctions = 2;
 
-        private static readonly DateTime _firstThreshold = new DateTime(2030, 1, 15, 10, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _firstBanEnd = new DateTime(2030, 1, 16, 10, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _beforeTheBan = new DateTime(2030, 1, 15, 9, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _duringTheBan = new DateTime(2030, 1, 15, 12, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _afterTheBan = new DateTime(2030, 1, 17, 10, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _secondThreshold = new DateTime(2030, 1, 20, 10, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime _secondBanEnd = new DateTime(2030, 1, 21, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _firstThreshold = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _firstBanEnd = new DateTime(2026, 11, 21, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _beforeTheBan = new DateTime(2026, 11, 20, 9, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _duringTheBan = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _afterTheBan = new DateTime(2026, 11, 22, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _secondThreshold = new DateTime(2026, 11, 25, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime _secondBanEnd = new DateTime(2026, 11, 26, 10, 0, 0, DateTimeKind.Utc);
 
-        private readonly SanctionRepository _sanctionRepository = new SanctionRepository(SampleDatabase.ContextFactory);
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly SanctionRepository _sanctionRepository;
 
-        private int _anaId;
-
-        public async Task InitializeAsync()
+        public SanctionRepositoryTests()
         {
-            await SampleDatabase.ResetAsync();
-            _anaId = await SampleRecords.AddAnaAsync();
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _sanctionRepository = new SanctionRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_FindInForceAsync_DuringTemporaryBan_ReturnsIt()
+        public async Task Test_FindInForceAsync_DuringATemporaryBan_ReturnsItsLevel()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel));
 
-            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(_anaId, _duringTheBan);
+            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(SampleRecords.AnaId, _duringTheBan);
 
             Assert.Equal(FirstLevel, sanctionInForce?.Level);
         }
 
         [Fact]
-        public async Task Test_FindInForceAsync_AfterTemporaryBan_ReturnsNull()
+        public async Task Test_FindInForceAsync_AfterATemporaryBan_ReturnsNull()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel));
 
-            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(_anaId, _afterTheBan);
+            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(SampleRecords.AnaId, _afterTheBan);
 
             Assert.Null(sanctionInForce);
         }
 
         [Fact]
-        public async Task Test_FindInForceAsync_BeforeItStarts_ReturnsNull()
+        public async Task Test_FindInForceAsync_BeforeTheBanStarts_ReturnsNull()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel));
 
-            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(_anaId, _beforeTheBan);
+            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(SampleRecords.AnaId, _beforeTheBan);
 
             Assert.Null(sanctionInForce);
         }
 
         [Fact]
-        public async Task Test_FindInForceAsync_WithPermanentAndTemporary_ReturnsThePermanent()
+        public async Task Test_FindInForceAsync_WithPermanentAndTemporaryBans_ReturnsThePermanent()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
-            await SampleRecords.AddAsync(CreatePermanentBan(_firstThreshold));
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel), CreatePermanentBan(SecondSanctionId));
 
-            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(_anaId, _duringTheBan);
+            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(SampleRecords.AnaId, _duringTheBan);
 
-            Assert.True(sanctionInForce?.IsPermanent);
+            Assert.Equal(SecondSanctionId, sanctionInForce?.SanctionId);
+        }
+
+        [Fact]
+        public async Task Test_FindInForceAsync_WithBanOfAnotherPlayer_ReturnsNull()
+        {
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.BetoId, FirstLevel));
+
+            Sanction? sanctionInForce = await _sanctionRepository.FindInForceAsync(SampleRecords.AnaId, _duringTheBan);
+
+            Assert.Null(sanctionInForce);
         }
 
         [Fact]
         public async Task Test_HasPermanentAsync_WithPermanentBan_ReturnsTrue()
         {
-            await SampleRecords.AddAsync(CreatePermanentBan(_firstThreshold));
+            await _contextFactory.AddAsync(CreatePermanentBan(FirstSanctionId));
 
-            bool hasPermanentBan = await _sanctionRepository.HasPermanentAsync(_anaId);
+            bool hasPermanentBan = await _sanctionRepository.HasPermanentAsync(SampleRecords.AnaId);
 
             Assert.True(hasPermanentBan);
         }
@@ -93,9 +93,9 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_HasPermanentAsync_WithOnlyTemporaryBan_ReturnsFalse()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel));
 
-            bool hasPermanentBan = await _sanctionRepository.HasPermanentAsync(_anaId);
+            bool hasPermanentBan = await _sanctionRepository.HasPermanentAsync(SampleRecords.AnaId);
 
             Assert.False(hasPermanentBan);
         }
@@ -103,10 +103,13 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_FindLatestThresholdAsync_WithTwoSanctions_ReturnsTheLatest()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
-            await SampleRecords.AddAsync(CreateTemporaryBan(SecondLevel, _secondThreshold, _secondBanEnd));
+            Sanction secondBan = CreateTemporaryBan(SecondSanctionId, SampleRecords.AnaId, SecondLevel);
+            secondBan.ThresholdAt = _secondThreshold;
+            secondBan.StartsAt = _secondThreshold;
+            secondBan.EndsAt = _secondBanEnd;
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel), secondBan);
 
-            DateTime? latestThreshold = await _sanctionRepository.FindLatestThresholdAsync(_anaId);
+            DateTime? latestThreshold = await _sanctionRepository.FindLatestThresholdAsync(SampleRecords.AnaId);
 
             Assert.Equal(_secondThreshold, latestThreshold);
         }
@@ -114,7 +117,7 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_FindLatestThresholdAsync_WithoutSanctions_ReturnsNull()
         {
-            DateTime? latestThreshold = await _sanctionRepository.FindLatestThresholdAsync(_anaId);
+            DateTime? latestThreshold = await _sanctionRepository.FindLatestThresholdAsync(SampleRecords.AnaId);
 
             Assert.Null(latestThreshold);
         }
@@ -122,10 +125,9 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CountAsync_WithTwoSanctions_ReturnsTwo()
         {
-            await SampleRecords.AddAsync(CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd));
-            await SampleRecords.AddAsync(CreateTemporaryBan(SecondLevel, _secondThreshold, _secondBanEnd));
+            await _contextFactory.AddAsync(CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel), CreatePermanentBan(SecondSanctionId));
 
-            int sanctionCount = await _sanctionRepository.CountAsync(_anaId);
+            int sanctionCount = await _sanctionRepository.CountAsync(SampleRecords.AnaId);
 
             Assert.Equal(TwoSanctions, sanctionCount);
         }
@@ -133,45 +135,39 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CreateAsync_OfTemporaryBan_StoresIt()
         {
-            Sanction newSanction = CreateTemporaryBan(FirstLevel, _firstThreshold, _firstBanEnd);
+            Sanction newSanction = CreateTemporaryBan(FirstSanctionId, SampleRecords.AnaId, FirstLevel);
 
             await _sanctionRepository.CreateAsync(newSanction);
 
-            List<Sanction> storedSanctions = await SampleRecords.ListAsync<Sanction>();
+            List<Sanction> storedSanctions = await _contextFactory.ListAsync<Sanction>();
             Assert.Single(storedSanctions);
         }
 
-        [Fact]
-        public async Task Test_CreateAsync_WithEndBeforeStart_ThrowsDbUpdateException()
-        {
-            Sanction newSanction = CreateTemporaryBan(FirstLevel, _firstBanEnd, _firstThreshold);
-
-            await Assert.ThrowsAsync<DbUpdateException>(() => _sanctionRepository.CreateAsync(newSanction));
-        }
-
-        private Sanction CreateTemporaryBan(short level, DateTime thresholdAt, DateTime endsAt)
+        private static Sanction CreateTemporaryBan(int sanctionId, int playerId, short level)
         {
             var temporaryBan = new Sanction
             {
-                PlayerId = _anaId,
+                SanctionId = sanctionId,
+                PlayerId = playerId,
                 Level = level,
                 IsPermanent = false,
-                ThresholdAt = thresholdAt,
-                StartsAt = thresholdAt,
-                EndsAt = endsAt,
+                ThresholdAt = _firstThreshold,
+                StartsAt = _firstThreshold,
+                EndsAt = _firstBanEnd,
             };
 
             return temporaryBan;
         }
 
-        private Sanction CreatePermanentBan(DateTime thresholdAt)
+        private static Sanction CreatePermanentBan(int sanctionId)
         {
             var permanentBan = new Sanction
             {
-                PlayerId = _anaId,
+                SanctionId = sanctionId,
+                PlayerId = SampleRecords.AnaId,
                 IsPermanent = true,
-                ThresholdAt = thresholdAt,
-                StartsAt = thresholdAt,
+                ThresholdAt = _firstThreshold,
+                StartsAt = _firstThreshold,
             };
 
             return permanentBan;

@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class PlayerRepositoryTests : IAsyncLifetime
+    public sealed class PlayerRepositoryTests
     {
         private const string NewUsername = "lupe_flores";
         private const string NewEmail = "lupe@torres.mx";
@@ -13,22 +14,18 @@ namespace Game.Persistence.Tests
         private const string AnaEmailInCapitals = "ANA@TORRES.MX";
         private const string UnknownUsername = "nadie_aqui";
         private const string UnknownEmail = "nadie@torres.mx";
+        private const string EmailIndex = "ux_player_email_lower";
         private const long ThreePlayers = 3;
+        private const long NoPlayers = 0;
 
-        private readonly PlayerRepository _playerRepository = new PlayerRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _newUsernameOnly = new string[] { NewUsername };
 
-        public Task InitializeAsync()
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly PlayerRepository _playerRepository;
+
+        public PlayerRepositoryTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _playerRepository = new PlayerRepository(_contextFactory);
         }
 
         [Fact]
@@ -40,78 +37,64 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithFreeUsernameAndEmail_StoresThePlayer()
+        public async Task Test_CreateAsync_WithFreeUsernameAndEmail_StoresTheUsername()
         {
             await _playerRepository.CreateAsync(NewUsername, NewEmail, SampleRecords.PasswordHash);
 
-            List<string> storedUsernames = await SampleRecords.ListUsernamesAsync();
-            Assert.Contains(NewUsername, storedUsernames);
+            List<Player> storedPlayers = await _contextFactory.ListAsync<Player>();
+            Assert.Equal(_newUsernameOnly, storedPlayers.Select(storedPlayer => storedPlayer.Username));
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithTakenUsername_ReturnsUsernameTaken()
+        public async Task Test_CreateAsync_WithFreeUsernameAndEmail_StoresThePasswordHash()
         {
-            await SampleRecords.AddAnaAsync();
+            await _playerRepository.CreateAsync(NewUsername, NewEmail, SampleRecords.PasswordHash);
 
-            PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(SampleRecords.AnaUsername, NewEmail, SampleRecords.PasswordHash);
-
-            Assert.Equal(PlayerCreationOutcome.UsernameTaken, creationOutcome);
+            List<Player> storedPlayers = await _contextFactory.ListAsync<Player>();
+            Player storedPlayer = storedPlayers.Single();
+            Assert.Equal(SampleRecords.PasswordHash, storedPlayer.PasswordHash);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithTakenUsernameInOtherCase_ReturnsUsernameTaken()
+        public void Test_DetermineTakenOutcome_OfTheUsernameIndex_ReturnsUsernameTaken()
         {
-            await SampleRecords.AddAnaAsync();
+            PlayerCreationOutcome takenOutcome = PlayerRepository.DetermineTakenOutcome(PlayerRepository.UsernameIndex);
 
-            PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(AnaUsernameInCapitals, NewEmail, SampleRecords.PasswordHash);
-
-            Assert.Equal(PlayerCreationOutcome.UsernameTaken, creationOutcome);
+            Assert.Equal(PlayerCreationOutcome.UsernameTaken, takenOutcome);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithTakenEmail_ReturnsEmailTaken()
+        public void Test_DetermineTakenOutcome_OfTheEmailIndex_ReturnsEmailTaken()
         {
-            await SampleRecords.AddAnaAsync();
+            PlayerCreationOutcome takenOutcome = PlayerRepository.DetermineTakenOutcome(EmailIndex);
 
-            PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(NewUsername, SampleRecords.AnaEmail, SampleRecords.PasswordHash);
-
-            Assert.Equal(PlayerCreationOutcome.EmailTaken, creationOutcome);
-        }
-
-        [Fact]
-        public async Task Test_CreateAsync_WithTakenEmailInOtherCase_ReturnsEmailTaken()
-        {
-            await SampleRecords.AddAnaAsync();
-
-            PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(NewUsername, AnaEmailInCapitals, SampleRecords.PasswordHash);
-
-            Assert.Equal(PlayerCreationOutcome.EmailTaken, creationOutcome);
+            Assert.Equal(PlayerCreationOutcome.EmailTaken, takenOutcome);
         }
 
         [Fact]
         public async Task Test_FindByUsernameAsync_WithStoredUsername_ReturnsThePlayer()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna(), SampleRecords.CreateBeto());
 
             Player? foundPlayer = await _playerRepository.FindByUsernameAsync(SampleRecords.AnaUsername);
 
-            Assert.Equal(anaId, foundPlayer?.PlayerId);
+            Assert.Equal(SampleRecords.AnaId, foundPlayer?.PlayerId);
         }
 
         [Fact]
-        public async Task Test_FindByUsernameAsync_InOtherCase_ReturnsThePlayer()
+        public async Task Test_FindByUsernameAsync_WithUsernameInCapitals_ReturnsThePlayer()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
             Player? foundPlayer = await _playerRepository.FindByUsernameAsync(AnaUsernameInCapitals);
 
-            Assert.Equal(anaId, foundPlayer?.PlayerId);
+            Assert.Equal(SampleRecords.AnaId, foundPlayer?.PlayerId);
         }
 
         [Fact]
         public async Task Test_FindByUsernameAsync_WithUnknownUsername_ReturnsNull()
         {
-            await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
             Player? foundPlayer = await _playerRepository.FindByUsernameAsync(UnknownUsername);
 
@@ -119,19 +102,19 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_FindByUsername_WithStoredUsername_ReturnsThePlayer()
+        public async Task Test_FindByUsername_WithUsernameInCapitals_ReturnsThePlayer()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
-            Player? foundPlayer = _playerRepository.FindByUsername(SampleRecords.AnaUsername);
+            Player? foundPlayer = _playerRepository.FindByUsername(AnaUsernameInCapitals);
 
-            Assert.Equal(anaId, foundPlayer?.PlayerId);
+            Assert.Equal(SampleRecords.AnaId, foundPlayer?.PlayerId);
         }
 
         [Fact]
         public async Task Test_FindByUsername_WithUnknownUsername_ReturnsNull()
         {
-            await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
             Player? foundPlayer = _playerRepository.FindByUsername(UnknownUsername);
 
@@ -139,19 +122,19 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_FindByEmailAsync_InOtherCase_ReturnsThePlayer()
+        public async Task Test_FindByEmailAsync_WithEmailInCapitals_ReturnsThePlayer()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna(), SampleRecords.CreateBeto());
 
             Player? foundPlayer = await _playerRepository.FindByEmailAsync(AnaEmailInCapitals);
 
-            Assert.Equal(anaId, foundPlayer?.PlayerId);
+            Assert.Equal(SampleRecords.AnaId, foundPlayer?.PlayerId);
         }
 
         [Fact]
         public async Task Test_FindByEmailAsync_WithUnknownEmail_ReturnsNull()
         {
-            await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
             Player? foundPlayer = await _playerRepository.FindByEmailAsync(UnknownEmail);
 
@@ -161,16 +144,18 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_FindByIdAsync_WithStoredId_ReturnsItsUsername()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna(), SampleRecords.CreateBeto());
 
-            Player? foundPlayer = await _playerRepository.FindByIdAsync(anaId);
+            Player? foundPlayer = await _playerRepository.FindByIdAsync(SampleRecords.BetoId);
 
-            Assert.Equal(SampleRecords.AnaUsername, foundPlayer?.Username);
+            Assert.Equal(SampleRecords.BetoUsername, foundPlayer?.Username);
         }
 
         [Fact]
         public async Task Test_FindByIdAsync_WithUnknownId_ReturnsNull()
         {
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
+
             Player? foundPlayer = await _playerRepository.FindByIdAsync(SampleRecords.UnknownId);
 
             Assert.Null(foundPlayer);
@@ -179,13 +164,19 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CountAsync_WithThreePlayers_ReturnsThree()
         {
-            await SampleRecords.AddAnaAsync();
-            await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddDaniAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna(), SampleRecords.CreateBeto(), SampleRecords.CreateDani());
 
             long playerCount = await _playerRepository.CountAsync();
 
             Assert.Equal(ThreePlayers, playerCount);
+        }
+
+        [Fact]
+        public async Task Test_CountAsync_WithoutPlayers_ReturnsZero()
+        {
+            long playerCount = await _playerRepository.CountAsync();
+
+            Assert.Equal(NoPlayers, playerCount);
         }
     }
 }

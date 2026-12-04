@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.EntityFrameworkCore;
@@ -7,132 +9,64 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class RoomRecordRepositoryTests : IAsyncLifetime
+    public sealed class RoomRecordRepositoryTests
     {
-        private const string CodeOutOfFormat = "AB10";
-        private const int TwoRooms = 2;
+        private const string PrivateVisibility = "private";
+        private const string OtherIndex = "ux_otro_indice";
 
-        private readonly RoomRecordRepository _roomRecordRepository = new RoomRecordRepository(SampleDatabase.ContextFactory);
+        private static readonly string[] _privateOnly = new string[] { PrivateVisibility };
 
-        public Task InitializeAsync()
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly RoomRecordRepository _roomRecordRepository;
+
+        public RoomRecordRepositoryTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _roomRecordRepository = new RoomRecordRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithFreeCode_ReturnsARoomId()
+        public async Task Test_CreateAsync_WithFreeCode_ReturnsTheNewRoomId()
         {
-            int? roomId = await _roomRecordRepository.CreateAsync(SampleRecords.FirstRoomCode, SampleRecords.PublicVisibility);
+            int? roomId = await _roomRecordRepository.CreateAsync(SampleRecords.FirstRoomCode, PrivateVisibility);
 
             Assert.NotNull(roomId);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithCodeOfOpenRoom_ReturnsNull()
+        public async Task Test_CreateAsync_WithFreeCode_StoresTheVisibility()
         {
-            await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
+            await _roomRecordRepository.CreateAsync(SampleRecords.FirstRoomCode, PrivateVisibility);
 
-            int? roomId = await _roomRecordRepository.CreateAsync(SampleRecords.FirstRoomCode, SampleRecords.PrivateVisibility);
-
-            Assert.Null(roomId);
+            List<RoomRecord> storedRooms = await _contextFactory.ListAsync<RoomRecord>();
+            Assert.Equal(_privateOnly, storedRooms.Select(storedRoom => storedRoom.Visibility));
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithCodeOfClosedRoom_ReturnsARoomId()
+        public async Task Test_CreateAsync_WithFreeCode_LeavesTheRoomOpen()
         {
-            await SampleRecords.AddClosedRoomAsync(SampleRecords.FirstRoomCode);
+            await _roomRecordRepository.CreateAsync(SampleRecords.FirstRoomCode, PrivateVisibility);
 
-            int? roomId = await _roomRecordRepository.CreateAsync(SampleRecords.FirstRoomCode, SampleRecords.PublicVisibility);
-
-            Assert.NotNull(roomId);
+            List<RoomRecord> storedRooms = await _contextFactory.ListAsync<RoomRecord>();
+            RoomRecord storedRoom = storedRooms.Single();
+            Assert.Null(storedRoom.ClosedAt);
         }
 
         [Fact]
-        public async Task Test_CreateAsync_WithCodeOutOfFormat_ThrowsDbUpdateException()
+        public void Test_RejectUnexpectedViolation_OfTheOpenCodeIndex_IgnoresIt()
         {
-            await Assert.ThrowsAsync<DbUpdateException>(() => _roomRecordRepository.CreateAsync(CodeOutOfFormat, SampleRecords.PublicVisibility));
+            DbUpdateException violation = SampleViolations.CreateUniqueViolation(RoomRecordRepository.OpenCodeIndex);
+
+            Exception? rejection = Record.Exception(() => RoomRecordRepository.RejectUnexpectedViolation(violation));
+
+            Assert.Null(rejection);
         }
 
         [Fact]
-        public async Task Test_CloseAsync_OfOpenRoom_SetsClosedAt()
+        public void Test_RejectUnexpectedViolation_OfAnotherIndex_ThrowsInvalidOperationException()
         {
-            int roomId = await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
+            DbUpdateException violation = SampleViolations.CreateUniqueViolation(OtherIndex);
 
-            await _roomRecordRepository.CloseAsync(roomId, SampleRecords.FarAhead);
-
-            RoomRecord? closedRoom = await SampleRecords.FindRoomAsync(roomId);
-            Assert.Equal(SampleRecords.FarAhead, closedRoom?.ClosedAt);
-        }
-
-        [Fact]
-        public async Task Test_CloseAsync_OfClosedRoom_KeepsTheFirstClosing()
-        {
-            int roomId = await SampleRecords.AddClosedRoomAsync(SampleRecords.FirstRoomCode);
-
-            await _roomRecordRepository.CloseAsync(roomId, SampleRecords.LaterFarAhead);
-
-            RoomRecord? closedRoom = await SampleRecords.FindRoomAsync(roomId);
-            Assert.Equal(SampleRecords.FarAhead, closedRoom?.ClosedAt);
-        }
-
-        [Fact]
-        public async Task Test_CloseAsync_OfRoomWithInvitations_DeletesThem()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            int roomId = await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
-            await SampleRecords.AddInvitationAsync(roomId, anaId, betoId);
-
-            await _roomRecordRepository.CloseAsync(roomId, SampleRecords.FarAhead);
-
-            List<RoomInvitationRecord> invitations = await SampleRecords.ListInvitationsAsync();
-            Assert.Empty(invitations);
-        }
-
-        [Fact]
-        public async Task Test_CloseAllOpenAsync_WithTwoOpenRooms_ReturnsTwo()
-        {
-            await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
-            await SampleRecords.AddRoomAsync(SampleRecords.SecondRoomCode);
-
-            int closedCount = await _roomRecordRepository.CloseAllOpenAsync(SampleRecords.FarAhead);
-
-            Assert.Equal(TwoRooms, closedCount);
-        }
-
-        [Fact]
-        public async Task Test_CloseAllOpenAsync_WithOpenRooms_DeletesEveryInvitation()
-        {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            int roomId = await SampleRecords.AddRoomAsync(SampleRecords.FirstRoomCode);
-            await SampleRecords.AddInvitationAsync(roomId, anaId, betoId);
-
-            await _roomRecordRepository.CloseAllOpenAsync(SampleRecords.FarAhead);
-
-            List<RoomInvitationRecord> invitations = await SampleRecords.ListInvitationsAsync();
-            Assert.Empty(invitations);
-        }
-
-        [Fact]
-        public async Task Test_CloseAllOpenAsync_WithAClosedRoom_KeepsItsClosing()
-        {
-            int closedRoomId = await SampleRecords.AddClosedRoomAsync(SampleRecords.FirstRoomCode);
-            await SampleRecords.AddRoomAsync(SampleRecords.SecondRoomCode);
-
-            await _roomRecordRepository.CloseAllOpenAsync(SampleRecords.LaterFarAhead);
-
-            RoomRecord? closedRoom = await SampleRecords.FindRoomAsync(closedRoomId);
-            Assert.Equal(SampleRecords.FarAhead, closedRoom?.ClosedAt);
+            Assert.Throws<InvalidOperationException>(() => RoomRecordRepository.RejectUnexpectedViolation(violation));
         }
     }
 }

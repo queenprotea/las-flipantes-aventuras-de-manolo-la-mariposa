@@ -1,97 +1,91 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Linq;
 
-using Game.Contracts;
 using Game.Persistence;
 using Game.Services;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 using Xunit;
 
 namespace Game.Server.Tests
 {
-    public sealed class ServiceRegistrationTests : IDisposable
+    public sealed class ServiceRegistrationTests
     {
         private const string UnusedConnectionString = "Host=localhost;Port=5432;Database=torres_sin_uso;Username=torres_app";
         private const int CommandTimeoutSeconds = 10;
-        private const string AvatarFolderName = "torres-avatares-de-registro";
-        private const string SenderAddress = "torres@torres.mx";
-        private const string SenderName = "Torres";
-        private const string LocalHost = "localhost";
-        private const int LocalPort = 1025;
-        private const int SendTimeoutSeconds = 10;
-        private const int MatchesPerPage = 10;
 
-        private static readonly TimeSpan _maintenancePeriod = TimeSpan.FromSeconds(30);
-        private static readonly TimeSpan _uploadIdleLimit = TimeSpan.FromMinutes(1);
-        private static readonly byte[] _signingKey = new byte[SessionTokenIssuer.ShortestSigningKeyBytes];
-        private static readonly List<MatchCell> _startingFlowerCells = new List<MatchCell>
+        private readonly ServiceCollection _services = new ServiceCollection();
+        private readonly DatabaseSettings _databaseSettings = DatabaseSettings.FromConnectionString(UnusedConnectionString, CommandTimeoutSeconds);
+
+        [Theory]
+        [InlineData(typeof(IPlayerRepository), typeof(PlayerRepository))]
+        [InlineData(typeof(IPasswordRecoveryRepository), typeof(PasswordRecoveryRepository))]
+        [InlineData(typeof(IRankingRepository), typeof(RankingRepository))]
+        [InlineData(typeof(IFriendshipRepository), typeof(FriendshipRepository))]
+        [InlineData(typeof(IRoomRecordRepository), typeof(RoomRecordRepository))]
+        [InlineData(typeof(IRoomInvitationRepository), typeof(RoomInvitationRepository))]
+        [InlineData(typeof(IReportRepository), typeof(ReportRepository))]
+        [InlineData(typeof(ISanctionRepository), typeof(SanctionRepository))]
+        [InlineData(typeof(SanctionLevelRepository), typeof(SanctionLevelRepository))]
+        [InlineData(typeof(ISystemParameterRepository), typeof(SystemParameterRepository))]
+        [InlineData(typeof(ITurnLayoutRepository), typeof(TurnLayoutRepository))]
+        [InlineData(typeof(IBuildAllowanceRepository), typeof(BuildAllowanceRepository))]
+        [InlineData(typeof(IActionCostRepository), typeof(ActionCostRepository))]
+        [InlineData(typeof(IMatchRecordRepository), typeof(MatchRecordRepository))]
+        [InlineData(typeof(IMatchParticipantRepository), typeof(MatchParticipantRepository))]
+        [InlineData(typeof(IMatchStateRepository), typeof(MatchStateRepository))]
+        public void Test_AddRepositories_ForEachRepository_RegistersItsImplementation(Type serviceType, Type implementationType)
         {
-            new MatchCell { Row = 1, Column = 1 },
-            new MatchCell { Row = 1, Column = 6 },
-            new MatchCell { Row = 3, Column = 3 },
-            new MatchCell { Row = 6, Column = 1 },
-            new MatchCell { Row = 6, Column = 6 },
-        };
+            ServiceRegistration.AddRepositories(_services, _databaseSettings);
 
-        private readonly ServiceProvider _serviceProvider;
-
-        public ServiceRegistrationTests()
-        {
-            var services = new ServiceCollection();
-            AddSettingValues(services);
-            ServiceRegistration.AddRepositories(services, DatabaseSettings.FromConnectionString(UnusedConnectionString, CommandTimeoutSeconds));
-            ServiceRegistration.AddGameServices(services);
-            _serviceProvider = services.BuildServiceProvider();
+            Type? registeredType = FindRegistration(serviceType)?.ImplementationType;
+            Assert.Equal(implementationType, registeredType);
         }
 
-        public void Dispose()
+        [Fact]
+        public void Test_AddRepositories_WithDatabaseSettings_RegistersTheContextFactory()
         {
-            _serviceProvider.Dispose();
+            ServiceRegistration.AddRepositories(_services, _databaseSettings);
+
+            ServiceDescriptor? contextFactoryRegistration = FindRegistration(typeof(IDbContextFactory<TorresDbContext>));
+            Assert.NotNull(contextFactoryRegistration);
         }
 
         [Theory]
         [InlineData(typeof(ServerStatusService))]
         [InlineData(typeof(AccountService))]
         [InlineData(typeof(RankingService))]
+        [InlineData(typeof(SessionRegistry))]
+        [InlineData(typeof(SessionService))]
+        [InlineData(typeof(RoomService))]
+        [InlineData(typeof(MatchService))]
         [InlineData(typeof(GameSessionService))]
         [InlineData(typeof(MaintenanceSupervisor))]
         [InlineData(typeof(RoomStartup))]
-        public void Test_GetService_AfterTheRegistration_ResolvesTheService(Type serviceType)
+        public void Test_AddGameServices_ForEachService_RegistersOneSharedInstance(Type serviceType)
         {
-            object? service = _serviceProvider.GetService(serviceType);
+            ServiceRegistration.AddGameServices(_services);
 
-            Assert.NotNull(service);
+            ServiceLifetime? registeredLifetime = FindRegistration(serviceType)?.Lifetime;
+            Assert.Equal(ServiceLifetime.Singleton, registeredLifetime);
         }
 
         [Fact]
-        public void Test_GetService_AfterTheRegistration_ResolvesThePlayerRepository()
+        public void Test_AddGameServices_ForTheCallerChannel_UsesTheCoreWcfChannel()
         {
-            IPlayerRepository? playerRepository = _serviceProvider.GetService<IPlayerRepository>();
+            ServiceRegistration.AddGameServices(_services);
 
-            Assert.NotNull(playerRepository);
+            Type? registeredType = FindRegistration(typeof(ICallerChannel))?.ImplementationType;
+            Assert.Equal(typeof(CallerChannel), registeredType);
         }
 
-        private static void AddSettingValues(ServiceCollection services)
+        private ServiceDescriptor? FindRegistration(Type serviceType)
         {
-            var emailSettings = new EmailSettings
-            {
-                SenderAddress = SenderAddress,
-                SenderName = SenderName,
-                SendTimeoutSeconds = SendTimeoutSeconds,
-                Local = new EmailServerSetting { Host = LocalHost, Port = LocalPort },
-            };
-            services.AddSingleton(TimeProvider.System);
-            services.AddSingleton(Random.Shared);
-            services.AddSingleton(new MaintenanceTiming(_maintenancePeriod));
-            services.AddSingleton(new SessionTokenIssuer(_signingKey, TimeProvider.System));
-            services.AddSingleton(new HistoryPaging(MatchesPerPage));
-            services.AddSingleton(new StartingBoard(_startingFlowerCells));
-            services.AddSingleton(new AvatarUploadTiming(_uploadIdleLimit));
-            services.AddSingleton(new AvatarStore(Path.Combine(Path.GetTempPath(), AvatarFolderName)));
-            services.AddSingleton<IEmailSender>(emailSettings.CreateSender(null, null));
+            ServiceDescriptor? registration = _services.SingleOrDefault(descriptor => descriptor.ServiceType == serviceType);
+
+            return registration;
         }
     }
 }

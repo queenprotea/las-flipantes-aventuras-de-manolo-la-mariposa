@@ -4,39 +4,35 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class SystemParameterRepositoryTests : IAsyncLifetime
+    public sealed class SystemParameterRepositoryTests
     {
         private const string TurnSecondsCode = "turn_seconds";
-        private const string SeededTurnSeconds = "90";
+        private const string TurnSeconds = "90";
         private const string UnknownCode = "parametro_inexistente";
 
-        private readonly SystemParameterRepository _parameterRepository = new SystemParameterRepository(SampleDatabase.ContextFactory);
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly SystemParameterRepository _parameterRepository;
 
-        public Task InitializeAsync()
+        public SystemParameterRepositoryTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _parameterRepository = new SystemParameterRepository(_contextFactory);
         }
 
         [Fact]
-        public async Task Test_FindValueAsync_OfSeededCode_ReturnsTheValue()
+        public async Task Test_FindValueAsync_OfStoredCode_ReturnsTheValue()
         {
+            await _contextFactory.AddAsync(new SystemParameter { ParameterCode = TurnSecondsCode, ParameterValue = TurnSeconds });
+
             string? parameterValue = await _parameterRepository.FindValueAsync(TurnSecondsCode);
 
-            Assert.Equal(SeededTurnSeconds, parameterValue);
+            Assert.Equal(TurnSeconds, parameterValue);
         }
 
         [Fact]
         public async Task Test_FindValueAsync_OfUnknownCode_ReturnsNull()
         {
+            await _contextFactory.AddAsync(new SystemParameter { ParameterCode = TurnSecondsCode, ParameterValue = TurnSeconds });
+
             string? parameterValue = await _parameterRepository.FindValueAsync(UnknownCode);
 
             Assert.Null(parameterValue);

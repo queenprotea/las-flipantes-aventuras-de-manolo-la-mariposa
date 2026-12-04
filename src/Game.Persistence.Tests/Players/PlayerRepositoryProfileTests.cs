@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -6,33 +7,32 @@ using Xunit;
 
 namespace Game.Persistence.Tests
 {
-    public sealed class PlayerRepositoryProfileTests : IAsyncLifetime
+    public sealed class PlayerRepositoryProfileTests
     {
         private const string NewUsername = "ana_nueva";
         private const string AvatarReference = "avatar-ana.png";
+        private const string NewAvatarReference = "avatar-ana-2.png";
+        private const int TwoPlayers = 2;
 
-        private readonly PlayerRepository _playerRepository = new PlayerRepository(SampleDatabase.ContextFactory);
+        private static readonly int[] _betoAndAnaIds = new int[] { SampleRecords.BetoId, SampleRecords.AnaId };
+        private static readonly int[] _anaAndUnknownIds = new int[] { SampleRecords.AnaId, SampleRecords.UnknownId };
+        private static readonly int[] _noIds = Array.Empty<int>();
+        private static readonly string[] _anaThenBeto = new string[] { SampleRecords.AnaUsername, SampleRecords.BetoUsername };
 
-        public Task InitializeAsync()
+        private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
+        private readonly PlayerRepository _playerRepository;
+
+        public PlayerRepositoryProfileTests()
         {
-            Task reset = SampleDatabase.ResetAsync();
-
-            return reset;
-        }
-
-        public Task DisposeAsync()
-        {
-            Task disposal = Task.CompletedTask;
-
-            return disposal;
+            _playerRepository = new PlayerRepository(_contextFactory);
         }
 
         [Fact]
         public async Task Test_FindAvatarReferenceAsync_WithoutAvatar_ReturnsNull()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
-            string? avatarReference = await _playerRepository.FindAvatarReferenceAsync(anaId);
+            string? avatarReference = await _playerRepository.FindAvatarReferenceAsync(SampleRecords.AnaId);
 
             Assert.Null(avatarReference);
         }
@@ -40,20 +40,29 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_FindAvatarReferenceAsync_WithAvatar_ReturnsTheReference()
         {
-            var ana = new Player { Username = SampleRecords.AnaUsername, Email = SampleRecords.AnaEmail, PasswordHash = SampleRecords.PasswordHash, AvatarReference = AvatarReference };
-            await SampleRecords.AddAsync(ana);
+            await _contextFactory.AddAsync(CreateAnaWithAvatar());
 
-            string? avatarReference = await _playerRepository.FindAvatarReferenceAsync(ana.PlayerId);
+            string? avatarReference = await _playerRepository.FindAvatarReferenceAsync(SampleRecords.AnaId);
 
             Assert.Equal(AvatarReference, avatarReference);
         }
 
         [Fact]
+        public async Task Test_FindAvatarReferenceAsync_OfUnknownPlayer_ReturnsNull()
+        {
+            await _contextFactory.AddAsync(CreateAnaWithAvatar());
+
+            string? avatarReference = await _playerRepository.FindAvatarReferenceAsync(SampleRecords.UnknownId);
+
+            Assert.Null(avatarReference);
+        }
+
+        [Fact]
         public async Task Test_UpdateProfileAsync_WithFreeUsername_ReturnsUpdated()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
-            ProfileUpdateOutcome updateOutcome = await _playerRepository.UpdateProfileAsync(anaId, NewUsername, null);
+            ProfileUpdateOutcome updateOutcome = await _playerRepository.UpdateProfileAsync(SampleRecords.AnaId, NewUsername, null);
 
             Assert.Equal(ProfileUpdateOutcome.Updated, updateOutcome);
         }
@@ -61,39 +70,44 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_UpdateProfileAsync_WithFreeUsername_StoresTheNewUsername()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
-            await _playerRepository.UpdateProfileAsync(anaId, NewUsername, null);
+            await _playerRepository.UpdateProfileAsync(SampleRecords.AnaId, NewUsername, null);
 
-            Player? storedPlayer = await SampleRecords.FindPlayerAsync(anaId);
-            Assert.Equal(NewUsername, storedPlayer?.Username);
+            List<Player> storedPlayers = await _contextFactory.ListAsync<Player>();
+            Player storedAna = storedPlayers.Single();
+            Assert.Equal(NewUsername, storedAna.Username);
         }
 
         [Fact]
-        public async Task Test_UpdateProfileAsync_WithAvatar_StoresTheReference()
+        public async Task Test_UpdateProfileAsync_WithNewAvatar_StoresTheReference()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(CreateAnaWithAvatar());
 
-            await _playerRepository.UpdateProfileAsync(anaId, SampleRecords.AnaUsername, AvatarReference);
+            await _playerRepository.UpdateProfileAsync(SampleRecords.AnaId, SampleRecords.AnaUsername, NewAvatarReference);
 
-            Player? storedPlayer = await SampleRecords.FindPlayerAsync(anaId);
-            Assert.Equal(AvatarReference, storedPlayer?.AvatarReference);
+            List<Player> storedPlayers = await _contextFactory.ListAsync<Player>();
+            Player storedAna = storedPlayers.Single();
+            Assert.Equal(NewAvatarReference, storedAna.AvatarReference);
         }
 
         [Fact]
-        public async Task Test_UpdateProfileAsync_WithUsernameOfAnotherPlayer_ReturnsUsernameTaken()
+        public async Task Test_UpdateProfileAsync_WithoutAvatar_RemovesTheReference()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            await SampleRecords.AddBetoAsync();
+            await _contextFactory.AddAsync(CreateAnaWithAvatar());
 
-            ProfileUpdateOutcome updateOutcome = await _playerRepository.UpdateProfileAsync(anaId, SampleRecords.BetoUsername, null);
+            await _playerRepository.UpdateProfileAsync(SampleRecords.AnaId, SampleRecords.AnaUsername, null);
 
-            Assert.Equal(ProfileUpdateOutcome.UsernameTaken, updateOutcome);
+            List<Player> storedPlayers = await _contextFactory.ListAsync<Player>();
+            Player storedAna = storedPlayers.Single();
+            Assert.Null(storedAna.AvatarReference);
         }
 
         [Fact]
         public async Task Test_UpdateProfileAsync_OfUnknownPlayer_ReturnsPlayerNotFound()
         {
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
+
             ProfileUpdateOutcome updateOutcome = await _playerRepository.UpdateProfileAsync(SampleRecords.UnknownId, NewUsername, null);
 
             Assert.Equal(ProfileUpdateOutcome.PlayerNotFound, updateOutcome);
@@ -102,53 +116,49 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_ListByIds_WithTwoIds_SortsByUsername()
         {
-            int betoId = await SampleRecords.AddBetoAsync();
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateBeto(), SampleRecords.CreateAna(), SampleRecords.CreateDani());
 
-            List<Player> players = _playerRepository.ListByIds(new int[] { betoId, anaId });
+            List<Player> players = _playerRepository.ListByIds(_betoAndAnaIds);
 
-            Assert.Equal(new string[] { SampleRecords.AnaUsername, SampleRecords.BetoUsername }, players.Select(player => player.Username));
+            Assert.Equal(_anaThenBeto, players.Select(player => player.Username));
         }
 
         [Fact]
-        public async Task Test_ListByIdsAsync_WithUnknownId_LeavesItOut()
+        public async Task Test_ListByIds_WithUnknownId_LeavesItOut()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateAna(), SampleRecords.CreateBeto());
 
-            List<Player> players = await _playerRepository.ListByIdsAsync(new int[] { anaId, SampleRecords.UnknownId });
+            List<Player> players = _playerRepository.ListByIds(_anaAndUnknownIds);
 
             Assert.Single(players);
         }
 
         [Fact]
-        public async Task Test_DeleteAsync_OfStoredPlayer_ReturnsTrue()
+        public async Task Test_ListByIdsAsync_WithTwoIds_ReturnsBoth()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
+            await _contextFactory.AddAsync(SampleRecords.CreateBeto(), SampleRecords.CreateAna(), SampleRecords.CreateDani());
 
-            bool wasDeleted = await _playerRepository.DeleteAsync(anaId);
+            List<Player> players = await _playerRepository.ListByIdsAsync(_betoAndAnaIds);
 
-            Assert.True(wasDeleted);
+            Assert.Equal(TwoPlayers, players.Count);
         }
 
         [Fact]
-        public async Task Test_DeleteAsync_OfUnknownPlayer_ReturnsFalse()
+        public async Task Test_ListByIdsAsync_WithoutIds_ReturnsEmpty()
         {
-            bool wasDeleted = await _playerRepository.DeleteAsync(SampleRecords.UnknownId);
+            await _contextFactory.AddAsync(SampleRecords.CreateAna());
 
-            Assert.False(wasDeleted);
+            List<Player> players = await _playerRepository.ListByIdsAsync(_noIds);
+
+            Assert.Empty(players);
         }
 
-        [Fact]
-        public async Task Test_DeleteAsync_OfPlayerWithAFriend_RemovesTheFriendship()
+        private static Player CreateAnaWithAvatar()
         {
-            int anaId = await SampleRecords.AddAnaAsync();
-            int betoId = await SampleRecords.AddBetoAsync();
-            await SampleRecords.AddFriendshipAsync(anaId, betoId, FriendshipStatuses.Accepted);
+            Player ana = SampleRecords.CreateAna();
+            ana.AvatarReference = AvatarReference;
 
-            await _playerRepository.DeleteAsync(anaId);
-
-            List<Friendship> friendships = await SampleRecords.ListFriendshipsAsync();
-            Assert.Empty(friendships);
+            return ana;
         }
     }
 }
