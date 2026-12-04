@@ -106,7 +106,7 @@ namespace Game.Services
             {
                 foreach (MatchEntrant restoredEntrant in entrants.OrderBy(entrant => entrant.MemberId))
                 {
-                    SessionOwner owner = ToSessionOwner(restoredEntrant);
+                    SessionOwner owner = CreateSessionOwner(restoredEntrant);
                     var restoredMember = new LiveRoomMember(restoredEntrant.MemberId, owner, restoredEntrant.SeatColor);
                     restoredMember.MarkInactive(resumedAt);
                     _members.Add(restoredMember);
@@ -285,7 +285,7 @@ namespace Game.Services
             List<RoomRecipientView> recipientViews;
             lock (_roomLock)
             {
-                recipientViews = _members.Select(ToRecipientView).ToList();
+                recipientViews = _members.Select(BuildRecipientView).ToList();
             }
 
             return recipientViews;
@@ -351,7 +351,7 @@ namespace Game.Services
                 RoomChatEntry? reportedEntry = FindByOwner(reporterOwnerId) is null ? null : _chat.FindEntry(messageId);
                 if (reportedEntry is not null)
                 {
-                    reportTarget = ToReportTarget(reportedEntry, reporterOwnerId);
+                    reportTarget = CreateReportTarget(reportedEntry, reporterOwnerId);
                 }
             }
 
@@ -366,7 +366,7 @@ namespace Game.Services
             }
         }
 
-        private ReportTarget ToReportTarget(RoomChatEntry reportedEntry, int reporterOwnerId)
+        private ReportTarget CreateReportTarget(RoomChatEntry reportedEntry, int reporterOwnerId)
         {
             ChatMessage reportedMessage = reportedEntry.Message;
             bool wasReportedByReporter = reportedEntry.WasReportedBy(reporterOwnerId);
@@ -452,7 +452,7 @@ namespace Game.Services
             return departure;
         }
 
-        private static SessionOwner ToSessionOwner(MatchEntrant restoredEntrant)
+        private static SessionOwner CreateSessionOwner(MatchEntrant restoredEntrant)
         {
             SessionOwner owner = restoredEntrant.IsGuest
                 ? SessionOwner.ForGuest(restoredEntrant.EntrantId, restoredEntrant.DisplayName)
@@ -564,7 +564,7 @@ namespace Game.Services
 
         private List<MatchEntrant> ListMatchEntrants()
         {
-            List<MatchEntrant> entrants = _members.Select(ToMatchEntrant).ToList();
+            List<MatchEntrant> entrants = _members.Select(CreateMatchEntrant).ToList();
 
             return entrants;
         }
@@ -606,7 +606,7 @@ namespace Game.Services
             return member;
         }
 
-        private RoomRecipientView ToRecipientView(LiveRoomMember recipient)
+        private RoomRecipientView BuildRecipientView(LiveRoomMember recipient)
         {
             var recipientView = new RoomRecipientView(recipient.OwnerId, BuildView(recipient.MemberId));
 
@@ -615,7 +615,7 @@ namespace Game.Services
 
         private Room BuildView(int viewerMemberId)
         {
-            List<RoomMember> members = _members.Select(ToMemberContract).ToList();
+            List<RoomMember> members = _members.Select(BuildRoomMember).ToList();
             var view = new Room
             {
                 RoomId = RoomId,
@@ -633,9 +633,9 @@ namespace Game.Services
             return view;
         }
 
-        private static MatchEntrant ToMatchEntrant(LiveRoomMember member)
+        private static MatchEntrant CreateMatchEntrant(LiveRoomMember member)
         {
-            MatchEntrant entrant = member.ToMatchEntrant();
+            MatchEntrant entrant = member.CreateMatchEntrant();
 
             return entrant;
         }
@@ -645,9 +645,9 @@ namespace Game.Services
             member.ApplyHeldProfile();
         }
 
-        private static RoomMember ToMemberContract(LiveRoomMember member)
+        private static RoomMember BuildRoomMember(LiveRoomMember member)
         {
-            RoomMember memberContract = member.ToContract();
+            RoomMember memberContract = member.BuildRoomMember();
 
             return memberContract;
         }

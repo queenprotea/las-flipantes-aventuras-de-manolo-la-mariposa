@@ -118,7 +118,8 @@ el `README.md`.
 
 ### 4.1 Entre procesos: cliente y servidor
 
-- **Transporte:** CoreWCF sobre net.tcp con `SecurityMode.None` (`RES-02`, `RES-09`).
+- **Transporte:** CoreWCF sobre net.tcp cifrado con TLS (`SecurityMode.Transport`, sin certificado de
+  cliente). El cliente confía solo en el certificado público `torres-server.cer` (`RES-02`, `RES-09`).
 - **Hoy hay tres extremos sin sesión**, uno por contrato: `net.tcp://servidor:8000/status`, `/account` y
   `/ranking`. Cada petición abre un canal, llama, espera la respuesta y lo cierra.
 - **El cliente nunca bloquea el hilo del juego.** La pantalla guarda el `Task` de la llamada y en cada

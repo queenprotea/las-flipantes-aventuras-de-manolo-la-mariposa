@@ -252,13 +252,13 @@ namespace Torres.Client.Screens
             IReadOnlyList<BoardCell> targetCells = Array.Empty<BoardCell>();
             if (isViewerPlacing)
             {
-                targetCells = MatchCellConversion.ToBoardCells(matchView.PlacementTargets);
+                targetCells = MatchCellConversion.CreateBoardCells(matchView.PlacementTargets);
             }
 
             BoardCell? butterflyCell = null;
             if (matchView.HasButterfly)
             {
-                butterflyCell = MatchCellConversion.ToBoardCell(matchView.ButterflyCell);
+                butterflyCell = MatchCellConversion.CreateBoardCell(matchView.ButterflyCell);
             }
 
             _boardWidget.ShowPlacementTargets(targetCells);
@@ -284,7 +284,7 @@ namespace Torres.Client.Screens
         private void FollowBoardClick()
         {
             BoardCell? clickedCell = _boardWidget.TakeClickedCell();
-            if ((clickedCell is BoardCell placementCell) && _initialPlacementFlow.Place(MatchCellConversion.ToMatchCell(placementCell)))
+            if ((clickedCell is BoardCell placementCell) && _initialPlacementFlow.Place(MatchCellConversion.BuildMatchCell(placementCell)))
             {
                 _noticeBox.Hide();
             }

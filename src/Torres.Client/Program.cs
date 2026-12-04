@@ -12,6 +12,7 @@ if (clientSettings is null)
 }
 else
 {
-    using var game = new TorresGame(clientSettings);
+    using ClientSettings readSettings = clientSettings;
+    using var game = new TorresGame(readSettings);
     game.Run();
 }

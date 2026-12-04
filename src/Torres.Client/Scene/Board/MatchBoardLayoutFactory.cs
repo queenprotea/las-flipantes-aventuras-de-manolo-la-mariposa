@@ -21,7 +21,7 @@ namespace Torres.Client.Scene
                 levelRows.Add(BuildLevelRow(matchView.Flowers, row));
             }
 
-            List<BoardCaterpillar> caterpillars = matchView.Caterpillars.Select(caterpillar => ToBoardCaterpillar(matchView.Seats, caterpillar)).ToList();
+            List<BoardCaterpillar> caterpillars = matchView.Caterpillars.Select(caterpillar => CreateBoardCaterpillar(matchView.Seats, caterpillar)).ToList();
             var boardLayout = new BoardLayout(planterRows, levelRows, caterpillars);
 
             return boardLayout;
@@ -53,11 +53,11 @@ namespace Torres.Client.Scene
             return levelText;
         }
 
-        private static BoardCaterpillar ToBoardCaterpillar(IReadOnlyList<MatchSeat> seats, MatchCaterpillar caterpillar)
+        private static BoardCaterpillar CreateBoardCaterpillar(IReadOnlyList<MatchSeat> seats, MatchCaterpillar caterpillar)
         {
             SeatColor seatColor = seats.First(seat => seat.SeatNumber == caterpillar.SeatNumber).Color;
             float headingDegrees = FirstSeatHeadingDegrees + (SeatHeadingStepDegrees * (caterpillar.SeatNumber - 1));
-            var boardCaterpillar = new BoardCaterpillar(seatColor, MatchCellConversion.ToBoardCell(caterpillar.Cell), headingDegrees);
+            var boardCaterpillar = new BoardCaterpillar(seatColor, MatchCellConversion.CreateBoardCell(caterpillar.Cell), headingDegrees);
 
             return boardCaterpillar;
         }

@@ -60,14 +60,14 @@ namespace Torres.Client.Avatars
             }
         }
 
-        private static AvatarUploadFailure ToFailure(BeginAvatarUploadResult beginResult)
+        private static AvatarUploadFailure TranslateBeginResult(BeginAvatarUploadResult beginResult)
         {
             AvatarUploadFailure failure = beginResult == BeginAvatarUploadResult.RoomInMatch ? AvatarUploadFailure.RoomInMatch : AvatarUploadFailure.ServerError;
 
             return failure;
         }
 
-        private static AvatarUploadFailure ToFailure(SendAvatarPartResult partResult)
+        private static AvatarUploadFailure TranslatePartResult(SendAvatarPartResult partResult)
         {
             AvatarUploadFailure failure = partResult switch
             {
@@ -107,7 +107,7 @@ namespace Torres.Client.Avatars
             }
             else
             {
-                Fail(ToFailure(_beginRequest.Result));
+                Fail(TranslateBeginResult(_beginRequest.Result));
             }
 
             _beginRequest = null;
@@ -142,7 +142,7 @@ namespace Torres.Client.Avatars
             }
             else
             {
-                Fail(ToFailure(finishedSending.Result));
+                Fail(TranslatePartResult(finishedSending.Result));
             }
         }
 

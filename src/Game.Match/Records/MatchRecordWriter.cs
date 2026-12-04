@@ -17,16 +17,20 @@ namespace Game.Match
     internal sealed class MatchRecordWriter
     {
         private const string FinishWrittenMessage = "Match {0} was recorded as {1}.";
-        private const string FinishNotWrittenMessage = "The result of match {0} could not be written; the match stays in progress in the database.";
+        private const string FinishRetriedMessage = "The result of match {0} could not be written; it is tried again until the database answers.";
+        private const string FinishNotWrittenMessage = "The result of match {0} could not be written before the server stopped; the match stays in progress in the database.";
+        private const int FinishRetrySeconds = 5;
         private const string CheckpointNotWrittenMessage = "The state of match {0} could not be saved; after a server restart the match would go on from an older step.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(MatchRecordWriter));
+        private static readonly TimeSpan _finishRetryDelay = TimeSpan.FromSeconds(FinishRetrySeconds);
 
         private readonly Channel<PendingRecordWrite> _pendingWrites = Channel.CreateUnbounded<PendingRecordWrite>(new UnboundedChannelOptions { SingleReader = true });
         private readonly IMatchRecordRepository _matchRecordRepository;
         private readonly IMatchParticipantRepository _matchParticipantRepository;
         private readonly IMatchStateRepository _matchStateRepository;
         private readonly TimeProvider _timeProvider;
+        private readonly TaskCompletionSource _writingStopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly Task _writerTask;
 
         internal MatchRecordWriter(MatchRepositories matchRepositories, TimeProvider timeProvider)
@@ -61,6 +65,7 @@ namespace Game.Match
         internal Task FinishWritingAsync()
         {
             _pendingWrites.Writer.TryComplete();
+            _writingStopped.TrySetResult();
             Task pendingWriting = _writerTask;
 
             return pendingWriting;
@@ -83,20 +88,47 @@ namespace Game.Match
 
         private async Task WriteFinishAsync(FinishedMatchRecord finishedMatch)
         {
+            bool isWritten = await TryWriteFinishAsync(finishedMatch, FinishRetriedMessage);
+            while (!isWritten && !_writingStopped.Task.IsCompleted)
+            {
+                await Task.WhenAny(Task.Delay(_finishRetryDelay, _timeProvider), _writingStopped.Task);
+                isWritten = await TryWriteFinishAsync(finishedMatch, null);
+            }
+
+            if (!isWritten)
+            {
+                _log.ErrorFormat(CultureInfo.InvariantCulture, FinishNotWrittenMessage, finishedMatch.MatchId);
+            }
+        }
+
+        private async Task<bool> TryWriteFinishAsync(FinishedMatchRecord finishedMatch, string? failureMessage)
+        {
+            bool isWritten = false;
             try
             {
                 await _matchParticipantRepository.WriteResultsAsync(finishedMatch.MatchId, finishedMatch.PlayerResults);
                 await _matchRecordRepository.FinishAsync(finishedMatch.MatchId, finishedMatch.EndReason, finishedMatch.FinishedAt);
                 await _matchStateRepository.DeleteAsync(finishedMatch.MatchId);
                 _log.InfoFormat(CultureInfo.InvariantCulture, FinishWrittenMessage, finishedMatch.MatchId, finishedMatch.EndReason);
+                isWritten = true;
             }
             catch (NpgsqlException exception)
             {
-                LogWriteFailure(FinishNotWrittenMessage, finishedMatch.MatchId, exception);
+                LogFinishFailure(failureMessage, finishedMatch.MatchId, exception);
             }
             catch (DbUpdateException exception)
             {
-                LogWriteFailure(FinishNotWrittenMessage, finishedMatch.MatchId, exception);
+                LogFinishFailure(failureMessage, finishedMatch.MatchId, exception);
+            }
+
+            return isWritten;
+        }
+
+        private static void LogFinishFailure(string? failureMessage, int matchId, Exception exception)
+        {
+            if (failureMessage is not null)
+            {
+                LogWriteFailure(failureMessage, matchId, exception);
             }
         }
 

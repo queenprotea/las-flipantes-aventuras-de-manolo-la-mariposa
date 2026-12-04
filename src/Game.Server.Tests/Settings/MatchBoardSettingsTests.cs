@@ -48,7 +48,7 @@ namespace Game.Server.Tests
         {
             MatchBoardSettings settings = CreateSettingsWithOneFlower();
 
-            List<MatchCell> startingCells = settings.ToStartingCells();
+            List<MatchCell> startingCells = settings.BuildStartingCells();
 
             MatchCell startingCell = startingCells.Single();
             Assert.Equal(FlowerRow, startingCell.Row);
@@ -59,7 +59,7 @@ namespace Game.Server.Tests
         {
             MatchBoardSettings settings = CreateSettingsWithOneFlower();
 
-            List<MatchCell> startingCells = settings.ToStartingCells();
+            List<MatchCell> startingCells = settings.BuildStartingCells();
 
             MatchCell startingCell = startingCells.Single();
             Assert.Equal(FlowerColumn, startingCell.Column);

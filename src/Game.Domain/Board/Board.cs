@@ -52,7 +52,7 @@ namespace Game.Domain
 
         public IReadOnlyList<Flower> FindFlowers()
         {
-            List<Flower> flowers = FindFlowerCells().Select(ToFlower).ToList();
+            List<Flower> flowers = FindFlowerCells().Select(CreateFlower).ToList();
 
             return flowers;
         }
@@ -177,7 +177,7 @@ namespace Game.Domain
             _flowerLevels[flower.Cell.Row, flower.Cell.Column] = flower.Level;
         }
 
-        private Flower ToFlower(BoardCell flowerCell)
+        private Flower CreateFlower(BoardCell flowerCell)
         {
             var flower = new Flower(flowerCell, GetFlowerLevel(flowerCell));
 
@@ -205,7 +205,7 @@ namespace Game.Domain
             while (pendingCells.Count > 0)
             {
                 BoardCell currentCell = pendingCells.Dequeue();
-                planterFlowers.Add(ToFlower(currentCell));
+                planterFlowers.Add(CreateFlower(currentCell));
                 EnqueueFlowerNeighbors(currentCell, visitedCells, pendingCells);
             }
 

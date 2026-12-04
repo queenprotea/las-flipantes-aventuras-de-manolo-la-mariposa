@@ -49,7 +49,7 @@ namespace Game.Persistence
             catch (DbUpdateException exception)
                 when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } uniqueViolation)
             {
-                creationOutcome = ToTakenOutcome(uniqueViolation.ConstraintName);
+                creationOutcome = DetermineTakenOutcome(uniqueViolation.ConstraintName);
             }
 
             return creationOutcome;
@@ -219,7 +219,7 @@ namespace Game.Persistence
             return wasRemoved;
         }
 
-        private static PlayerCreationOutcome ToTakenOutcome(string? violatedIndex)
+        private static PlayerCreationOutcome DetermineTakenOutcome(string? violatedIndex)
         {
             PlayerCreationOutcome takenOutcome = violatedIndex == UsernameIndex
                 ? PlayerCreationOutcome.UsernameTaken

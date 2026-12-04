@@ -166,7 +166,7 @@ namespace Torres.Client.Scene
             Vector2 numberSize = numberFont.MeasureString(cardNumber);
             Vector2 numberPosition = _badgePosition + ((new Vector2(BadgeSize) - numberSize) * SceneValues.HalfFactor);
             _spriteBatch.DrawString(numberFont, cardNumber, numberPosition, Theme.Ink);
-            DrawName(LocalizedText.Get(CardTexts.ToNameKey(card)));
+            DrawName(LocalizedText.Get(CardTexts.LookUpNameKey(card)));
             _spriteBatch.Draw(_whitePixel, _stripeBounds, FindStripeColor(card));
             _spriteBatch.End();
         }

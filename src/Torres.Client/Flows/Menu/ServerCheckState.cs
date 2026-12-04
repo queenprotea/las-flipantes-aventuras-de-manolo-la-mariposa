@@ -5,5 +5,6 @@ namespace Torres.Client.Flows
         Checking,
         Ready,
         Unreachable,
+        UntrustedServer,
     }
 }

@@ -199,7 +199,7 @@ namespace Torres.Client.Widgets
 
         private static List<BoardCell> FindLevelRemovalTargets(MatchView matchView)
         {
-            List<BoardCell> removalTargets = matchView.LevelRemovalTargets.Select(MatchCellConversion.ToBoardCell).ToList();
+            List<BoardCell> removalTargets = matchView.LevelRemovalTargets.Select(MatchCellConversion.CreateBoardCell).ToList();
 
             return removalTargets;
         }
@@ -208,7 +208,7 @@ namespace Torres.Client.Widgets
         {
             List<BoardCell> ownCaterpillars = matchView.Caterpillars
                 .Where(caterpillar => caterpillar.SeatNumber == matchView.ViewerSeatNumber)
-                .Select(caterpillar => MatchCellConversion.ToBoardCell(caterpillar.Cell))
+                .Select(caterpillar => MatchCellConversion.CreateBoardCell(caterpillar.Cell))
                 .ToList();
 
             return ownCaterpillars;
@@ -245,7 +245,7 @@ namespace Torres.Client.Widgets
             var cardPlay = new MatchCardPlay
             {
                 Card = playedCard,
-                AffectedCells = _chosenCells.Select(MatchCellConversion.ToMatchCell).ToList(),
+                AffectedCells = _chosenCells.Select(MatchCellConversion.BuildMatchCell).ToList(),
             };
 
             return cardPlay;

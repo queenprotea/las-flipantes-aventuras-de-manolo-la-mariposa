@@ -24,7 +24,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_ToBoardCell_OfAMatchCell_KeepsRowAndColumn()
         {
-            BoardCell boardCell = MatchCellConversion.ToBoardCell(_matchCell);
+            BoardCell boardCell = MatchCellConversion.CreateBoardCell(_matchCell);
 
             Assert.Equal(_boardCell, boardCell);
         }
@@ -32,7 +32,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_ToBoardCells_OfOneMatchCell_ReturnsItsBoardCell()
         {
-            IReadOnlyList<BoardCell> boardCells = MatchCellConversion.ToBoardCells(new List<MatchCell> { _matchCell });
+            IReadOnlyList<BoardCell> boardCells = MatchCellConversion.CreateBoardCells(new List<MatchCell> { _matchCell });
 
             Assert.Equal(new BoardCell[] { _boardCell }, boardCells);
         }
@@ -40,7 +40,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_ToMatchCell_OfABoardCell_KeepsTheRow()
         {
-            MatchCell matchCell = MatchCellConversion.ToMatchCell(_boardCell);
+            MatchCell matchCell = MatchCellConversion.BuildMatchCell(_boardCell);
 
             Assert.Equal(CellRow, matchCell.Row);
         }
@@ -48,7 +48,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_ToMatchCell_OfABoardCell_KeepsTheColumn()
         {
-            MatchCell matchCell = MatchCellConversion.ToMatchCell(_boardCell);
+            MatchCell matchCell = MatchCellConversion.BuildMatchCell(_boardCell);
 
             Assert.Equal(CellColumn, matchCell.Column);
         }

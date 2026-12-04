@@ -163,7 +163,7 @@ namespace Game.Services
             try
             {
                 PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(registration.Username, registration.Email, registration.PasswordHash);
-                confirmation.Status = ToConfirmationStatus(creationOutcome);
+                confirmation.Status = TranslateCreationOutcome(creationOutcome);
                 await AddIdentityAsync(confirmation, registration.Username);
             }
             catch (NpgsqlException exception)
@@ -202,7 +202,7 @@ namespace Game.Services
             }
         }
 
-        private static RegistrationConfirmationStatus ToConfirmationStatus(PlayerCreationOutcome creationOutcome)
+        private static RegistrationConfirmationStatus TranslateCreationOutcome(PlayerCreationOutcome creationOutcome)
         {
             RegistrationConfirmationStatus confirmationStatus = creationOutcome switch
             {

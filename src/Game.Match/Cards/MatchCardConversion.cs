@@ -9,15 +9,15 @@ namespace Game.Match
 {
     internal static class MatchCardConversion
     {
-        internal static CardPlay ToCardPlay(MatchCardPlay matchCardPlay)
+        internal static CardPlay CreateCardPlay(MatchCardPlay matchCardPlay)
         {
-            List<BoardCell> playedCells = matchCardPlay.AffectedCells.Select(MatchCellConversion.ToBoardCell).ToList();
-            var cardPlay = new CardPlay(ToActionCard(matchCardPlay.Card), playedCells);
+            List<BoardCell> playedCells = matchCardPlay.AffectedCells.Select(MatchCellConversion.CreateBoardCell).ToList();
+            var cardPlay = new CardPlay(TranslateMatchCard(matchCardPlay.Card), playedCells);
 
             return cardPlay;
         }
 
-        internal static MatchCard ToMatchCard(ActionCard actionCard)
+        internal static MatchCard TranslateActionCard(ActionCard actionCard)
         {
             MatchCard matchCard = actionCard switch
             {
@@ -35,7 +35,7 @@ namespace Game.Match
             return matchCard;
         }
 
-        private static ActionCard ToActionCard(MatchCard matchCard)
+        private static ActionCard TranslateMatchCard(MatchCard matchCard)
         {
             ActionCard actionCard = matchCard switch
             {

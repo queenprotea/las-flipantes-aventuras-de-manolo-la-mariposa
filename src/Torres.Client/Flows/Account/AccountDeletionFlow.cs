@@ -39,7 +39,7 @@ namespace Torres.Client.Flows
             AccountDeletionOutcome? outcome = null;
             if ((finishedDeletion is not null) && finishedDeletion.IsSuccessful)
             {
-                outcome = ToOutcome(finishedDeletion.Reply);
+                outcome = DetermineDeletionOutcome(finishedDeletion.Reply);
             }
             else if (finishedDeletion is not null)
             {
@@ -49,7 +49,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private static AccountDeletionOutcome ToOutcome(DeleteAccountResult deletionResult)
+        private static AccountDeletionOutcome DetermineDeletionOutcome(DeleteAccountResult deletionResult)
         {
             AccountDeletionOutcome outcome = deletionResult switch
             {

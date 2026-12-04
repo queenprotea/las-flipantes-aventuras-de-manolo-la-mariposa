@@ -20,14 +20,14 @@ namespace Game.Server
             return settings;
         }
 
-        public List<MatchCell> ToStartingCells()
+        public List<MatchCell> BuildStartingCells()
         {
-            List<MatchCell> startingCells = StartingFlowers.Select(ToMatchCell).ToList();
+            List<MatchCell> startingCells = StartingFlowers.Select(BuildMatchCell).ToList();
 
             return startingCells;
         }
 
-        private static MatchCell ToMatchCell(StartingFlowerSetting startingFlower)
+        private static MatchCell BuildMatchCell(StartingFlowerSetting startingFlower)
         {
             var matchCell = new MatchCell
             {

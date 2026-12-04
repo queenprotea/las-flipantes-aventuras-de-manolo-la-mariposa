@@ -78,7 +78,7 @@ namespace Game.Services
                 if ((pendingUpload is not null) && pendingUpload.IsComplete())
                 {
                     pendingUpload.Touch(ReadNow());
-                    completedUpload = pendingUpload.ToCompleted();
+                    completedUpload = pendingUpload.CreateCompletedUpload();
                 }
             }
 

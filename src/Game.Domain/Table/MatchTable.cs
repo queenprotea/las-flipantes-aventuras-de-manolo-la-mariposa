@@ -169,7 +169,7 @@ namespace Game.Domain
             if ((Phase == TablePhase.PlayerTurn) && HasCaterpillarOf(ActiveSeatNumber, originCell))
             {
                 List<CaterpillarMove> legalMoves = Board.FindNeighborCells(originCell).Select(neighborCell => new CaterpillarMove(originCell, neighborCell)).Where(IsLegalMoveOfActiveSeat).ToList();
-                moveTargets.AddRange(legalMoves.Select(ToMoveTarget));
+                moveTargets.AddRange(legalMoves.Select(CreateMoveTarget));
             }
 
             return moveTargets;
@@ -521,7 +521,7 @@ namespace Game.Domain
             return isLegal;
         }
 
-        private MoveTarget ToMoveTarget(CaterpillarMove move)
+        private MoveTarget CreateMoveTarget(CaterpillarMove move)
         {
             var moveTarget = new MoveTarget(move.Destination, CalculateMoveCost(move));
 

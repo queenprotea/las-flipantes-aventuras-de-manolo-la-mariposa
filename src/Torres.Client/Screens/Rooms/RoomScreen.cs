@@ -459,7 +459,7 @@ namespace Torres.Client.Screens
             else
             {
                 int? stretchedTableWidth = null;
-                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RoomRankingRankColumnWidth, _rankingStatisticColumns, ToRankingRows(room));
+                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RoomRankingRankColumnWidth, _rankingStatisticColumns, CreateRankingRows(room));
                 rankingTable.Root.VerticalAlignment = VerticalAlignment.Top;
                 _rankingPlaceholder.Widgets.Add(rankingTable.Root);
             }
@@ -499,7 +499,7 @@ namespace Torres.Client.Screens
             return emptyRankingState;
         }
 
-        private static List<RankingRow> ToRankingRows(Room room)
+        private static List<RankingRow> CreateRankingRows(Room room)
         {
             var rankingRows = new List<RankingRow>();
             for (var i = 0; i < room.Ranking.Count; i++)

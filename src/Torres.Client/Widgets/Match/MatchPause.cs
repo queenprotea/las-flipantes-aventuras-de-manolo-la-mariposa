@@ -44,7 +44,7 @@ namespace Torres.Client.Widgets
             BoardCell? butterflyCell = null;
             if (matchView.HasButterfly)
             {
-                butterflyCell = MatchCellConversion.ToBoardCell(matchView.ButterflyCell);
+                butterflyCell = MatchCellConversion.CreateBoardCell(matchView.ButterflyCell);
             }
 
             _tableBackdrop.ShowGarden(MatchBoardLayoutFactory.Create(matchView), butterflyCell);

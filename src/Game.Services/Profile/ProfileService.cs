@@ -182,7 +182,7 @@ namespace Game.Services
             return avatarResponse;
         }
 
-        private static UpdateProfileStatus ToUpdateStatus(ProfileUpdateOutcome updateOutcome)
+        private static UpdateProfileStatus TranslateUpdateOutcome(ProfileUpdateOutcome updateOutcome)
         {
             UpdateProfileStatus updateStatus = updateOutcome switch
             {
@@ -294,7 +294,7 @@ namespace Game.Services
         {
             int playerId = callerSession.Owner.OwnerId;
             ProfileUpdateOutcome updateOutcome = await _playerRepository.UpdateProfileAsync(playerId, profileChange.Username, profileChange.NewReference);
-            UpdateProfileStatus updateStatus = ToUpdateStatus(updateOutcome);
+            UpdateProfileStatus updateStatus = TranslateUpdateOutcome(updateOutcome);
             if (updateOutcome == ProfileUpdateOutcome.PlayerNotFound)
             {
                 _log.WarnFormat(CultureInfo.InvariantCulture, ProfileMissingMessage, playerId);

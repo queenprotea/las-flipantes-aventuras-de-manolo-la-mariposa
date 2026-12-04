@@ -7,21 +7,21 @@ namespace Torres.Client.Scene
 {
     internal static class MatchCellConversion
     {
-        internal static BoardCell ToBoardCell(MatchCell matchCell)
+        internal static BoardCell CreateBoardCell(MatchCell matchCell)
         {
             var boardCell = new BoardCell(matchCell.Row, matchCell.Column);
 
             return boardCell;
         }
 
-        internal static IReadOnlyList<BoardCell> ToBoardCells(IReadOnlyList<MatchCell> cells)
+        internal static IReadOnlyList<BoardCell> CreateBoardCells(IReadOnlyList<MatchCell> cells)
         {
-            List<BoardCell> boardCells = cells.Select(ToBoardCell).ToList();
+            List<BoardCell> boardCells = cells.Select(CreateBoardCell).ToList();
 
             return boardCells;
         }
 
-        internal static MatchCell ToMatchCell(BoardCell boardCell)
+        internal static MatchCell BuildMatchCell(BoardCell boardCell)
         {
             var matchCell = new MatchCell
             {

@@ -83,7 +83,7 @@ namespace Game.Services
         {
             List<RoomSummary> publicRooms = _roomRegistry.ListRooms()
                 .Where(IsListed)
-                .Select(ToSummary)
+                .Select(BuildRoomSummary)
                 .ToList();
             var roomResponse = new RoomListResponse { Rooms = publicRooms };
 
@@ -305,14 +305,14 @@ namespace Game.Services
             return isListed;
         }
 
-        private static RoomSummary ToSummary(LiveRoom room)
+        private static RoomSummary BuildRoomSummary(LiveRoom room)
         {
             RoomSummary summary = room.BuildSummary();
 
             return summary;
         }
 
-        private static string ToVisibilityCode(RoomVisibility visibility)
+        private static string TranslateVisibility(RoomVisibility visibility)
         {
             string visibilityCode = visibility switch
             {
@@ -418,7 +418,7 @@ namespace Game.Services
                 return null;
             }
 
-            int? roomId = await _roomRecordRepository.CreateAsync(roomCode, ToVisibilityCode(visibility));
+            int? roomId = await _roomRecordRepository.CreateAsync(roomCode, TranslateVisibility(visibility));
 
             return roomId;
         }

@@ -178,7 +178,7 @@ namespace Game.Services
 
             List<RoomInvitation> invitations = openInvitations
                 .Where(openInvitation => invitersByPlayerId.ContainsKey(openInvitation.InviterPlayerId))
-                .Select(openInvitation => ToRoomInvitation(openInvitation, roomCodesByRoomId[openInvitation.RoomId], invitersByPlayerId[openInvitation.InviterPlayerId]))
+                .Select(openInvitation => BuildRoomInvitation(openInvitation, roomCodesByRoomId[openInvitation.RoomId], invitersByPlayerId[openInvitation.InviterPlayerId]))
                 .ToList();
             var pendingInvitations = new PendingInvitationsResponse { Invitations = invitations };
 
@@ -322,7 +322,7 @@ namespace Game.Services
             }
 
             SendInvitationResult sendResult = creationOutcome is InvitationCreationOutcome storedOutcome
-                ? ToSendResult(storedOutcome)
+                ? TranslateCreationOutcome(storedOutcome)
                 : SendInvitationResult.DatabaseUnavailable;
             if (sendResult == SendInvitationResult.Sent)
             {
@@ -355,7 +355,7 @@ namespace Game.Services
 
             if (inviter is not null)
             {
-                RoomInvitation invitation = ToRoomInvitation(storedInvitation, roomCode, inviter);
+                RoomInvitation invitation = BuildRoomInvitation(storedInvitation, roomCode, inviter);
                 _sessionRegistry.Deliver(storedInvitation.InvitedPlayerId, new RoomInvitationNotice(invitation));
             }
         }
@@ -386,7 +386,7 @@ namespace Game.Services
             JoinRoomResult joining = await _roomService.JoinForAsync(invitee, roomId);
             var answer = new RespondInvitationResult
             {
-                Status = ToAnswerStatus(joining.Status),
+                Status = TranslateJoinStatus(joining.Status),
                 Room = joining.Room,
                 BanEndsAt = joining.BanEndsAt,
             };
@@ -425,7 +425,7 @@ namespace Game.Services
             return answer;
         }
 
-        private static SendInvitationResult ToSendResult(InvitationCreationOutcome creationOutcome)
+        private static SendInvitationResult TranslateCreationOutcome(InvitationCreationOutcome creationOutcome)
         {
             SendInvitationResult sendResult = creationOutcome switch
             {
@@ -438,7 +438,7 @@ namespace Game.Services
             return sendResult;
         }
 
-        private static RespondInvitationStatus ToAnswerStatus(JoinRoomStatus joinStatus)
+        private static RespondInvitationStatus TranslateJoinStatus(JoinRoomStatus joinStatus)
         {
             RespondInvitationStatus answerStatus = joinStatus switch
             {
@@ -455,7 +455,7 @@ namespace Game.Services
             return answerStatus;
         }
 
-        private static RoomInvitation ToRoomInvitation(RoomInvitationRecord storedInvitation, string roomCode, Player inviter)
+        private static RoomInvitation BuildRoomInvitation(RoomInvitationRecord storedInvitation, string roomCode, Player inviter)
         {
             var invitation = new RoomInvitation
             {

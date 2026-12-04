@@ -11,25 +11,25 @@ namespace Game.Match
     {
         private const int FirstPosition = 1;
 
-        internal static List<MatchParticipant> ToSeatedPlayers(IReadOnlyList<SeatedEntrant> seatedEntrants)
+        internal static List<MatchParticipant> BuildSeatedPlayers(IReadOnlyList<SeatedEntrant> seatedEntrants)
         {
-            List<MatchParticipant> seatedPlayers = seatedEntrants.Where(IsPlayer).Select(ToSeatedPlayer).ToList();
+            List<MatchParticipant> seatedPlayers = seatedEntrants.Where(IsPlayer).Select(BuildSeatedPlayer).ToList();
 
             return seatedPlayers;
         }
 
-        internal static List<MatchParticipant> ToPlayerResults(MatchTable matchTable, IReadOnlyList<SeatedEntrant> seatedEntrants)
+        internal static List<MatchParticipant> BuildPlayerResults(MatchTable matchTable, IReadOnlyList<SeatedEntrant> seatedEntrants)
         {
             List<int> finishingSeatNumbers = matchTable.FindFinishingOrder().Select(standing => standing.SeatNumber).ToList();
             List<MatchParticipant> playerResults = seatedEntrants
                 .Where(IsPlayer)
-                .Select(seatedEntrant => ToPlayerResult(seatedEntrant, matchTable.Standings[seatedEntrant.SeatNumber - MatchTable.FirstSeatNumber], finishingSeatNumbers))
+                .Select(seatedEntrant => BuildPlayerResult(seatedEntrant, matchTable.Standings[seatedEntrant.SeatNumber - MatchTable.FirstSeatNumber], finishingSeatNumbers))
                 .ToList();
 
             return playerResults;
         }
 
-        internal static string ToEndReason(FinishCause? finishCause)
+        internal static string TranslateFinishCause(FinishCause? finishCause)
         {
             string endReason = finishCause switch
             {
@@ -49,7 +49,7 @@ namespace Game.Match
             return isPlayer;
         }
 
-        private static MatchParticipant ToSeatedPlayer(SeatedEntrant seatedEntrant)
+        private static MatchParticipant BuildSeatedPlayer(SeatedEntrant seatedEntrant)
         {
             var seatedPlayer = new MatchParticipant
             {
@@ -60,9 +60,9 @@ namespace Game.Match
             return seatedPlayer;
         }
 
-        private static MatchParticipant ToPlayerResult(SeatedEntrant seatedEntrant, SeatStanding standing, List<int> finishingSeatNumbers)
+        private static MatchParticipant BuildPlayerResult(SeatedEntrant seatedEntrant, SeatStanding standing, List<int> finishingSeatNumbers)
         {
-            MatchParticipant playerResult = ToSeatedPlayer(seatedEntrant);
+            MatchParticipant playerResult = BuildSeatedPlayer(seatedEntrant);
             playerResult.WasWithdrawn = standing.IsRetired;
             playerResult.FinalScore = standing.FinalScore;
             playerResult.FinalPosition = (short)(finishingSeatNumbers.IndexOf(seatedEntrant.SeatNumber) + FirstPosition);

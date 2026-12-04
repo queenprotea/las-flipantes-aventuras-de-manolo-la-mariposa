@@ -31,7 +31,7 @@ namespace Game.Services
             List<TurnLayout> turnLayouts = await _turnLayoutRepository.GetAllAsync();
             List<BuildAllowance> buildAllowances = await _buildAllowanceRepository.GetAllAsync();
             List<ActionCost> actionCosts = await _actionCostRepository.GetAllAsync();
-            ActionPointCosts actionPointCosts = ToActionPointCosts(actionCosts);
+            ActionPointCosts actionPointCosts = ReadActionPointCosts(actionCosts);
             var ruleSetsByPlayerCount = new Dictionary<int, MatchRuleSet>();
             for (var playerCount = MatchCoordinator.MinimumEntrantCount; playerCount <= MatchCoordinator.MaximumEntrantCount; playerCount++)
             {
@@ -42,7 +42,7 @@ namespace Game.Services
             return ruleSetsByPlayerCount;
         }
 
-        private static ActionPointCosts ToActionPointCosts(List<ActionCost> actionCosts)
+        private static ActionPointCosts ReadActionPointCosts(List<ActionCost> actionCosts)
         {
             int caterpillarPlacementCost = FindCost(actionCosts, ActionCostCodes.CaterpillarPlacement);
             int movementCost = FindCost(actionCosts, ActionCostCodes.CaterpillarMovement);
@@ -83,7 +83,7 @@ namespace Game.Services
 
         private static RoundRule CreateRoundRule(TurnLayout turnLayout, List<BuildAllowance> buildAllowances)
         {
-            List<int> buildCountsByTurn = buildAllowances.Where(buildAllowance => (buildAllowance.PlayerCount == turnLayout.PlayerCount) && (buildAllowance.RoundNumber == turnLayout.RoundNumber)).Select(ToBuildCount).ToList();
+            List<int> buildCountsByTurn = buildAllowances.Where(buildAllowance => (buildAllowance.PlayerCount == turnLayout.PlayerCount) && (buildAllowance.RoundNumber == turnLayout.RoundNumber)).Select(ReadBuildCount).ToList();
             if (buildCountsByTurn.Count != turnLayout.TurnCount)
             {
                 throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture, TurnCountMismatchMessage, turnLayout.RoundNumber, turnLayout.PlayerCount, turnLayout.TurnCount, buildCountsByTurn.Count));
@@ -94,7 +94,7 @@ namespace Game.Services
             return roundRule;
         }
 
-        private static int ToBuildCount(BuildAllowance buildAllowance)
+        private static int ReadBuildCount(BuildAllowance buildAllowance)
         {
             int buildCount = buildAllowance.BuildingCount;
 

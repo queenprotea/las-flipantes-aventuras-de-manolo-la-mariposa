@@ -12,20 +12,22 @@ namespace Game.Persistence
         private const string MissingConnectionMessage = "The environment variable TORRES_DB_CONNECTION is not set.";
 
         private readonly string _connectionString;
+        private readonly int _commandTimeoutSeconds;
 
-        private DatabaseSettings(string connectionString)
+        private DatabaseSettings(string connectionString, int commandTimeoutSeconds)
         {
             _connectionString = connectionString;
+            _commandTimeoutSeconds = commandTimeoutSeconds;
         }
 
-        public static DatabaseSettings FromConnectionString(string? connectionString)
+        public static DatabaseSettings FromConnectionString(string? connectionString, int commandTimeoutSeconds)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException(MissingConnectionMessage);
             }
 
-            var settings = new DatabaseSettings(connectionString);
+            var settings = new DatabaseSettings(connectionString, commandTimeoutSeconds);
 
             return settings;
         }
@@ -35,9 +37,10 @@ namespace Game.Persistence
             optionsBuilder.UseNpgsql(_connectionString, ConfigureNpgsql);
         }
 
-        private static void ConfigureNpgsql(NpgsqlDbContextOptionsBuilder npgsqlOptions)
+        private void ConfigureNpgsql(NpgsqlDbContextOptionsBuilder npgsqlOptions)
         {
             npgsqlOptions.ExecutionStrategy(CreateExecutionStrategy);
+            npgsqlOptions.CommandTimeout(_commandTimeoutSeconds);
         }
 
         private static IExecutionStrategy CreateExecutionStrategy(ExecutionStrategyDependencies dependencies)

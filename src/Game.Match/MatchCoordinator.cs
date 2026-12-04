@@ -20,6 +20,7 @@ namespace Game.Match
         private const string SeatedEntrantMessage = "A player cannot take two seats at once.";
         private const string StateMissingMessage = "Match {0} was left in progress without a saved state; it is recorded as interrupted.";
         private const string StateUnreadableMessage = "The saved state of match {0} cannot be read; the match is recorded as interrupted.";
+        private const string SharedEntrantMessage = "Match {0} shares a player with a more recent match left in progress; it is recorded as interrupted.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(MatchCoordinator));
 
@@ -40,7 +41,7 @@ namespace Game.Match
             _matchListener = matchListener;
             _matchRepositories = matchRepositories;
             _matchRecordWriter = new MatchRecordWriter(matchRepositories, timeProvider);
-            _startingLayout = new StartingLayout(startingFlowerCells.Select(ToStartingFlower).ToList());
+            _startingLayout = new StartingLayout(startingFlowerCells.Select(CreateStartingFlower).ToList());
             _chanceSource = chanceSource;
         }
 
@@ -52,7 +53,7 @@ namespace Game.Match
 
         public static bool BoardContains(MatchCell examinedCell)
         {
-            bool isOnBoard = Board.Contains(MatchCellConversion.ToBoardCell(examinedCell));
+            bool isOnBoard = Board.Contains(MatchCellConversion.CreateBoardCell(examinedCell));
 
             return isOnBoard;
         }
@@ -69,16 +70,21 @@ namespace Game.Match
             List<int> inProgressMatchIds = await _matchRepositories.MatchRecordRepository.ListInProgressIdsAsync();
             List<MatchState> savedStates = await _matchRepositories.MatchStateRepository.ListAsync();
             var waitingEntrantIds = new List<int>();
-            foreach (int inProgressMatchId in inProgressMatchIds)
+            foreach (int inProgressMatchId in inProgressMatchIds.OrderByDescending(matchId => matchId))
             {
                 MatchState? savedState = savedStates.Find(storedState => storedState.MatchId == inProgressMatchId);
                 AwaitingMatch? awaitingMatch = savedState is null ? null : RestoreAwaitingMatch(savedState, resumption);
+                bool sharesEntrant = (awaitingMatch is not null) && SharesAwaitingEntrant(awaitingMatch);
                 if (savedState is null)
                 {
                     _log.WarnFormat(CultureInfo.InvariantCulture, StateMissingMessage, inProgressMatchId);
                 }
+                else if (sharesEntrant)
+                {
+                    _log.WarnFormat(CultureInfo.InvariantCulture, SharedEntrantMessage, inProgressMatchId);
+                }
 
-                if (awaitingMatch is null)
+                if ((awaitingMatch is null) || sharesEntrant)
                 {
                     _matchRecordWriter.RecordFinish(inProgressMatchId, MatchEndReasonCodes.Interrupted, Array.Empty<MatchParticipant>());
                 }
@@ -99,7 +105,7 @@ namespace Game.Match
                 awaitingMatches = _awaitingMatchesByEntrantId.Values.Distinct().ToList();
             }
 
-            List<InterruptedRoom> interruptedRooms = awaitingMatches.Select(ToInterruptedRoom).ToList();
+            List<InterruptedRoom> interruptedRooms = awaitingMatches.Select(CreateInterruptedRoom).ToList();
 
             return interruptedRooms;
         }
@@ -183,7 +189,7 @@ namespace Game.Match
         public MatchActionResult PlacePiece(int entrantId, MatchPiece piece, MatchCell destinationCell)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlacePiece(entrantId, piece, MatchCellConversion.ToBoardCell(destinationCell));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlacePiece(entrantId, piece, MatchCellConversion.CreateBoardCell(destinationCell));
 
             return actionResult;
         }
@@ -191,7 +197,7 @@ namespace Game.Match
         public MatchActionResult MoveCaterpillar(int entrantId, MatchMove move)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.MoveCaterpillar(entrantId, MatchCellConversion.ToCaterpillarMove(move));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.MoveCaterpillar(entrantId, MatchCellConversion.CreateCaterpillarMove(move));
 
             return actionResult;
         }
@@ -199,7 +205,7 @@ namespace Game.Match
         public MatchActionResult AddFlowerLevel(int entrantId, MatchCell buildCell)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.AddFlowerLevel(entrantId, MatchCellConversion.ToBoardCell(buildCell));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.AddFlowerLevel(entrantId, MatchCellConversion.CreateBoardCell(buildCell));
 
             return actionResult;
         }
@@ -215,7 +221,7 @@ namespace Game.Match
         public MatchActionResult PlayCard(int entrantId, MatchCardPlay cardPlay)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlayCard(entrantId, MatchCardConversion.ToCardPlay(cardPlay));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlayCard(entrantId, MatchCardConversion.CreateCardPlay(cardPlay));
 
             return actionResult;
         }
@@ -247,28 +253,28 @@ namespace Game.Match
 
         private static List<SeatedEntrant> SeatActiveEntrants(IReadOnlyList<MatchEntrant> entrants)
         {
-            List<SeatedEntrant> seatedEntrants = entrants.Where(entrant => entrant.IsActive).OrderBy(entrant => entrant.MemberId).Select(ToSeatedEntrant).ToList();
+            List<SeatedEntrant> seatedEntrants = entrants.Where(entrant => entrant.IsActive).OrderBy(entrant => entrant.MemberId).Select(CreateSeatedEntrant).ToList();
 
             return seatedEntrants;
         }
 
-        private static SeatedEntrant ToSeatedEntrant(MatchEntrant entrant, int arrivalIndex)
+        private static SeatedEntrant CreateSeatedEntrant(MatchEntrant entrant, int arrivalIndex)
         {
             var seatedEntrant = new SeatedEntrant(MatchTable.FirstSeatNumber + arrivalIndex, entrant);
 
             return seatedEntrant;
         }
 
-        private static Flower ToStartingFlower(MatchCell flowerCell)
+        private static Flower CreateStartingFlower(MatchCell flowerCell)
         {
-            var flower = new Flower(MatchCellConversion.ToBoardCell(flowerCell), StartingLayout.StartingFlowerLevel);
+            var flower = new Flower(MatchCellConversion.CreateBoardCell(flowerCell), StartingLayout.StartingFlowerLevel);
 
             return flower;
         }
 
         private async Task<int> StartRecordedMatchAsync(MatchOpening matchOpening, MatchTimeLimits timeLimits, MatchRuleSet ruleSet)
         {
-            MatchRules matchRules = MatchRuleConversion.ToMatchRules(ruleSet);
+            MatchRules matchRules = MatchRuleConversion.CreateMatchRules(ruleSet);
             List<SeatedEntrant> seatedEntrants = SeatActiveEntrants(matchOpening.Entrants);
             List<int> entrantIds = seatedEntrants.Select(seatedEntrant => seatedEntrant.Entrant.EntrantId).ToList();
             var matchTable = new MatchTable(_startingLayout, seatedEntrants.Count, matchRules, _chanceSource);
@@ -277,7 +283,7 @@ namespace Game.Match
             try
             {
                 matchId = await _matchRepositories.MatchRecordRepository.CreateAsync(matchOpening.RoomId, seatedEntrants.Count);
-                await _matchRepositories.MatchParticipantRepository.AddAsync(matchId, MatchRecordConversion.ToSeatedPlayers(seatedEntrants));
+                await _matchRepositories.MatchParticipantRepository.AddAsync(matchId, MatchRecordConversion.BuildSeatedPlayers(seatedEntrants));
                 var liveMatch = new LiveMatch(new SeatedMatch(matchId, matchOpening.RoomCode, seatedEntrants, _startingLayout), matchTable, _matchRecordWriter, _timeProvider, _matchListener, timeLimits);
                 OpenMatch(liveMatch, entrantIds);
             }
@@ -353,13 +359,13 @@ namespace Game.Match
 
         private AwaitingMatch CreateAwaitingMatch(int matchId, MatchCheckpoint checkpoint, MatchResumption resumption)
         {
-            List<SeatedEntrant> seatedEntrants = MatchCheckpointConversion.ToSeatedEntrants(checkpoint);
+            List<SeatedEntrant> seatedEntrants = MatchCheckpointConversion.ReadSeatedEntrants(checkpoint);
             if (!resumption.RuleSetsBySeatCount.TryGetValue(seatedEntrants.Count, out MatchRuleSet? ruleSet))
             {
                 throw new ArgumentException(StateUnreadableMessage, nameof(checkpoint));
             }
 
-            MatchTable matchTable = MatchTable.RestoreFromSnapshot(MatchCheckpointConversion.ToSnapshot(checkpoint), MatchRuleConversion.ToMatchRules(ruleSet), _chanceSource);
+            MatchTable matchTable = MatchTable.RestoreFromSnapshot(MatchCheckpointConversion.ReadSnapshot(checkpoint), MatchRuleConversion.CreateMatchRules(ruleSet), _chanceSource);
             foreach (int retiredSeatNumber in MatchCheckpointConversion.FindRetiredSeatNumbers(checkpoint).Where(seatNumber => !matchTable.IsSeatRetired(seatNumber)))
             {
                 matchTable.RetireSeat(retiredSeatNumber);
@@ -376,12 +382,23 @@ namespace Game.Match
             return awaitingMatch;
         }
 
-        private static InterruptedRoom ToInterruptedRoom(AwaitingMatch awaitingMatch)
+        private static InterruptedRoom CreateInterruptedRoom(AwaitingMatch awaitingMatch)
         {
             List<MatchEntrant> entrants = awaitingMatch.SeatedMatch.SeatedEntrants.Select(seatedEntrant => seatedEntrant.Entrant).ToList();
             var interruptedRoom = new InterruptedRoom(awaitingMatch.SeatedMatch.RoomCode, entrants);
 
             return interruptedRoom;
+        }
+
+        private bool SharesAwaitingEntrant(AwaitingMatch awaitingMatch)
+        {
+            bool sharesEntrant;
+            lock (_coordinatorLock)
+            {
+                sharesEntrant = awaitingMatch.SeatedMatch.SeatedEntrants.Any(seatedEntrant => _awaitingMatchesByEntrantId.ContainsKey(seatedEntrant.Entrant.EntrantId));
+            }
+
+            return sharesEntrant;
         }
 
         private List<int> OpenAwaitingMatch(AwaitingMatch awaitingMatch, TimeSpan resumeTime)

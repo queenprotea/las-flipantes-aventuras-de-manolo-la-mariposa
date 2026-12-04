@@ -19,11 +19,14 @@ namespace Game.Match.Tests
         private const int UnknownMatchId = 9;
         private const int FullTurnActionPoints = 5;
         private const int NewGuestId = -9;
+        private const int OlderMatchId = -1;
         private const string BrokenStateDocument = "<MatchCheckpoint>roto</MatchCheckpoint>";
 
         private static readonly TimeSpan _resumeTime = TimeSpan.FromMinutes(3);
         private static readonly TimeSpan _partOfTheTurn = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan _halfReconnectionTime = SampleMatches.ReconnectionTime / 2;
+        private static readonly TimeSpan _finishRetryDelay = TimeSpan.FromSeconds(5);
+        private static readonly TimeSpan _retryCheckInterval = TimeSpan.FromMilliseconds(20);
 
         private static readonly MatchResumption _resumption = new MatchResumption(
             SampleMatches.TimeLimits,
@@ -588,6 +591,27 @@ namespace Game.Match.Tests
         }
 
         [Fact]
+        public async Task Test_RestoreInterruptedMatchesAsync_WithTwoSavedMatchesOfTheSamePlayers_KeepsEachPlayerWaitingOnce()
+        {
+            await PlayOpeningAsync(SampleMatches.AnaAndBeto);
+
+            IReadOnlyList<int> waitingEntrantIds = await RestartWithAnOlderCopyAsync();
+
+            Assert.Equal(new int[] { SampleMatches.Ana.EntrantId, SampleMatches.Beto.EntrantId }, waitingEntrantIds);
+        }
+
+        [Fact]
+        public async Task Test_RestoreInterruptedMatchesAsync_WithTwoSavedMatchesOfTheSamePlayers_RecordsTheOlderInterrupted()
+        {
+            await PlayOpeningAsync(SampleMatches.AnaAndBeto);
+
+            await RestartWithAnOlderCopyAsync();
+
+            RecordedFinish recordedFinish = await _recordRepository.FirstFinish.WaitAsync(SampleMatches.RecordWaitLimit);
+            Assert.Equal(new RecordedFinish(OlderMatchId, MatchEndReasonCodes.Interrupted), recordedFinish);
+        }
+
+        [Fact]
         public async Task Test_RestoreInterruptedMatchesAsync_WithoutSavedState_LeavesNobodyWaiting()
         {
             _recordRepository.InProgressMatchIds.Add(UnknownMatchId);
@@ -605,6 +629,18 @@ namespace Game.Match.Tests
             await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
 
             RecordedFinish recordedFinish = await _recordRepository.FirstFinish.WaitAsync(SampleMatches.RecordWaitLimit);
+            Assert.Equal(new RecordedFinish(UnknownMatchId, MatchEndReasonCodes.Interrupted), recordedFinish);
+        }
+
+        [Fact]
+        public async Task Test_RestoreInterruptedMatchesAsync_WithTheDatabaseFailingOnce_RecordsTheMatchOnTheRetry()
+        {
+            _recordRepository.InProgressMatchIds.Add(UnknownMatchId);
+            _recordRepository.FailNextFinishes(1);
+
+            await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
+
+            RecordedFinish recordedFinish = await AdvanceUntilRecordedAsync();
             Assert.Equal(new RecordedFinish(UnknownMatchId, MatchEndReasonCodes.Interrupted), recordedFinish);
         }
 
@@ -821,6 +857,43 @@ namespace Game.Match.Tests
             }
 
             _firstRun.PlacePiece(entrants[^1].EntrantId, MatchPiece.Butterfly, SampleMatches.CenterFlower);
+        }
+
+        private async Task<RecordedFinish> AdvanceUntilRecordedAsync()
+        {
+            Task<RecordedFinish> firstFinish = _recordRepository.FirstFinish;
+            DateTime waitLimit = DateTime.UtcNow.Add(SampleMatches.RecordWaitLimit);
+            while (!firstFinish.IsCompleted && (DateTime.UtcNow < waitLimit))
+            {
+                _fakeTimeProvider.Advance(_finishRetryDelay);
+                await Task.Delay(_retryCheckInterval);
+            }
+
+            RecordedFinish recordedFinish = await firstFinish.WaitAsync(SampleMatches.RecordWaitLimit);
+
+            return recordedFinish;
+        }
+
+        private async Task<IReadOnlyList<int>> RestartWithAnOlderCopyAsync()
+        {
+            await _firstRun.FinishRecordingAsync();
+            MatchState lastSavedState = _firstRunStateRepository.SavedStates[^1];
+            var olderCopy = new MatchState
+            {
+                MatchId = OlderMatchId,
+                RoundNumber = lastSavedState.RoundNumber,
+                TurnNumber = lastSavedState.TurnNumber,
+                ActiveSeatNumber = lastSavedState.ActiveSeatNumber,
+                StateDocument = lastSavedState.StateDocument,
+                SavedAt = lastSavedState.SavedAt,
+            };
+            _stateRepository.StoredStates.Add(olderCopy);
+            _stateRepository.StoredStates.Add(lastSavedState);
+            _recordRepository.InProgressMatchIds.Add(OlderMatchId);
+            _recordRepository.InProgressMatchIds.Add(lastSavedState.MatchId);
+            IReadOnlyList<int> waitingEntrantIds = await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
+
+            return waitingEntrantIds;
         }
 
         private async Task<IReadOnlyList<int>> RestartAsync()

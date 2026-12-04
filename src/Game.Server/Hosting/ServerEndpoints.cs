@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Security.Cryptography.X509Certificates;
 
 using CoreWCF;
 using CoreWCF.Channels;
@@ -26,12 +27,14 @@ namespace Game.Server
 
         private readonly ServerSettings _serverSettings;
         private readonly SessionSettings _sessionSettings;
+        private readonly X509Certificate2 _serverCertificate;
         private readonly Uri _metadataBaseAddress;
 
-        public ServerEndpoints(ServerSettings serverSettings, SessionSettings sessionSettings)
+        public ServerEndpoints(ServerSettings serverSettings, SessionSettings sessionSettings, X509Certificate2 serverCertificate)
         {
             _serverSettings = serverSettings;
             _sessionSettings = sessionSettings;
+            _serverCertificate = serverCertificate;
             _metadataBaseAddress = new UriBuilder(Uri.UriSchemeHttp, MetadataHostName, serverSettings.MetadataHttpPort).Uri;
         }
 
@@ -60,7 +63,8 @@ namespace Game.Server
 
         private static NetTcpBinding CreateBinding()
         {
-            var binding = new NetTcpBinding(SecurityMode.None);
+            var binding = new NetTcpBinding(SecurityMode.Transport);
+            binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.None;
 
             return binding;
         }
@@ -88,6 +92,12 @@ namespace Game.Server
         {
             serviceBuilder.AddService<TService>(serviceOptions => AddMetadataAddress(serviceOptions, servicePath));
             serviceBuilder.AddServiceEndpoint<TService, TContract>(binding, servicePath);
+            serviceBuilder.ConfigureServiceHostBase<TService>(UseServerCertificate);
+        }
+
+        private void UseServerCertificate(ServiceHostBase serviceHost)
+        {
+            serviceHost.Credentials.ServiceCertificate.Certificate = _serverCertificate;
         }
 
         private void AddMetadataAddress(ServiceOptions serviceOptions, string servicePath)

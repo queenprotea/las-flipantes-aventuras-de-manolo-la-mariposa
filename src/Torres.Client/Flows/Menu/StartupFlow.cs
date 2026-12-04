@@ -1,3 +1,6 @@
+using System;
+using System.ServiceModel.Security;
+
 using Game.Contracts;
 
 using Torres.Client.Connection;
@@ -29,7 +32,7 @@ namespace Torres.Client.Flows
             {
                 _statusConnection.ReleaseChannel();
                 bool isServerReady = finishedCheck.IsSuccessful && (finishedCheck.Reply == ServerStatus.Ready);
-                _state = isServerReady ? ServerCheckState.Ready : ServerCheckState.Unreachable;
+                _state = isServerReady ? ServerCheckState.Ready : FindFailureState(finishedCheck.Failure);
             }
 
             return _state;
@@ -40,6 +43,13 @@ namespace Torres.Client.Flows
             _statusConnection.ReleaseChannel();
             _statusCheck.Forget();
             _state = ServerCheckState.Checking;
+        }
+
+        private static ServerCheckState FindFailureState(Exception? failure)
+        {
+            ServerCheckState failureState = failure is SecurityNegotiationException ? ServerCheckState.UntrustedServer : ServerCheckState.Unreachable;
+
+            return failureState;
         }
     }
 }

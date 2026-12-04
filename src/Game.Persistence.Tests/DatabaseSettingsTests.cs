@@ -11,23 +11,24 @@ namespace Game.Persistence.Tests
     {
         private const string ConnectionString = "Host=localhost;Port=5432;Database=torres;Username=torres_app;Password=clave";
         private const string BlankConnectionString = "   ";
+        private const int CommandTimeoutSeconds = 10;
 
         [Fact]
         public void Test_FromConnectionString_WithoutValue_ThrowsInvalidOperationException()
         {
-            Assert.Throws<InvalidOperationException>(() => DatabaseSettings.FromConnectionString(null));
+            Assert.Throws<InvalidOperationException>(() => DatabaseSettings.FromConnectionString(null, CommandTimeoutSeconds));
         }
 
         [Fact]
         public void Test_FromConnectionString_WithBlankValue_ThrowsInvalidOperationException()
         {
-            Assert.Throws<InvalidOperationException>(() => DatabaseSettings.FromConnectionString(BlankConnectionString));
+            Assert.Throws<InvalidOperationException>(() => DatabaseSettings.FromConnectionString(BlankConnectionString, CommandTimeoutSeconds));
         }
 
         [Fact]
         public void Test_ConfigureContext_WithConnectionString_ConfiguresTheContext()
         {
-            DatabaseSettings settings = DatabaseSettings.FromConnectionString(ConnectionString);
+            DatabaseSettings settings = DatabaseSettings.FromConnectionString(ConnectionString, CommandTimeoutSeconds);
             var optionsBuilder = new DbContextOptionsBuilder<TorresDbContext>();
 
             settings.ConfigureContext(optionsBuilder);
@@ -38,7 +39,7 @@ namespace Game.Persistence.Tests
         [Fact]
         public void Test_ConfigureContext_WithConnectionString_UsesNoRetries()
         {
-            DatabaseSettings settings = DatabaseSettings.FromConnectionString(ConnectionString);
+            DatabaseSettings settings = DatabaseSettings.FromConnectionString(ConnectionString, CommandTimeoutSeconds);
             var optionsBuilder = new DbContextOptionsBuilder<TorresDbContext>();
 
             settings.ConfigureContext(optionsBuilder);
@@ -46,6 +47,18 @@ namespace Game.Persistence.Tests
             using var databaseContext = new TorresDbContext(optionsBuilder.Options);
             IExecutionStrategy executionStrategy = databaseContext.Database.CreateExecutionStrategy();
             Assert.IsType<NonRetryingExecutionStrategy>(executionStrategy);
+        }
+
+        [Fact]
+        public void Test_ConfigureContext_WithCommandTimeout_UsesTheCommandTimeout()
+        {
+            DatabaseSettings settings = DatabaseSettings.FromConnectionString(ConnectionString, CommandTimeoutSeconds);
+            var optionsBuilder = new DbContextOptionsBuilder<TorresDbContext>();
+
+            settings.ConfigureContext(optionsBuilder);
+
+            using var databaseContext = new TorresDbContext(optionsBuilder.Options);
+            Assert.Equal(CommandTimeoutSeconds, databaseContext.Database.GetCommandTimeout());
         }
     }
 }

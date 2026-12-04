@@ -28,12 +28,12 @@ namespace Game.Match
 
         internal MatchView CreateForSeat(MatchTable matchTable, TimeSpan? stepTimeLeft, int viewerSeatNumber)
         {
-            MatchCell butterflyCell = matchTable.ButterflyCell is BoardCell butterflyBoardCell ? MatchCellConversion.ToMatchCell(butterflyBoardCell) : new MatchCell();
+            MatchCell butterflyCell = matchTable.ButterflyCell is BoardCell butterflyBoardCell ? MatchCellConversion.BuildMatchCell(butterflyBoardCell) : new MatchCell();
             SeatCards viewerCards = matchTable.CardTable.SeatCards[viewerSeatNumber - MatchTable.FirstSeatNumber];
             var matchView = new MatchView
             {
                 RoomCode = _roomCode,
-                Phase = ToMatchPhase(matchTable.Phase),
+                Phase = TranslateTablePhase(matchTable.Phase),
                 RoundNumber = matchTable.RoundNumber,
                 TurnRoundNumber = matchTable.TurnRoundNumber,
                 RoundTurnCount = matchTable.RoundTurnCount,
@@ -45,22 +45,22 @@ namespace Game.Match
                 ActionPointsLeft = matchTable.ActionPointsLeft,
                 BuildsLeft = matchTable.BuildsLeft,
                 CaterpillarsPerSeat = MatchTable.CaterpillarsPerSeat,
-                ActionCosts = ToMatchActionCosts(matchTable.ActionCosts),
-                Seats = _seatedEntrants.Select(seatedEntrant => ToMatchSeat(seatedEntrant, matchTable)).ToList(),
+                ActionCosts = BuildMatchActionCosts(matchTable.ActionCosts),
+                Seats = _seatedEntrants.Select(seatedEntrant => BuildMatchSeat(seatedEntrant, matchTable)).ToList(),
                 Flowers = CreateFlowers(matchTable),
-                Caterpillars = matchTable.Caterpillars.Select(ToMatchCaterpillar).ToList(),
+                Caterpillars = matchTable.Caterpillars.Select(BuildMatchCaterpillar).ToList(),
                 HasButterfly = matchTable.ButterflyCell.HasValue,
                 ButterflyCell = butterflyCell,
-                PlacementTargets = matchTable.FindPlacementTargets().Select(MatchCellConversion.ToMatchCell).ToList(),
+                PlacementTargets = matchTable.FindPlacementTargets().Select(MatchCellConversion.BuildMatchCell).ToList(),
                 MoveTargets = CreateMoveTargets(matchTable, viewerSeatNumber),
-                BuildTargets = matchTable.FindBuildTargets().Select(MatchCellConversion.ToMatchCell).ToList(),
+                BuildTargets = matchTable.FindBuildTargets().Select(MatchCellConversion.BuildMatchCell).ToList(),
                 RankedSeatNumbers = CreateRankedSeatNumbers(matchTable),
                 WasAbandoned = matchTable.FinishCause == FinishCause.TooFewSeats,
-                Hand = viewerCards.Hand.Select(MatchCardConversion.ToMatchCard).ToList(),
+                Hand = viewerCards.Hand.Select(MatchCardConversion.TranslateActionCard).ToList(),
                 DeckCount = viewerCards.Deck.Count,
-                PlayableCards = matchTable.CardTable.FindPlayableCards(viewerSeatNumber).Select(MatchCardConversion.ToMatchCard).ToList(),
+                PlayableCards = matchTable.CardTable.FindPlayableCards(viewerSeatNumber).Select(MatchCardConversion.TranslateActionCard).ToList(),
                 CanDrawCard = matchTable.CardTable.CanDrawCard(viewerSeatNumber),
-                LevelRemovalTargets = matchTable.CardTable.FindLevelRemovalTargets().Select(MatchCellConversion.ToMatchCell).ToList(),
+                LevelRemovalTargets = matchTable.CardTable.FindLevelRemovalTargets().Select(MatchCellConversion.BuildMatchCell).ToList(),
             };
 
             return matchView;
@@ -102,7 +102,7 @@ namespace Game.Match
             return startingIndex;
         }
 
-        private static MatchPhase ToMatchPhase(TablePhase phase)
+        private static MatchPhase TranslateTablePhase(TablePhase phase)
         {
             MatchPhase matchPhase = phase switch
             {
@@ -116,7 +116,7 @@ namespace Game.Match
             return matchPhase;
         }
 
-        private MatchSeat ToMatchSeat(SeatedEntrant seatedEntrant, MatchTable matchTable)
+        private MatchSeat BuildMatchSeat(SeatedEntrant seatedEntrant, MatchTable matchTable)
         {
             SeatStanding standing = matchTable.Standings[seatedEntrant.SeatNumber - MatchTable.FirstSeatNumber];
             var matchSeat = new MatchSeat
@@ -126,7 +126,7 @@ namespace Game.Match
                 IsGuest = seatedEntrant.Entrant.IsGuest,
                 Color = seatedEntrant.Entrant.SeatColor,
                 CaterpillarsLeft = matchTable.CountCaterpillarsLeft(seatedEntrant.SeatNumber),
-                RoundScores = standing.RoundScores.Select(ToMatchRoundScore).ToList(),
+                RoundScores = standing.RoundScores.Select(BuildMatchRoundScore).ToList(),
                 TotalScore = standing.TotalScore,
                 IsRetired = standing.IsRetired,
                 IsDisconnected = _disconnectedSeatNumbers.Contains(seatedEntrant.SeatNumber),
@@ -138,7 +138,7 @@ namespace Game.Match
             return matchSeat;
         }
 
-        private static MatchActionCosts ToMatchActionCosts(ActionCosts actionCosts)
+        private static MatchActionCosts BuildMatchActionCosts(ActionCosts actionCosts)
         {
             var matchActionCosts = new MatchActionCosts
             {
@@ -153,7 +153,7 @@ namespace Game.Match
             return matchActionCosts;
         }
 
-        private static MatchRoundScore ToMatchRoundScore(SeatRoundScore roundScore)
+        private static MatchRoundScore BuildMatchRoundScore(SeatRoundScore roundScore)
         {
             var matchRoundScore = new MatchRoundScore
             {
@@ -173,19 +173,19 @@ namespace Game.Match
                 List<Caterpillar> viewerCaterpillars = matchTable.Caterpillars.Where(caterpillar => caterpillar.SeatNumber == viewerSeatNumber).ToList();
                 foreach (Caterpillar viewerCaterpillar in viewerCaterpillars)
                 {
-                    moveTargets.AddRange(matchTable.FindMoveTargets(viewerCaterpillar.Cell).Select(moveTarget => ToMatchMoveTarget(viewerCaterpillar.Cell, moveTarget)));
+                    moveTargets.AddRange(matchTable.FindMoveTargets(viewerCaterpillar.Cell).Select(moveTarget => BuildMatchMoveTarget(viewerCaterpillar.Cell, moveTarget)));
                 }
             }
 
             return moveTargets;
         }
 
-        private static MatchMoveTarget ToMatchMoveTarget(BoardCell originCell, MoveTarget moveTarget)
+        private static MatchMoveTarget BuildMatchMoveTarget(BoardCell originCell, MoveTarget moveTarget)
         {
             var matchMoveTarget = new MatchMoveTarget
             {
-                Origin = MatchCellConversion.ToMatchCell(originCell),
-                Destination = MatchCellConversion.ToMatchCell(moveTarget.Destination),
+                Origin = MatchCellConversion.BuildMatchCell(originCell),
+                Destination = MatchCellConversion.BuildMatchCell(moveTarget.Destination),
                 ActionPointCost = moveTarget.ActionPointCost,
             };
 
@@ -209,19 +209,19 @@ namespace Game.Match
             {
                 matchFlowers.Add(new MatchFlower
                 {
-                    Cell = MatchCellConversion.ToMatchCell(flower.Cell),
+                    Cell = MatchCellConversion.BuildMatchCell(flower.Cell),
                     Level = flower.Level,
                     PlanterNumber = planterNumber,
                 });
             }
         }
 
-        private static MatchCaterpillar ToMatchCaterpillar(Caterpillar caterpillar)
+        private static MatchCaterpillar BuildMatchCaterpillar(Caterpillar caterpillar)
         {
             var matchCaterpillar = new MatchCaterpillar
             {
                 SeatNumber = caterpillar.SeatNumber,
-                Cell = MatchCellConversion.ToMatchCell(caterpillar.Cell),
+                Cell = MatchCellConversion.BuildMatchCell(caterpillar.Cell),
             };
 
             return matchCaterpillar;
