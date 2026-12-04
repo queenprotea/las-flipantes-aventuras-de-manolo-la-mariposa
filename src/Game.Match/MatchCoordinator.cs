@@ -20,6 +20,7 @@ namespace Game.Match
         private const string SeatedEntrantMessage = "A player cannot take two seats at once.";
         private const string StateMissingMessage = "Match {0} was left in progress without a saved state; it is recorded as interrupted.";
         private const string StateUnreadableMessage = "The saved state of match {0} cannot be read; the match is recorded as interrupted.";
+        private const string SharedEntrantMessage = "Match {0} shares a player with a more recent match left in progress; it is recorded as interrupted.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(MatchCoordinator));
 
@@ -69,16 +70,21 @@ namespace Game.Match
             List<int> inProgressMatchIds = await _matchRepositories.MatchRecordRepository.ListInProgressIdsAsync();
             List<MatchState> savedStates = await _matchRepositories.MatchStateRepository.ListAsync();
             var waitingEntrantIds = new List<int>();
-            foreach (int inProgressMatchId in inProgressMatchIds)
+            foreach (int inProgressMatchId in inProgressMatchIds.OrderByDescending(matchId => matchId))
             {
                 MatchState? savedState = savedStates.Find(storedState => storedState.MatchId == inProgressMatchId);
                 AwaitingMatch? awaitingMatch = savedState is null ? null : RestoreAwaitingMatch(savedState, resumption);
+                bool sharesEntrant = (awaitingMatch is not null) && SharesAwaitingEntrant(awaitingMatch);
                 if (savedState is null)
                 {
                     _log.WarnFormat(CultureInfo.InvariantCulture, StateMissingMessage, inProgressMatchId);
                 }
+                else if (sharesEntrant)
+                {
+                    _log.WarnFormat(CultureInfo.InvariantCulture, SharedEntrantMessage, inProgressMatchId);
+                }
 
-                if (awaitingMatch is null)
+                if ((awaitingMatch is null) || sharesEntrant)
                 {
                     _matchRecordWriter.RecordFinish(inProgressMatchId, MatchEndReasonCodes.Interrupted, Array.Empty<MatchParticipant>());
                 }
@@ -382,6 +388,17 @@ namespace Game.Match
             var interruptedRoom = new InterruptedRoom(awaitingMatch.SeatedMatch.RoomCode, entrants);
 
             return interruptedRoom;
+        }
+
+        private bool SharesAwaitingEntrant(AwaitingMatch awaitingMatch)
+        {
+            bool sharesEntrant;
+            lock (_coordinatorLock)
+            {
+                sharesEntrant = awaitingMatch.SeatedMatch.SeatedEntrants.Any(seatedEntrant => _awaitingMatchesByEntrantId.ContainsKey(seatedEntrant.Entrant.EntrantId));
+            }
+
+            return sharesEntrant;
         }
 
         private List<int> OpenAwaitingMatch(AwaitingMatch awaitingMatch, TimeSpan resumeTime)

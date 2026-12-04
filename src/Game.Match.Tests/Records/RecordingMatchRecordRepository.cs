@@ -5,11 +5,14 @@ using System.Threading.Tasks;
 
 using Game.Persistence;
 
+using Npgsql;
+
 namespace Game.Match.Tests
 {
     internal sealed class RecordingMatchRecordRepository : IMatchRecordRepository
     {
         private const int NoFinishedMatches = 0;
+        private const string UnavailableDatabaseMessage = "The sample database does not answer.";
 
         private readonly Lock _recordLock = new Lock();
         private readonly TaskCompletionSource<RecordedFinish> _firstFinish = new TaskCompletionSource<RecordedFinish>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -17,6 +20,7 @@ namespace Game.Match.Tests
         private int _lastMatchId;
         private int _lastRoomId;
         private int _lastPlayerCount;
+        private int _failingFinishCount;
 
         internal int LastMatchId
         {
@@ -54,6 +58,14 @@ namespace Game.Match.Tests
         internal Task<RecordedFinish> FirstFinish => _firstFinish.Task;
 
         internal List<int> InProgressMatchIds { get; } = new List<int>();
+
+        internal void FailNextFinishes(int failingFinishCount)
+        {
+            lock (_recordLock)
+            {
+                _failingFinishCount = failingFinishCount;
+            }
+        }
 
         public Task<int> CountFinishedByPlayerAsync(int playerId)
         {
@@ -101,6 +113,11 @@ namespace Game.Match.Tests
 
         public Task FinishAsync(int matchId, string endReason, DateTime finishedAt)
         {
+            if (TakeFailingFinish())
+            {
+                throw new NpgsqlException(UnavailableDatabaseMessage);
+            }
+
             _firstFinish.TrySetResult(new RecordedFinish(matchId, endReason));
             Task finishing = Task.CompletedTask;
 
@@ -127,5 +144,17 @@ namespace Game.Match.Tests
 
             return deletion;
         }
-    }
+    
+        private bool TakeFailingFinish()
+        {
+            bool isFailing;
+            lock (_recordLock)
+            {
+                isFailing = _failingFinishCount > 0;
+                _failingFinishCount = isFailing ? _failingFinishCount - 1 : _failingFinishCount;
+            }
+
+            return isFailing;
+        }
+}
 }

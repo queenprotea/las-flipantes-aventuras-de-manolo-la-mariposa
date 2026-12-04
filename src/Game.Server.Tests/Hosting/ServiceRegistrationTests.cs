@@ -15,6 +15,7 @@ namespace Game.Server.Tests
     public sealed class ServiceRegistrationTests : IDisposable
     {
         private const string UnusedConnectionString = "Host=localhost;Port=5432;Database=torres_sin_uso;Username=torres_app";
+        private const int CommandTimeoutSeconds = 10;
         private const string AvatarFolderName = "torres-avatares-de-registro";
         private const string SenderAddress = "torres@torres.mx";
         private const string SenderName = "Torres";
@@ -41,7 +42,7 @@ namespace Game.Server.Tests
         {
             var services = new ServiceCollection();
             AddSettingValues(services);
-            ServiceRegistration.AddRepositories(services, DatabaseSettings.FromConnectionString(UnusedConnectionString));
+            ServiceRegistration.AddRepositories(services, DatabaseSettings.FromConnectionString(UnusedConnectionString, CommandTimeoutSeconds));
             ServiceRegistration.AddGameServices(services);
             _serviceProvider = services.BuildServiceProvider();
         }

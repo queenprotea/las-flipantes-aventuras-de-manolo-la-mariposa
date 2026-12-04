@@ -23,7 +23,7 @@ namespace Game.Server
 
         private HostSettings(IConfiguration configuration)
         {
-            Database = DatabaseSettings.FromConnectionString(Environment.GetEnvironmentVariable(DatabaseConnectionVariable));
+            Database = DatabaseSettings.FromConnectionString(Environment.GetEnvironmentVariable(DatabaseConnectionVariable), DatabaseCommandSettings.Read(configuration).CommandTimeoutSeconds);
             SessionSigningKey = SessionSettings.DecodeSigningKey(Environment.GetEnvironmentVariable(SigningKeyVariable));
             Server = ServerSettings.Read(configuration);
             Session = SessionSettings.Read(configuration);
