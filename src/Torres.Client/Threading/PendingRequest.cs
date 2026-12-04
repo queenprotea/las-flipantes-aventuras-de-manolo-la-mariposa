@@ -27,8 +27,8 @@ namespace Torres.Client.Threading
             if ((_request is not null) && _request.IsCompleted)
             {
                 finishedRequest = _request.IsCompletedSuccessfully
-                    ? new FinishedRequest<TReply>(true, _request.Result)
-                    : new FinishedRequest<TReply>(false, default);
+                    ? new FinishedRequest<TReply>(true, _request.Result, null)
+                    : new FinishedRequest<TReply>(false, default, _request.Exception?.InnerException);
                 _request = null;
             }
 

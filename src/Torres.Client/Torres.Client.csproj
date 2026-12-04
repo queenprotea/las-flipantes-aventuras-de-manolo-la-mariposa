@@ -54,6 +54,7 @@
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="torres-server.cer" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

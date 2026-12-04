@@ -19,6 +19,9 @@ Thumbs.db
 # Credenciales locales
 .env
 
+# Certificado privado del servidor
+certificados/
+
 # Direccion local del servidor en cada equipo
 appsettings.Local.json
 

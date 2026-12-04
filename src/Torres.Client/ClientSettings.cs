@@ -1,19 +1,28 @@
 using System;
+using System.IdentityModel.Selectors;
 using System.IO;
+using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel;
+using System.ServiceModel.Description;
+using System.ServiceModel.Security;
 using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Torres.Client
 {
-    internal sealed class ClientSettings
+    internal sealed class ClientSettings : IDisposable
     {
         internal const string LocalFolderName = "Torres";
 
         private const string SettingsFileName = "appsettings.json";
         private const string LocalSettingsFileName = "appsettings.Local.json";
+        private const string ServerCertificateName = "torres-server";
+
+        private X509Certificate2? _trustedServerCertificate;
 
         public string ServerAddress { get; set; } = string.Empty;
+
+        public string ServerCertificatePath { get; set; } = string.Empty;
 
         public ServicePathSettings ServicePaths { get; set; } = new ServicePathSettings();
 
@@ -69,15 +78,36 @@ namespace Torres.Client
 
             string localSettingsPath = Path.Combine(AppContext.BaseDirectory, LocalSettingsFileName);
             ClientSettings? localSettings = File.Exists(localSettingsPath) ? ReadSettingsFile(localSettingsPath) : null;
-            if (!string.IsNullOrWhiteSpace(localSettings?.ServerAddress))
+            settings.TakeLocalValues(localSettings);
+            string serverCertificatePath = Path.Combine(AppContext.BaseDirectory, settings.ServerCertificatePath);
+            bool isValid = Uri.IsWellFormedUriString(settings.ServerAddress, UriKind.Absolute) && settings.ServicePaths.IsComplete() && settings.HasPositiveTimes();
+            bool canTrustServer = !string.IsNullOrWhiteSpace(settings.ServerCertificatePath) && File.Exists(serverCertificatePath);
+            if (!isValid || !canTrustServer)
             {
-                settings.ServerAddress = localSettings.ServerAddress;
+                return null;
             }
 
-            bool isValid = Uri.IsWellFormedUriString(settings.ServerAddress, UriKind.Absolute) && settings.ServicePaths.IsComplete() && settings.HasPositiveTimes();
-            ClientSettings? validSettings = isValid ? settings : null;
+            settings._trustedServerCertificate = X509CertificateLoader.LoadCertificateFromFile(serverCertificatePath);
 
-            return validSettings;
+            return settings;
+        }
+
+        private void TakeLocalValues(ClientSettings? localSettings)
+        {
+            if (!string.IsNullOrWhiteSpace(localSettings?.ServerAddress))
+            {
+                ServerAddress = localSettings.ServerAddress;
+            }
+
+            if (!string.IsNullOrWhiteSpace(localSettings?.ServerCertificatePath))
+            {
+                ServerCertificatePath = localSettings.ServerCertificatePath;
+            }
+        }
+
+        public void Dispose()
+        {
+            _trustedServerCertificate?.Dispose();
         }
 
         private bool HasPositiveTimes()
@@ -108,9 +138,30 @@ namespace Torres.Client
         internal EndpointAddress CreateEndpointAddress(string servicePath)
         {
             var serviceUri = new Uri(new Uri(ServerAddress), servicePath);
-            var endpointAddress = new EndpointAddress(serviceUri);
+            var endpointAddress = new EndpointAddress(serviceUri, new DnsEndpointIdentity(ServerCertificateName));
 
             return endpointAddress;
+        }
+
+        internal void TrustServerCertificate(ChannelFactory channelFactory)
+        {
+            if (_trustedServerCertificate is null)
+            {
+                return;
+            }
+
+            var chainPolicy = new X509ChainPolicy
+            {
+                TrustMode = X509ChainTrustMode.CustomRootTrust,
+                RevocationMode = X509RevocationMode.NoCheck,
+            };
+            chainPolicy.CustomTrustStore.Add(_trustedServerCertificate);
+            ClientCredentials clientCredentials = channelFactory.Credentials;
+            clientCredentials.ServiceCertificate.SslCertificateAuthentication = new X509ServiceCertificateAuthentication
+            {
+                CertificateValidationMode = X509CertificateValidationMode.Custom,
+                CustomCertificateValidator = X509CertificateValidator.CreateChainTrustValidator(false, chainPolicy),
+            };
         }
     }
 }

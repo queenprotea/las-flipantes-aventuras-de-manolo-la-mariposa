@@ -20,6 +20,7 @@ namespace Torres.Client.Screens
 
         private LocalizedLabel? _statusLabel;
         private VerticalStackPanel? _failureNotice;
+        private LocalizedLabel? _failureDetail;
         private double _readyElapsedSeconds;
 
         internal StartupScreen(StartupFlow startupFlow)
@@ -35,7 +36,7 @@ namespace Torres.Client.Screens
         internal override void Update(GameTime gameTime)
         {
             ServerCheckState checkState = _startupFlow.FollowCheck();
-            if ((_statusLabel is null) || (_failureNotice is null) || (checkState == ServerCheckState.Checking))
+            if ((_statusLabel is null) || (_failureNotice is null) || (_failureDetail is null) || (checkState == ServerCheckState.Checking))
             {
                 return;
             }
@@ -46,6 +47,7 @@ namespace Torres.Client.Screens
             }
             else
             {
+                _failureDetail.TextKey = checkState == ServerCheckState.UntrustedServer ? TextKeys.Startup.UntrustedServer : TextKeys.Common.ServerErrorDetail;
                 _statusLabel.Visible = false;
                 _failureNotice.Visible = true;
             }
@@ -79,7 +81,10 @@ namespace Torres.Client.Screens
 
         private VerticalStackPanel BuildFailureNotice()
         {
-            VerticalStackPanel failureMessage = PanelFactory.CreateFailureMessage();
+            VerticalStackPanel failureMessage = PanelFactory.CreateFailureBox(TextKeys.Common.ServerErrorTitle);
+            LocalizedLabel failureDetail = LabelFactory.CreateParagraph(TextKeys.Common.ServerErrorDetail);
+            failureMessage.Widgets.Add(failureDetail);
+            _failureDetail = failureDetail;
 
             LocalizedButton retryButton = ButtonFactory.CreatePrimaryButton(TextKeys.Common.RetryButton);
             LocalizedButton exitButton = ButtonFactory.CreateSecondaryButton(TextKeys.Common.ExitButton);

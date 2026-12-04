@@ -43,6 +43,7 @@ namespace Torres.Client.Connection
                 new InstanceContext(_noticeQueue),
                 CreateSessionBinding(clientSettings),
                 clientSettings.CreateEndpointAddress(clientSettings.ServicePaths.GameSession));
+            clientSettings.TrustServerCertificate(_channelFactory);
             _sessionCloseTimeout = clientSettings.SessionCloseTimeout;
             _stepSilenceMargin = clientSettings.StepSilenceMargin;
             ReconnectionRetryInterval = clientSettings.ReconnectionRetryInterval;
@@ -614,7 +615,7 @@ namespace Torres.Client.Connection
 
         private static NetTcpBinding CreateSessionBinding(ClientSettings clientSettings)
         {
-            var sessionBinding = new NetTcpBinding(SecurityMode.None);
+            NetTcpBinding sessionBinding = NetTcpBindingFactory.CreateBinding();
             sessionBinding.ReaderQuotas.MaxArrayLength = ProfileLimits.LargestArrayBytes;
             sessionBinding.ReceiveTimeout = clientSettings.ReceiveTimeout;
             sessionBinding.SendTimeout = clientSettings.SendTimeout;

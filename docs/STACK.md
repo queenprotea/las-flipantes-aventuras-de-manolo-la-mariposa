@@ -270,9 +270,11 @@ En Linux hay instrucciones detalladas en `INSTALACION-LINUX.md`.
 **1. DesktopGL, nunca WindowsDX.** La segunda es DirectX y deja fuera a Mac y
 Linux.
 
-**2. `SecurityMode.None` en el NetTcpBinding.** El modo por defecto usa
-autenticación de Windows y no funciona entre macOS y Linux. Los dos lados deben
-coincidir.
+**2. `SecurityMode.Transport` con `ClientCredentialType = None` en el
+NetTcpBinding.** El modo por defecto usa autenticación de Windows y no funciona
+entre macOS y Linux. Así el canal va cifrado con TLS: el servidor presenta su
+certificado y el cliente solo confía en el `torres-server.cer` que tiene; el
+jugador se identifica con usuario y contraseña. Los dos lados deben coincidir.
 
 **3. Todos los proyectos en `net10.0`.** Un target distinto rompe las
 referencias entre proyectos.

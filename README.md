@@ -49,6 +49,34 @@ Los ejemplos de `examples/` se abren por su propio `.csproj`.
 dotnet run --project src/Game.Server
 ```
 
+## Certificado del servidor
+
+La conexión entre cliente y servidor va cifrada con TLS. El servidor necesita un certificado privado
+(`.pfx`) y cada cliente su parte pública (`torres-server.cer`), que no es secreta.
+
+1. Generarlo una vez para todo el equipo (funciona en Windows, macOS y Linux):
+
+   ```
+   dotnet run tools/generar-certificado.cs -- certificados <contraseña del .pfx>
+   ```
+
+   Deja `certificados/torres-server.pfx` y `certificados/torres-server.cer`. La carpeta la ignora
+   Git. El `.pfx` se comparte entre los integrantes igual que el `.env`, nunca en el repositorio.
+2. Añadir al `.env` la ruta completa del `.pfx` y su contraseña:
+
+   ```
+   TORRES_SERVER_CERTIFICATE_PATH=/ruta/completa/certificados/torres-server.pfx
+   TORRES_SERVER_CERTIFICATE_PASSWORD=contraseña del .pfx
+   ```
+
+   Sin ellas, o con una contraseña equivocada, el servidor no arranca.
+3. Copiar `certificados/torres-server.cer` a `src/Torres.Client/torres-server.cer`. Si un cliente
+   guarda el `.cer` en otro lugar, pone su ruta en `appsettings.Local.json` como
+   `"ServerCertificatePath"`.
+
+Si se regenera el certificado, hay que repartir el `.cer` nuevo a todos los clientes. Un cliente con
+otro `.cer` muestra al arrancar que el servidor no es el esperado.
+
 ## Correo del servidor
 
 El servidor envía correos (código para crear la cuenta, código para recuperar el acceso e invitaciones

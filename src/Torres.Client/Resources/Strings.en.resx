@@ -118,6 +118,9 @@
   <data name="Startup.SettingsError" xml:space="preserve">
     <value>The game settings file is missing or badly written.</value>
   </data>
+  <data name="Startup.UntrustedServer" xml:space="preserve">
+    <value>This is not the expected server: its certificate does not match the one this game has.</value>
+  </data>
   <data name="MainMenu.RoomsButton" xml:space="preserve">
     <value>Rooms</value>
   </data>

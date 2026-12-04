@@ -28,17 +28,18 @@ namespace Torres.Client.Tests
 
             FinishedRequest<int>? finishedRequest = _pendingRequest.TakeFinished();
 
-            Assert.Equal(new FinishedRequest<int>(true, ServerReply), finishedRequest);
+            Assert.Equal(new FinishedRequest<int>(true, ServerReply, null), finishedRequest);
         }
 
         [Fact]
         public void Test_TakeFinished_OfAFailedCall_ReturnsItUnsuccessful()
         {
-            _pendingRequest.Start(SampleClients.CreateFailedCallAsync<int>());
+            Task<int> failedCall = SampleClients.CreateFailedCallAsync<int>();
+            _pendingRequest.Start(failedCall);
 
             FinishedRequest<int>? finishedRequest = _pendingRequest.TakeFinished();
 
-            Assert.Equal(new FinishedRequest<int>(false, default), finishedRequest);
+            Assert.Equal(new FinishedRequest<int>(false, default, failedCall.Exception?.InnerException), finishedRequest);
         }
 
         [Fact]

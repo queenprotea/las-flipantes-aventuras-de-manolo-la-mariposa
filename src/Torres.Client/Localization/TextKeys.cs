@@ -34,6 +34,7 @@ namespace Torres.Client.Localization
             internal const string ConnectingStatus = "Startup.ConnectingStatus";
             internal const string ReadyStatus = "Startup.ReadyStatus";
             internal const string SettingsError = "Startup.SettingsError";
+            internal const string UntrustedServer = "Startup.UntrustedServer";
         }
 
         internal static class MainMenu

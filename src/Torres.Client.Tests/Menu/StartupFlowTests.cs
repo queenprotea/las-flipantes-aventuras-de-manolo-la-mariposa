@@ -1,4 +1,5 @@
 using System.Linq;
+using System.ServiceModel.Security;
 using System.Threading.Tasks;
 
 using Game.Contracts;
@@ -13,6 +14,7 @@ namespace Torres.Client.Tests
     {
         private const string GetStatusCall = nameof(RecordingServerStatusConnection.GetStatusAsync);
         private const int TwoChecks = 2;
+        private const string UntrustedCertificateMessage = "The server certificate is not trusted.";
 
         private readonly RecordingServerStatusConnection _statusConnection = new RecordingServerStatusConnection();
         private readonly StartupFlow _startupFlow;
@@ -50,6 +52,16 @@ namespace Torres.Client.Tests
             ServerCheckState checkState = _startupFlow.FollowCheck();
 
             Assert.Equal(ServerCheckState.Unreachable, checkState);
+        }
+
+        [Fact]
+        public void Test_FollowCheck_WithAnUntrustedServerCertificate_ReturnsUntrustedServer()
+        {
+            _statusConnection.StatusReply = Task.FromException<ServerStatus>(new SecurityNegotiationException(UntrustedCertificateMessage));
+
+            ServerCheckState checkState = _startupFlow.FollowCheck();
+
+            Assert.Equal(ServerCheckState.UntrustedServer, checkState);
         }
 
         [Fact]

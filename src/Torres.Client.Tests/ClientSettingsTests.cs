@@ -11,6 +11,7 @@ namespace Torres.Client.Tests
         private const string ServerAddress = "net.tcp://localhost:8000";
         private const string AccountPath = "/account";
         private const string AccountAddress = "net.tcp://localhost:8000/account";
+        private const string ServerCertificateName = "torres-server";
         private const double FiveSeconds = 5;
         private const double TwoHours = 120;
 
@@ -43,6 +44,14 @@ namespace Torres.Client.Tests
             EndpointAddress endpointAddress = _settings.CreateEndpointAddress(AccountPath);
 
             Assert.Equal(AccountAddress, endpointAddress.Uri.AbsoluteUri);
+        }
+
+        [Fact]
+        public void Test_CreateEndpointAddress_WithAServicePath_ExpectsTheServerCertificateName()
+        {
+            EndpointAddress endpointAddress = _settings.CreateEndpointAddress(AccountPath);
+
+            Assert.Equal(ServerCertificateName, endpointAddress.Identity.IdentityClaim.Resource);
         }
 
         [Fact]
