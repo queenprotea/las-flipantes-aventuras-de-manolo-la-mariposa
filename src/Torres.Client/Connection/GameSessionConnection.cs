@@ -137,98 +137,98 @@ namespace Torres.Client.Connection
 
         public Task<CreateRoomResult> CreateRoomAsync(RoomVisibility roomVisibility)
         {
-            Task<CreateRoomResult> roomCreation = ObserveAsync(RequireChannel().CreateRoomAsync(roomVisibility));
+            Task<CreateRoomResult> roomCreation = ObserveAsync(CreateRoomOnChannelAsync(roomVisibility));
 
             return roomCreation;
         }
 
         public Task<RoomListResponse> GetRoomsAsync()
         {
-            Task<RoomListResponse> roomListing = ObserveAsync(Task.Run(RequireChannel().GetRooms));
+            Task<RoomListResponse> roomListing = ObserveAsync(Task.Run(GetRooms));
 
             return roomListing;
         }
 
         public Task<RoomListResponse> FindRoomAsync(string roomCode)
         {
-            Task<RoomListResponse> roomSearch = ObserveAsync(new BackgroundCall<string, RoomListResponse>(RequireChannel().FindRoom, roomCode).StartAsync());
+            Task<RoomListResponse> roomSearch = ObserveAsync(new BackgroundCall<string, RoomListResponse>(FindRoom, roomCode).StartAsync());
 
             return roomSearch;
         }
 
         public Task<JoinRoomResult> JoinRoomAsync(int roomId)
         {
-            Task<JoinRoomResult> roomJoining = ObserveAsync(RequireChannel().JoinRoomAsync(roomId));
+            Task<JoinRoomResult> roomJoining = ObserveAsync(JoinRoomOnChannelAsync(roomId));
 
             return roomJoining;
         }
 
         public Task<LeaveRoomResult> LeaveRoomAsync()
         {
-            Task<LeaveRoomResult> roomLeaving = ObserveAsync(RequireChannel().LeaveRoomAsync());
+            Task<LeaveRoomResult> roomLeaving = ObserveAsync(LeaveRoomOnChannelAsync());
 
             return roomLeaving;
         }
 
         public Task<KickMemberResult> KickMemberAsync(int targetMemberId)
         {
-            Task<KickMemberResult> memberKick = ObserveAsync(new BackgroundCall<int, KickMemberResult>(RequireChannel().KickMember, targetMemberId).StartAsync());
+            Task<KickMemberResult> memberKick = ObserveAsync(new BackgroundCall<int, KickMemberResult>(KickMember, targetMemberId).StartAsync());
 
             return memberKick;
         }
 
         public Task<SendChatMessageResult> SendChatMessageAsync(string messageText)
         {
-            Task<SendChatMessageResult> messageSending = ObserveAsync(new BackgroundCall<string, SendChatMessageResult>(RequireChannel().SendChatMessage, messageText).StartAsync());
+            Task<SendChatMessageResult> messageSending = ObserveAsync(new BackgroundCall<string, SendChatMessageResult>(SendChatMessage, messageText).StartAsync());
 
             return messageSending;
         }
 
         public Task<ChatHistoryResponse> GetChatHistoryAsync()
         {
-            Task<ChatHistoryResponse> chatHistoryReading = ObserveAsync(Task.Run(RequireChannel().GetChatHistory));
+            Task<ChatHistoryResponse> chatHistoryReading = ObserveAsync(Task.Run(GetChatHistory));
 
             return chatHistoryReading;
         }
 
         public Task<ReportChatMessageResult> ReportChatMessageAsync(ChatMessage reportedMessage)
         {
-            Task<ReportChatMessageResult> messageReporting = ObserveAsync(RequireChannel().ReportChatMessageAsync(reportedMessage.RoomId, reportedMessage.MessageId));
+            Task<ReportChatMessageResult> messageReporting = ObserveAsync(ReportChatMessageOnChannelAsync(reportedMessage.RoomId, reportedMessage.MessageId));
 
             return messageReporting;
         }
 
         public Task<MatchHistoryResponse> GetMatchHistoryAsync(int pageNumber)
         {
-            Task<MatchHistoryResponse> matchHistoryReading = ObserveAsync(RequireChannel().GetMatchHistoryAsync(pageNumber));
+            Task<MatchHistoryResponse> matchHistoryReading = ObserveAsync(GetMatchHistoryOnChannelAsync(pageNumber));
 
             return matchHistoryReading;
         }
 
         public Task<MatchDetailResponse> GetMatchDetailAsync(int matchId)
         {
-            Task<MatchDetailResponse> matchDetailReading = ObserveAsync(RequireChannel().GetMatchDetailAsync(matchId));
+            Task<MatchDetailResponse> matchDetailReading = ObserveAsync(GetMatchDetailOnChannelAsync(matchId));
 
             return matchDetailReading;
         }
 
         public Task<FriendshipListResponse> GetFriendshipListAsync()
         {
-            Task<FriendshipListResponse> friendshipListReading = ObserveAsync(Task.Run(RequireChannel().GetFriendshipList));
+            Task<FriendshipListResponse> friendshipListReading = ObserveAsync(Task.Run(GetFriendshipList));
 
             return friendshipListReading;
         }
 
         public Task<PlayerSearchResponse> FindPlayerByUsernameAsync(string username)
         {
-            Task<PlayerSearchResponse> playerSearch = ObserveAsync(new BackgroundCall<string, PlayerSearchResponse>(RequireChannel().FindPlayerByUsername, username).StartAsync());
+            Task<PlayerSearchResponse> playerSearch = ObserveAsync(new BackgroundCall<string, PlayerSearchResponse>(FindPlayerByUsername, username).StartAsync());
 
             return playerSearch;
         }
 
         public Task<FriendRequestResult> SendFriendRequestAsync(int targetPlayerId)
         {
-            Task<FriendRequestResult> friendRequestSending = ObserveAsync(new BackgroundCall<int, FriendRequestResult>(RequireChannel().SendFriendRequest, targetPlayerId).StartAsync());
+            Task<FriendRequestResult> friendRequestSending = ObserveAsync(new BackgroundCall<int, FriendRequestResult>(SendFriendRequest, targetPlayerId).StartAsync());
 
             return friendRequestSending;
         }
@@ -249,70 +249,70 @@ namespace Torres.Client.Connection
 
         public Task<FriendRemovalResult> RemoveFriendAsync(int friendPlayerId)
         {
-            Task<FriendRemovalResult> friendRemoval = ObserveAsync(new BackgroundCall<int, FriendRemovalResult>(RequireChannel().RemoveFriend, friendPlayerId).StartAsync());
+            Task<FriendRemovalResult> friendRemoval = ObserveAsync(new BackgroundCall<int, FriendRemovalResult>(RemoveFriend, friendPlayerId).StartAsync());
 
             return friendRemoval;
         }
 
         public Task<PendingInvitationsResponse> GetPendingInvitationsAsync()
         {
-            Task<PendingInvitationsResponse> invitationsReading = ObserveAsync(RequireChannel().GetPendingInvitationsAsync());
+            Task<PendingInvitationsResponse> invitationsReading = ObserveAsync(GetPendingInvitationsOnChannelAsync());
 
             return invitationsReading;
         }
 
         public Task<RoomInviteesResponse> GetRoomInviteesAsync()
         {
-            Task<RoomInviteesResponse> inviteesReading = ObserveAsync(RequireChannel().GetRoomInviteesAsync());
+            Task<RoomInviteesResponse> inviteesReading = ObserveAsync(GetRoomInviteesOnChannelAsync());
 
             return inviteesReading;
         }
 
         public Task<SendInvitationResult> SendInvitationAsync(int targetPlayerId)
         {
-            Task<SendInvitationResult> invitationSending = ObserveAsync(RequireChannel().SendInvitationAsync(targetPlayerId));
+            Task<SendInvitationResult> invitationSending = ObserveAsync(SendInvitationOnChannelAsync(targetPlayerId));
 
             return invitationSending;
         }
 
         public Task<SendInvitationResult> SendInvitationByEmailAsync(int targetPlayerId)
         {
-            Task<SendInvitationResult> invitationSending = ObserveAsync(RequireChannel().SendInvitationByEmailAsync(targetPlayerId));
+            Task<SendInvitationResult> invitationSending = ObserveAsync(SendInvitationByEmailOnChannelAsync(targetPlayerId));
 
             return invitationSending;
         }
 
         public Task<RespondInvitationResult> AcceptInvitationAsync(int roomId)
         {
-            Task<RespondInvitationResult> invitationAcceptance = ObserveAsync(RequireChannel().RespondInvitationAsync(roomId, true));
+            Task<RespondInvitationResult> invitationAcceptance = ObserveAsync(RespondInvitationOnChannelAsync(roomId, true));
 
             return invitationAcceptance;
         }
 
         public Task<RespondInvitationResult> RejectInvitationAsync(int roomId)
         {
-            Task<RespondInvitationResult> invitationRejection = ObserveAsync(RequireChannel().RespondInvitationAsync(roomId, false));
+            Task<RespondInvitationResult> invitationRejection = ObserveAsync(RespondInvitationOnChannelAsync(roomId, false));
 
             return invitationRejection;
         }
 
         public Task<StartMatchResult> StartMatchAsync()
         {
-            Task<StartMatchResult> matchStart = ObserveAsync(RequireChannel().StartMatchAsync());
+            Task<StartMatchResult> matchStart = ObserveAsync(StartMatchOnChannelAsync());
 
             return matchStart;
         }
 
         public Task<ForfeitResult> ForfeitAsync()
         {
-            Task<ForfeitResult> forfeitRequest = ObserveAsync(Task.Run(RequireChannel().Forfeit));
+            Task<ForfeitResult> forfeitRequest = ObserveAsync(Task.Run(Forfeit));
 
             return forfeitRequest;
         }
 
         public Task<ReturnToMatchResult> ReturnToMatchAsync()
         {
-            Task<ReturnToMatchResult> returnRequest = ObserveAsync(Task.Run(RequireChannel().ReturnToMatch));
+            Task<ReturnToMatchResult> returnRequest = ObserveAsync(Task.Run(ReturnToMatch));
 
             return returnRequest;
         }
@@ -340,7 +340,7 @@ namespace Torres.Client.Connection
 
         public Task<MatchActionResult> DrawCardAsync()
         {
-            Task<MatchActionResult> drawRequest = ObserveAsync(Task.Run(RequireChannel().DrawCard));
+            Task<MatchActionResult> drawRequest = ObserveAsync(Task.Run(DrawCard));
 
             return drawRequest;
         }
@@ -354,14 +354,14 @@ namespace Torres.Client.Connection
 
         public Task<MatchActionResult> EndTurnAsync()
         {
-            Task<MatchActionResult> endTurnRequest = ObserveAsync(Task.Run(RequireChannel().EndTurn));
+            Task<MatchActionResult> endTurnRequest = ObserveAsync(Task.Run(EndTurn));
 
             return endTurnRequest;
         }
 
         public Task<ProfileResponse> GetProfileAsync()
         {
-            Task<ProfileResponse> profileReading = ObserveAsync(RequireChannel().GetProfileAsync());
+            Task<ProfileResponse> profileReading = ObserveAsync(GetProfileOnChannelAsync());
 
             return profileReading;
         }
@@ -387,21 +387,21 @@ namespace Torres.Client.Connection
 
         public Task<UpdateProfileResult> UpdateProfileAsync(string username, bool includesNewAvatar)
         {
-            Task<UpdateProfileResult> profileUpdate = ObserveAsync(RequireChannel().UpdateProfileAsync(username, includesNewAvatar));
+            Task<UpdateProfileResult> profileUpdate = ObserveAsync(UpdateProfileOnChannelAsync(username, includesNewAvatar));
 
             return profileUpdate;
         }
 
         internal Task<DeleteAccountResult> DeleteAccountAsync()
         {
-            Task<DeleteAccountResult> accountDeletion = RequireChannel().DeleteAccountAsync();
+            Task<DeleteAccountResult> accountDeletion = DeleteAccountOnChannelAsync();
 
             return accountDeletion;
         }
 
         internal Task<AvatarResponse> GetAvatarThumbnailAsync(string avatarReference)
         {
-            Task<AvatarResponse> thumbnailReading = ObserveAsync(RequireChannel().GetAvatarThumbnailAsync(avatarReference));
+            Task<AvatarResponse> thumbnailReading = ObserveAsync(GetAvatarThumbnailOnChannelAsync(avatarReference));
 
             return thumbnailReading;
         }
@@ -637,9 +637,212 @@ namespace Torres.Client.Connection
             return partResult;
         }
 
+        private ForfeitResult Forfeit()
+        {
+            ForfeitResult forfeitResult = RequireChannel().Forfeit();
+
+            return forfeitResult;
+        }
+
+        private ReturnToMatchResult ReturnToMatch()
+        {
+            ReturnToMatchResult returnResult = RequireChannel().ReturnToMatch();
+
+            return returnResult;
+        }
+
+        private MatchActionResult DrawCard()
+        {
+            MatchActionResult drawResult = RequireChannel().DrawCard();
+
+            return drawResult;
+        }
+
+        private MatchActionResult EndTurn()
+        {
+            MatchActionResult endTurnResult = RequireChannel().EndTurn();
+
+            return endTurnResult;
+        }
+
         private void CancelAvatarUpload()
         {
             RequireChannel().CancelAvatarUpload();
+        }
+
+        private RoomListResponse GetRooms()
+        {
+            RoomListResponse roomList = RequireChannel().GetRooms();
+
+            return roomList;
+        }
+
+        private ChatHistoryResponse GetChatHistory()
+        {
+            ChatHistoryResponse chatHistory = RequireChannel().GetChatHistory();
+
+            return chatHistory;
+        }
+
+        private FriendshipListResponse GetFriendshipList()
+        {
+            FriendshipListResponse friendshipList = RequireChannel().GetFriendshipList();
+
+            return friendshipList;
+        }
+
+        private RoomListResponse FindRoom(string roomCode)
+        {
+            RoomListResponse foundRooms = RequireChannel().FindRoom(roomCode);
+
+            return foundRooms;
+        }
+
+        private KickMemberResult KickMember(int targetMemberId)
+        {
+            KickMemberResult kickResult = RequireChannel().KickMember(targetMemberId);
+
+            return kickResult;
+        }
+
+        private SendChatMessageResult SendChatMessage(string text)
+        {
+            SendChatMessageResult sendingResult = RequireChannel().SendChatMessage(text);
+
+            return sendingResult;
+        }
+
+        private PlayerSearchResponse FindPlayerByUsername(string username)
+        {
+            PlayerSearchResponse foundPlayers = RequireChannel().FindPlayerByUsername(username);
+
+            return foundPlayers;
+        }
+
+        private FriendRequestResult SendFriendRequest(int targetPlayerId)
+        {
+            FriendRequestResult friendRequestResult = RequireChannel().SendFriendRequest(targetPlayerId);
+
+            return friendRequestResult;
+        }
+
+        private FriendRemovalResult RemoveFriend(int friendPlayerId)
+        {
+            FriendRemovalResult removalResult = RequireChannel().RemoveFriend(friendPlayerId);
+
+            return removalResult;
+        }
+
+        private async Task<CreateRoomResult> CreateRoomOnChannelAsync(RoomVisibility roomVisibility)
+        {
+            CreateRoomResult creationResult = await RequireChannel().CreateRoomAsync(roomVisibility);
+
+            return creationResult;
+        }
+
+        private async Task<JoinRoomResult> JoinRoomOnChannelAsync(int roomId)
+        {
+            JoinRoomResult joiningResult = await RequireChannel().JoinRoomAsync(roomId);
+
+            return joiningResult;
+        }
+
+        private async Task<LeaveRoomResult> LeaveRoomOnChannelAsync()
+        {
+            LeaveRoomResult leavingResult = await RequireChannel().LeaveRoomAsync();
+
+            return leavingResult;
+        }
+
+        private async Task<ReportChatMessageResult> ReportChatMessageOnChannelAsync(int roomId, int messageId)
+        {
+            ReportChatMessageResult reportResult = await RequireChannel().ReportChatMessageAsync(roomId, messageId);
+
+            return reportResult;
+        }
+
+        private async Task<MatchHistoryResponse> GetMatchHistoryOnChannelAsync(int pageNumber)
+        {
+            MatchHistoryResponse matchHistory = await RequireChannel().GetMatchHistoryAsync(pageNumber);
+
+            return matchHistory;
+        }
+
+        private async Task<MatchDetailResponse> GetMatchDetailOnChannelAsync(int matchId)
+        {
+            MatchDetailResponse matchDetail = await RequireChannel().GetMatchDetailAsync(matchId);
+
+            return matchDetail;
+        }
+
+        private async Task<PendingInvitationsResponse> GetPendingInvitationsOnChannelAsync()
+        {
+            PendingInvitationsResponse pendingInvitations = await RequireChannel().GetPendingInvitationsAsync();
+
+            return pendingInvitations;
+        }
+
+        private async Task<RoomInviteesResponse> GetRoomInviteesOnChannelAsync()
+        {
+            RoomInviteesResponse roomInvitees = await RequireChannel().GetRoomInviteesAsync();
+
+            return roomInvitees;
+        }
+
+        private async Task<SendInvitationResult> SendInvitationOnChannelAsync(int targetPlayerId)
+        {
+            SendInvitationResult invitationResult = await RequireChannel().SendInvitationAsync(targetPlayerId);
+
+            return invitationResult;
+        }
+
+        private async Task<SendInvitationResult> SendInvitationByEmailOnChannelAsync(int targetPlayerId)
+        {
+            SendInvitationResult invitationResult = await RequireChannel().SendInvitationByEmailAsync(targetPlayerId);
+
+            return invitationResult;
+        }
+
+        private async Task<RespondInvitationResult> RespondInvitationOnChannelAsync(int roomId, bool isAccepted)
+        {
+            RespondInvitationResult responseResult = await RequireChannel().RespondInvitationAsync(roomId, isAccepted);
+
+            return responseResult;
+        }
+
+        private async Task<StartMatchResult> StartMatchOnChannelAsync()
+        {
+            StartMatchResult startResult = await RequireChannel().StartMatchAsync();
+
+            return startResult;
+        }
+
+        private async Task<ProfileResponse> GetProfileOnChannelAsync()
+        {
+            ProfileResponse profile = await RequireChannel().GetProfileAsync();
+
+            return profile;
+        }
+
+        private async Task<UpdateProfileResult> UpdateProfileOnChannelAsync(string username, bool includesNewAvatar)
+        {
+            UpdateProfileResult updateResult = await RequireChannel().UpdateProfileAsync(username, includesNewAvatar);
+
+            return updateResult;
+        }
+
+        private async Task<DeleteAccountResult> DeleteAccountOnChannelAsync()
+        {
+            DeleteAccountResult deletionResult = await RequireChannel().DeleteAccountAsync();
+
+            return deletionResult;
+        }
+
+        private async Task<AvatarResponse> GetAvatarThumbnailOnChannelAsync(string avatarReference)
+        {
+            AvatarResponse thumbnail = await RequireChannel().GetAvatarThumbnailAsync(avatarReference);
+
+            return thumbnail;
         }
 
         private IGameSessionService RequireChannel()
