@@ -40,6 +40,8 @@ namespace Torres.Client.Screens
             _retryButton.Click += RetryButtonOnClick;
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal bool WasExitRequested { get; private set; }
 
         internal bool WasSessionRefused { get; private set; }

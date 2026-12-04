@@ -119,6 +119,8 @@ namespace Torres.Client.Screens
             _endTurnButton.Click += EndTurnButtonOnClick;
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal override void Open()
         {
             _noticeBox.Hide();
@@ -277,10 +279,21 @@ namespace Torres.Client.Screens
 
         private void PlaceTableTags()
         {
-            PlaceTableTag(_caterpillarsTag, SproutFigure.CaterpillarsLabelAnchor);
-            PlaceTableTag(_buildsTag, SproutFigure.BuildsLabelAnchor);
-            PlaceTableTag(_pointsTag, SproutFigure.PointsLabelAnchor);
+            PlaceTagBesidePlant(_caterpillarsTag, SproutFigure.CaterpillarsLabelAnchor);
+            PlaceTagBesidePlant(_buildsTag, SproutFigure.BuildsLabelAnchor);
+            PlaceTagBesidePlant(_pointsTag, SproutFigure.PointsLabelAnchor);
             PlaceTableTag(_deckTag, DeckFigure.LabelAnchor);
+        }
+
+        private void PlaceTagBesidePlant(Widget tableTag, Vector3 worldAnchor)
+        {
+            if (_boardWidget.ProjectToWidget(worldAnchor, true) is not Point widgetAnchor)
+            {
+                return;
+            }
+
+            tableTag.Left = widgetAnchor.X;
+            tableTag.Top = widgetAnchor.Y - (tableTag.ActualBounds.Height / CenteringDivisor);
         }
 
         private void PlaceTableTag(Widget tableTag, Vector3 tagAnchor)

@@ -34,7 +34,7 @@ namespace Torres.Client.Widgets
                 Content = new Label
                 {
                     Text = DisplaySymbols.ChatTab,
-                    Font = Fonts.Body,
+                    Font = Fonts.Heading,
                     TextColor = Theme.ChosenAction,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,

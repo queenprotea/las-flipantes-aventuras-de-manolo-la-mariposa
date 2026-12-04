@@ -72,6 +72,8 @@ namespace Torres.Client.Screens
             _instructionPill = _tableFrame.CreateHintPill(_instructionLabel);
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal override void Open()
         {
             _noticeBox.Hide();

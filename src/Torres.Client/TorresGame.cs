@@ -38,6 +38,7 @@ namespace Torres.Client
         private readonly ChannelFactory<IAccountService> _accountChannelFactory;
         private readonly ChannelFactory<IRankingService> _rankingChannelFactory;
         private readonly DoomLauncher _doomLauncher;
+        private readonly WidgetScaler _widgetScaler = new WidgetScaler();
 
         private MatchScreen? _matchScreen;
         private MatchPause? _matchPause;
@@ -187,6 +188,7 @@ namespace Torres.Client
             _menuHeaderView?.Update(_playerSession.DisplayName, _playerSession.AvatarReference);
             Screen openScreen = _screensById[_openScreen];
             openScreen.Update(gameTime);
+            FollowWindowScale(openScreen);
             Window.Title = LocalizedText.Get(TextKeys.Common.WindowTitle);
 
             KeyboardState keyboardState = Keyboard.GetState();
@@ -420,6 +422,18 @@ namespace Torres.Client
             Rectangle clientBounds = Window.ClientBounds;
             _graphicsDeviceManager.PreferredBackBufferWidth = clientBounds.Width;
             _graphicsDeviceManager.PreferredBackBufferHeight = clientBounds.Height;
+        }
+
+        private void FollowWindowScale(Screen openScreen)
+        {
+            if (_desktop?.Root is not Widget windowRoot)
+            {
+                return;
+            }
+
+            Rectangle clientBounds = Window.ClientBounds;
+            float windowScale = UIScale.Compute(clientBounds.Width, clientBounds.Height, openScreen.DesignSize);
+            _widgetScaler.Apply(windowRoot, windowScale);
         }
 
         private void FollowFullScreenKey(KeyboardState keyboardState)

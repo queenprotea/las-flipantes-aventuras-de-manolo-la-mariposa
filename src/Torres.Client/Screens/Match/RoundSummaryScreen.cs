@@ -44,6 +44,8 @@ namespace Torres.Client.Screens
             _countdownView = new CountdownView(matchPause.VolumeTextures, Fonts.Clock, Theme.Ink);
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal override void Open()
         {
             _shownMatchView = null;

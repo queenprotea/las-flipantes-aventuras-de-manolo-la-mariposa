@@ -36,6 +36,8 @@ namespace Torres.Client.Screens
 
         internal virtual bool ShowsAccount => true;
 
+        internal virtual Point DesignSize => Sizes.MenuDesignSize;
+
         internal Widget? HeaderActions { get; private set; }
 
         internal Widget? HeaderLead { get; private protected set; }

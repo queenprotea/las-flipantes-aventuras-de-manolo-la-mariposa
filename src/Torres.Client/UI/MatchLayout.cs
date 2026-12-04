@@ -10,11 +10,11 @@ namespace Torres.Client.UI
         internal const int ActionColumnWidth = 150;
         internal const int ActionIconCircleSize = 30;
         internal const int TableLabelSpacing = 2;
-        internal const int ChatTabWidth = 34;
+        internal const int ChatTabWidth = 48;
         internal const int ChatOverlayWidth = 222;
         internal const int RightColumnSpacing = 16;
         internal const int RoomPillSpacing = 4;
-        internal const int ChatTabHeight = 60;
+        internal const int ChatTabHeight = 64;
         internal const int ScoreCircleSize = 26;
         internal const int FlowerClockSize = 48;
         internal const int HeaderCardSpacing = 8;

@@ -28,6 +28,8 @@ namespace Torres.Client.Screens
             _pauseCards = pauseCards;
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal override void Open()
         {
             _noticeBox.Hide();

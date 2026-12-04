@@ -45,6 +45,8 @@ namespace Torres.Client.Screens
             _pauseCards = pauseCards;
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal override void Open()
         {
             MatchView? matchView = _matchSummaryFlow.CurrentMatchView;

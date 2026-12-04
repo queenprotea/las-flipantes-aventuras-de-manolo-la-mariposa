@@ -28,9 +28,9 @@ namespace Torres.Client.Scene
             new Vector2(0.3f, -0.45f), new Vector2(0.5f, -0.45f), new Vector2(0.7f, -0.45f), new Vector2(0.4f, 0.45f), new Vector2(0.6f, 0.45f),
         };
 
-        private static readonly Vector3 _pointsLabelOffset = new Vector3(3.1f, 0.4f, 0f);
-        private static readonly Vector3 _caterpillarsLabelOffset = new Vector3(2.3f, -0.9f, 0f);
-        private static readonly Vector3 _buildsLabelOffset = new Vector3(1.75f, 0.05f, 0f);
+        private static readonly Vector3 _pointsLabelOffset = new Vector3(1.9f, 0.45f, 0f);
+        private static readonly Vector3 _caterpillarsLabelOffset = new Vector3(0.95f, -0.85f, 0f);
+        private static readonly Vector3 _buildsLabelOffset = new Vector3(0.7f, 0.1f, 0f);
 
         private static readonly Matrix _pointsLeafWorld = CreateLeafWorld(PointsLeafHeight, PointsLeafScale, PointsLeafDroopDegrees);
         private static readonly Matrix _caterpillarLeafWorld = CreateLeafWorld(CaterpillarLeafHeight, CaterpillarLeafScale, CaterpillarLeafDroopDegrees);

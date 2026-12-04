@@ -34,6 +34,8 @@ namespace Torres.Client.Screens
             _countdownView.Root.HorizontalAlignment = HorizontalAlignment.Center;
         }
 
+        internal override Point DesignSize => Sizes.MatchDesignSize;
+
         internal bool WasMatchLost { get; private set; }
 
         internal override void Open()
