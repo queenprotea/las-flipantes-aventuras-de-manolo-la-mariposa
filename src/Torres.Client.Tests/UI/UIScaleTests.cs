@@ -71,7 +71,7 @@ namespace Torres.Client.Tests
         [Fact]
         public void Test_Compute_AtThePrototypeSizeForMenus_ReturnsUnscaled()
         {
-            float windowScale = UIScale.Compute(Sizes.PrototypeWidth, Sizes.PrototypeHeight, Sizes.MenuDesignSize);
+            float windowScale = UIScale.Compute(Sizes.MenuDesignWidth, Sizes.MenuDesignHeight, Sizes.MenuDesignSize);
 
             Assert.Equal(UIScale.Unscaled, windowScale, ScaleTolerance);
         }

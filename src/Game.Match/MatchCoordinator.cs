@@ -70,7 +70,7 @@ namespace Game.Match
             List<int> inProgressMatchIds = await _matchRepositories.MatchRecordRepository.ListInProgressIdsAsync();
             List<MatchState> savedStates = await _matchRepositories.MatchStateRepository.ListAsync();
             var waitingEntrantIds = new List<int>();
-            foreach (int inProgressMatchId in inProgressMatchIds.OrderByDescending(matchId => matchId))
+            foreach (int inProgressMatchId in inProgressMatchIds.OrderDescending())
             {
                 MatchState? savedState = savedStates.Find(storedState => storedState.MatchId == inProgressMatchId);
                 AwaitingMatch? awaitingMatch = savedState is null ? null : RestoreAwaitingMatch(savedState, resumption);

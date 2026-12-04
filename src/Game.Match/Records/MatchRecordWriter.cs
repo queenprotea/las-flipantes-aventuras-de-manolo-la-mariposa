@@ -88,20 +88,20 @@ namespace Game.Match
 
         private async Task WriteFinishAsync(FinishedMatchRecord finishedMatch)
         {
-            bool isWritten = await TryWriteFinishAsync(finishedMatch, FinishRetriedMessage);
-            while (!isWritten && !_writingStopped.Task.IsCompleted)
+            bool mustRetry;
+            do
             {
-                await Task.WhenAny(Task.Delay(_finishRetryDelay, _timeProvider), _writingStopped.Task);
-                isWritten = await TryWriteFinishAsync(finishedMatch, null);
-            }
-
-            if (!isWritten)
-            {
-                _log.ErrorFormat(CultureInfo.InvariantCulture, FinishNotWrittenMessage, finishedMatch.MatchId);
-            }
+                bool isLastAttempt = _writingStopped.Task.IsCompleted;
+                bool isWritten = await AttemptToWriteFinishAsync(finishedMatch, isLastAttempt);
+                mustRetry = !isWritten && !isLastAttempt;
+                if (mustRetry)
+                {
+                    await Task.WhenAny(Task.Delay(_finishRetryDelay, _timeProvider), _writingStopped.Task);
+                }
+            } while (mustRetry);
         }
 
-        private async Task<bool> TryWriteFinishAsync(FinishedMatchRecord finishedMatch, string? failureMessage)
+        private async Task<bool> AttemptToWriteFinishAsync(FinishedMatchRecord finishedMatch, bool isLastAttempt)
         {
             bool isWritten = false;
             try
@@ -114,22 +114,14 @@ namespace Game.Match
             }
             catch (NpgsqlException exception)
             {
-                LogFinishFailure(failureMessage, finishedMatch.MatchId, exception);
+                LogFinishFailure(finishedMatch.MatchId, isLastAttempt, exception);
             }
             catch (DbUpdateException exception)
             {
-                LogFinishFailure(failureMessage, finishedMatch.MatchId, exception);
+                LogFinishFailure(finishedMatch.MatchId, isLastAttempt, exception);
             }
 
             return isWritten;
-        }
-
-        private static void LogFinishFailure(string? failureMessage, int matchId, Exception exception)
-        {
-            if (failureMessage is not null)
-            {
-                LogWriteFailure(failureMessage, matchId, exception);
-            }
         }
 
         private async Task WriteCheckpointAsync(MatchState savedState)
@@ -151,6 +143,18 @@ namespace Game.Match
         private static void LogWriteFailure(string failureMessage, int matchId, Exception exception)
         {
             _log.Error(string.Format(CultureInfo.InvariantCulture, failureMessage, matchId), exception);
+        }
+
+        private static void LogFinishFailure(int matchId, bool isLastAttempt, Exception exception)
+        {
+            if (isLastAttempt)
+            {
+                LogWriteFailure(FinishNotWrittenMessage, matchId, exception);
+            }
+            else
+            {
+                _log.Warn(string.Format(CultureInfo.InvariantCulture, FinishRetriedMessage, matchId), exception);
+            }
         }
     }
 }

@@ -79,17 +79,24 @@ namespace Torres.Client
             string localSettingsPath = Path.Combine(AppContext.BaseDirectory, LocalSettingsFileName);
             ClientSettings? localSettings = File.Exists(localSettingsPath) ? ReadSettingsFile(localSettingsPath) : null;
             settings.TakeLocalValues(localSettings);
-            string serverCertificatePath = Path.Combine(AppContext.BaseDirectory, settings.ServerCertificatePath);
-            bool isValid = Uri.IsWellFormedUriString(settings.ServerAddress, UriKind.Absolute) && settings.ServicePaths.IsComplete() && settings.HasPositiveTimes();
-            bool canTrustServer = !string.IsNullOrWhiteSpace(settings.ServerCertificatePath) && File.Exists(serverCertificatePath);
-            if (!isValid || !canTrustServer)
+            bool isUsable = settings.LoadServerCertificateIfValid();
+            ClientSettings? usableSettings = isUsable ? settings : null;
+
+            return usableSettings;
+        }
+
+        private bool LoadServerCertificateIfValid()
+        {
+            string serverCertificatePath = Path.Combine(AppContext.BaseDirectory, ServerCertificatePath);
+            bool isValid = Uri.IsWellFormedUriString(ServerAddress, UriKind.Absolute) && ServicePaths.IsComplete() && HasPositiveTimes();
+            bool canTrustServer = !string.IsNullOrWhiteSpace(ServerCertificatePath) && File.Exists(serverCertificatePath);
+            bool isUsable = isValid && canTrustServer;
+            if (isUsable)
             {
-                return null;
+                _trustedServerCertificate = X509CertificateLoader.LoadCertificateFromFile(serverCertificatePath);
             }
 
-            settings._trustedServerCertificate = X509CertificateLoader.LoadCertificateFromFile(serverCertificatePath);
-
-            return settings;
+            return isUsable;
         }
 
         private void TakeLocalValues(ClientSettings? localSettings)

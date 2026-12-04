@@ -17,7 +17,7 @@ namespace Game.Server.Tests
         private const int CommandTimeoutSeconds = 10;
 
         private readonly ServiceCollection _services = new ServiceCollection();
-        private readonly DatabaseSettings _databaseSettings = DatabaseSettings.FromConnectionString(UnusedConnectionString, CommandTimeoutSeconds);
+        private readonly DatabaseSettings _databaseSettings = DatabaseSettings.Create(UnusedConnectionString, CommandTimeoutSeconds);
 
         [Theory]
         [InlineData(typeof(IPlayerRepository), typeof(PlayerRepository))]
