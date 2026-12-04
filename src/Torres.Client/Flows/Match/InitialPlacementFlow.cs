@@ -92,13 +92,13 @@ namespace Torres.Client.Flows
             }
             else if ((finishedPlacement is not null) && (finishedPlacement.Reply != MatchActionResult.Applied))
             {
-                notice = Notice.CreateTitle(ToPlacementRejectionKey(finishedPlacement.Reply));
+                notice = Notice.CreateTitle(LookUpPlacementRejectionKey(finishedPlacement.Reply));
             }
 
             return notice;
         }
 
-        private static string ToPlacementRejectionKey(MatchActionResult placementRejection)
+        private static string LookUpPlacementRejectionKey(MatchActionResult placementRejection)
         {
             if (!_rejectionKeysByResult.TryGetValue(placementRejection, out string? rejectionKey))
             {

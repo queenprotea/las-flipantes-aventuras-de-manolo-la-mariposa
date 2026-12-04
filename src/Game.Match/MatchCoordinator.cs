@@ -40,7 +40,7 @@ namespace Game.Match
             _matchListener = matchListener;
             _matchRepositories = matchRepositories;
             _matchRecordWriter = new MatchRecordWriter(matchRepositories, timeProvider);
-            _startingLayout = new StartingLayout(startingFlowerCells.Select(ToStartingFlower).ToList());
+            _startingLayout = new StartingLayout(startingFlowerCells.Select(CreateStartingFlower).ToList());
             _chanceSource = chanceSource;
         }
 
@@ -52,7 +52,7 @@ namespace Game.Match
 
         public static bool BoardContains(MatchCell examinedCell)
         {
-            bool isOnBoard = Board.Contains(MatchCellConversion.ToBoardCell(examinedCell));
+            bool isOnBoard = Board.Contains(MatchCellConversion.CreateBoardCell(examinedCell));
 
             return isOnBoard;
         }
@@ -99,7 +99,7 @@ namespace Game.Match
                 awaitingMatches = _awaitingMatchesByEntrantId.Values.Distinct().ToList();
             }
 
-            List<InterruptedRoom> interruptedRooms = awaitingMatches.Select(ToInterruptedRoom).ToList();
+            List<InterruptedRoom> interruptedRooms = awaitingMatches.Select(CreateInterruptedRoom).ToList();
 
             return interruptedRooms;
         }
@@ -183,7 +183,7 @@ namespace Game.Match
         public MatchActionResult PlacePiece(int entrantId, MatchPiece piece, MatchCell destinationCell)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlacePiece(entrantId, piece, MatchCellConversion.ToBoardCell(destinationCell));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlacePiece(entrantId, piece, MatchCellConversion.CreateBoardCell(destinationCell));
 
             return actionResult;
         }
@@ -191,7 +191,7 @@ namespace Game.Match
         public MatchActionResult MoveCaterpillar(int entrantId, MatchMove move)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.MoveCaterpillar(entrantId, MatchCellConversion.ToCaterpillarMove(move));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.MoveCaterpillar(entrantId, MatchCellConversion.CreateCaterpillarMove(move));
 
             return actionResult;
         }
@@ -199,7 +199,7 @@ namespace Game.Match
         public MatchActionResult AddFlowerLevel(int entrantId, MatchCell buildCell)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.AddFlowerLevel(entrantId, MatchCellConversion.ToBoardCell(buildCell));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.AddFlowerLevel(entrantId, MatchCellConversion.CreateBoardCell(buildCell));
 
             return actionResult;
         }
@@ -215,7 +215,7 @@ namespace Game.Match
         public MatchActionResult PlayCard(int entrantId, MatchCardPlay cardPlay)
         {
             LiveMatch? liveMatch = FindMatchOfEntrant(entrantId);
-            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlayCard(entrantId, MatchCardConversion.ToCardPlay(cardPlay));
+            MatchActionResult actionResult = liveMatch is null ? MatchActionResult.NotInMatch : liveMatch.PlayCard(entrantId, MatchCardConversion.CreateCardPlay(cardPlay));
 
             return actionResult;
         }
@@ -247,28 +247,28 @@ namespace Game.Match
 
         private static List<SeatedEntrant> SeatActiveEntrants(IReadOnlyList<MatchEntrant> entrants)
         {
-            List<SeatedEntrant> seatedEntrants = entrants.Where(entrant => entrant.IsActive).OrderBy(entrant => entrant.MemberId).Select(ToSeatedEntrant).ToList();
+            List<SeatedEntrant> seatedEntrants = entrants.Where(entrant => entrant.IsActive).OrderBy(entrant => entrant.MemberId).Select(CreateSeatedEntrant).ToList();
 
             return seatedEntrants;
         }
 
-        private static SeatedEntrant ToSeatedEntrant(MatchEntrant entrant, int arrivalIndex)
+        private static SeatedEntrant CreateSeatedEntrant(MatchEntrant entrant, int arrivalIndex)
         {
             var seatedEntrant = new SeatedEntrant(MatchTable.FirstSeatNumber + arrivalIndex, entrant);
 
             return seatedEntrant;
         }
 
-        private static Flower ToStartingFlower(MatchCell flowerCell)
+        private static Flower CreateStartingFlower(MatchCell flowerCell)
         {
-            var flower = new Flower(MatchCellConversion.ToBoardCell(flowerCell), StartingLayout.StartingFlowerLevel);
+            var flower = new Flower(MatchCellConversion.CreateBoardCell(flowerCell), StartingLayout.StartingFlowerLevel);
 
             return flower;
         }
 
         private async Task<int> StartRecordedMatchAsync(MatchOpening matchOpening, MatchTimeLimits timeLimits, MatchRuleSet ruleSet)
         {
-            MatchRules matchRules = MatchRuleConversion.ToMatchRules(ruleSet);
+            MatchRules matchRules = MatchRuleConversion.CreateMatchRules(ruleSet);
             List<SeatedEntrant> seatedEntrants = SeatActiveEntrants(matchOpening.Entrants);
             List<int> entrantIds = seatedEntrants.Select(seatedEntrant => seatedEntrant.Entrant.EntrantId).ToList();
             var matchTable = new MatchTable(_startingLayout, seatedEntrants.Count, matchRules, _chanceSource);
@@ -277,7 +277,7 @@ namespace Game.Match
             try
             {
                 matchId = await _matchRepositories.MatchRecordRepository.CreateAsync(matchOpening.RoomId, seatedEntrants.Count);
-                await _matchRepositories.MatchParticipantRepository.AddAsync(matchId, MatchRecordConversion.ToSeatedPlayers(seatedEntrants));
+                await _matchRepositories.MatchParticipantRepository.AddAsync(matchId, MatchRecordConversion.BuildSeatedPlayers(seatedEntrants));
                 var liveMatch = new LiveMatch(new SeatedMatch(matchId, matchOpening.RoomCode, seatedEntrants, _startingLayout), matchTable, _matchRecordWriter, _timeProvider, _matchListener, timeLimits);
                 OpenMatch(liveMatch, entrantIds);
             }
@@ -353,13 +353,13 @@ namespace Game.Match
 
         private AwaitingMatch CreateAwaitingMatch(int matchId, MatchCheckpoint checkpoint, MatchResumption resumption)
         {
-            List<SeatedEntrant> seatedEntrants = MatchCheckpointConversion.ToSeatedEntrants(checkpoint);
+            List<SeatedEntrant> seatedEntrants = MatchCheckpointConversion.ReadSeatedEntrants(checkpoint);
             if (!resumption.RuleSetsBySeatCount.TryGetValue(seatedEntrants.Count, out MatchRuleSet? ruleSet))
             {
                 throw new ArgumentException(StateUnreadableMessage, nameof(checkpoint));
             }
 
-            MatchTable matchTable = MatchTable.RestoreFromSnapshot(MatchCheckpointConversion.ToSnapshot(checkpoint), MatchRuleConversion.ToMatchRules(ruleSet), _chanceSource);
+            MatchTable matchTable = MatchTable.RestoreFromSnapshot(MatchCheckpointConversion.ReadSnapshot(checkpoint), MatchRuleConversion.CreateMatchRules(ruleSet), _chanceSource);
             foreach (int retiredSeatNumber in MatchCheckpointConversion.FindRetiredSeatNumbers(checkpoint).Where(seatNumber => !matchTable.IsSeatRetired(seatNumber)))
             {
                 matchTable.RetireSeat(retiredSeatNumber);
@@ -376,7 +376,7 @@ namespace Game.Match
             return awaitingMatch;
         }
 
-        private static InterruptedRoom ToInterruptedRoom(AwaitingMatch awaitingMatch)
+        private static InterruptedRoom CreateInterruptedRoom(AwaitingMatch awaitingMatch)
         {
             List<MatchEntrant> entrants = awaitingMatch.SeatedMatch.SeatedEntrants.Select(seatedEntrant => seatedEntrant.Entrant).ToList();
             var interruptedRoom = new InterruptedRoom(awaitingMatch.SeatedMatch.RoomCode, entrants);

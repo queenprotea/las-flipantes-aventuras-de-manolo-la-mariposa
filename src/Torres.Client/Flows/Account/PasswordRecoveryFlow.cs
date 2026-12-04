@@ -101,7 +101,7 @@ namespace Torres.Client.Flows
             return endingOutcome;
         }
 
-        private static PasswordRecoveryOutcome ToOutcome(RecoveryCodeRequestResult requestResult)
+        private static PasswordRecoveryOutcome DetermineRequestOutcome(RecoveryCodeRequestResult requestResult)
         {
             PasswordRecoveryOutcome outcome = requestResult switch
             {
@@ -116,7 +116,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private static PasswordRecoveryOutcome ToOutcome(RecoveryCodeVerificationResult verification)
+        private static PasswordRecoveryOutcome DetermineVerificationOutcome(RecoveryCodeVerificationResult verification)
         {
             PasswordRecoveryOutcome outcome = verification switch
             {
@@ -129,7 +129,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private static PasswordRecoveryOutcome ToOutcome(PasswordResetResult resetResult)
+        private static PasswordRecoveryOutcome DetermineResetOutcome(PasswordResetResult resetResult)
         {
             PasswordRecoveryOutcome outcome = resetResult switch
             {
@@ -153,7 +153,7 @@ namespace Torres.Client.Flows
 
             _accountConnection.ReleaseChannel();
             RecoveryCodeRequestResult requestResult = finishedRequest.IsSuccessful ? finishedRequest.Reply : RecoveryCodeRequestResult.DatabaseUnavailable;
-            _outcome = ToOutcome(requestResult);
+            _outcome = DetermineRequestOutcome(requestResult);
         }
 
         private void FollowCodeVerification()
@@ -166,7 +166,7 @@ namespace Torres.Client.Flows
 
             _accountConnection.ReleaseChannel();
             RecoveryCodeVerificationResult verification = finishedVerification.IsSuccessful ? finishedVerification.Reply : RecoveryCodeVerificationResult.DatabaseUnavailable;
-            _outcome = ToOutcome(verification);
+            _outcome = DetermineVerificationOutcome(verification);
         }
 
         private void FollowPasswordReset()
@@ -179,7 +179,7 @@ namespace Torres.Client.Flows
 
             _accountConnection.ReleaseChannel();
             PasswordResetResult resetResult = finishedReset.IsSuccessful ? finishedReset.Reply : PasswordResetResult.DatabaseUnavailable;
-            _outcome = ToOutcome(resetResult);
+            _outcome = DetermineResetOutcome(resetResult);
         }
     }
 }

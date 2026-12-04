@@ -194,14 +194,14 @@ namespace Torres.Client.Screens
 
         private static List<BoardCell> FindMoveOrigins(MatchView matchView)
         {
-            List<BoardCell> moveOrigins = matchView.MoveTargets.Select(moveTarget => MatchCellConversion.ToBoardCell(moveTarget.Origin)).Distinct().ToList();
+            List<BoardCell> moveOrigins = matchView.MoveTargets.Select(moveTarget => MatchCellConversion.CreateBoardCell(moveTarget.Origin)).Distinct().ToList();
 
             return moveOrigins;
         }
 
         private static List<BoardCell> FindMoveDestinations(MatchView matchView, BoardCell originCell)
         {
-            List<BoardCell> moveDestinations = matchView.MoveTargets.Where(moveTarget => MatchCellConversion.ToBoardCell(moveTarget.Origin) == originCell).Select(moveTarget => MatchCellConversion.ToBoardCell(moveTarget.Destination)).ToList();
+            List<BoardCell> moveDestinations = matchView.MoveTargets.Where(moveTarget => MatchCellConversion.CreateBoardCell(moveTarget.Origin) == originCell).Select(moveTarget => MatchCellConversion.CreateBoardCell(moveTarget.Destination)).ToList();
 
             return moveDestinations;
         }
@@ -338,7 +338,7 @@ namespace Torres.Client.Screens
             BoardCell? butterflyCell = null;
             if (matchView.HasButterfly)
             {
-                butterflyCell = MatchCellConversion.ToBoardCell(matchView.ButterflyCell);
+                butterflyCell = MatchCellConversion.CreateBoardCell(matchView.ButterflyCell);
             }
 
             _boardWidget.ShowButterflyCell(butterflyCell);
@@ -365,7 +365,7 @@ namespace Torres.Client.Screens
 
         private void ShowCardEffect(MatchView matchView)
         {
-            string? effectKey = _boardWidget.HoveredCard is MatchCard hoveredCard ? CardTexts.ToEffectKey(hoveredCard) : null;
+            string? effectKey = _boardWidget.HoveredCard is MatchCard hoveredCard ? CardTexts.LookUpEffectKey(hoveredCard) : null;
             if (effectKey is not null)
             {
                 _hintPill.Visible = true;
@@ -414,10 +414,10 @@ namespace Torres.Client.Screens
         {
             IReadOnlyList<BoardCell> targetCells = _actionMode switch
             {
-                TurnActionMode.NewCaterpillar => MatchCellConversion.ToBoardCells(matchView.PlacementTargets),
+                TurnActionMode.NewCaterpillar => MatchCellConversion.CreateBoardCells(matchView.PlacementTargets),
                 TurnActionMode.Move when _moveOrigin is BoardCell originCell => FindMoveDestinations(matchView, originCell),
                 TurnActionMode.Move => FindMoveOrigins(matchView),
-                TurnActionMode.Build => MatchCellConversion.ToBoardCells(matchView.BuildTargets),
+                TurnActionMode.Build => MatchCellConversion.CreateBoardCells(matchView.BuildTargets),
                 TurnActionMode.None => Array.Empty<BoardCell>(),
                 _ => throw new ArgumentOutOfRangeException(nameof(_actionMode)),
             };
@@ -500,7 +500,7 @@ namespace Torres.Client.Screens
 
         private void ChooseActionCell(MatchView matchView, BoardCell clickedTargetCell)
         {
-            MatchCell targetMatchCell = MatchCellConversion.ToMatchCell(clickedTargetCell);
+            MatchCell targetMatchCell = MatchCellConversion.BuildMatchCell(clickedTargetCell);
             switch (_actionMode)
             {
                 case TurnActionMode.Move:
@@ -538,8 +538,8 @@ namespace Torres.Client.Screens
             {
                 var move = new MatchMove
                 {
-                    Origin = MatchCellConversion.ToMatchCell(originCell),
-                    Destination = MatchCellConversion.ToMatchCell(clickedTargetCell),
+                    Origin = MatchCellConversion.BuildMatchCell(originCell),
+                    Destination = MatchCellConversion.BuildMatchCell(clickedTargetCell),
                 };
                 _matchFlow.MoveCaterpillar(move);
                 ShowActionStarted(matchView);

@@ -133,7 +133,7 @@ namespace Game.Domain
             return freshSeatCard;
         }
 
-        private static int ToSeatIndex(int seatNumber)
+        private static int CalculateSeatIndex(int seatNumber)
         {
             int seatIndex = seatNumber - MatchTable.FirstSeatNumber;
 
@@ -203,7 +203,7 @@ namespace Game.Domain
             {
                 int turnPointsTotal = cardPlay.Card == ActionCard.SixActionPoints ? SixActionPointsTotal : SevenActionPointsTotal;
                 _matchTable.GrantActionPoints(turnPointsTotal - MatchTable.ActionPointsPerTurn);
-                int seatIndex = ToSeatIndex(seatNumber);
+                int seatIndex = CalculateSeatIndex(seatNumber);
                 _seatCards[seatIndex] = _seatCards[seatIndex] with { HasUsedPointsCard = true };
                 actionOutcome = TurnActionOutcome.Applied;
             }
@@ -224,7 +224,7 @@ namespace Game.Domain
 
         private void MoveRandomCardToHand(int seatNumber)
         {
-            int seatIndex = ToSeatIndex(seatNumber);
+            int seatIndex = CalculateSeatIndex(seatNumber);
             SeatCards seatCards = _seatCards[seatIndex];
             ActionCard drawnCard = seatCards.Deck[_chanceSource.Next(seatCards.Deck.Count)];
             List<ActionCard> remainingDeck = seatCards.Deck.ToList();
@@ -234,7 +234,7 @@ namespace Game.Domain
 
         private void RemoveFromHand(int seatNumber, ActionCard playedCard)
         {
-            int seatIndex = ToSeatIndex(seatNumber);
+            int seatIndex = CalculateSeatIndex(seatNumber);
             SeatCards seatCards = _seatCards[seatIndex];
             List<ActionCard> remainingHand = seatCards.Hand.ToList();
             remainingHand.Remove(playedCard);
@@ -243,7 +243,7 @@ namespace Game.Domain
 
         private SeatCards GetSeatCards(int seatNumber)
         {
-            SeatCards seatCards = _seatCards[ToSeatIndex(seatNumber)];
+            SeatCards seatCards = _seatCards[CalculateSeatIndex(seatNumber)];
 
             return seatCards;
         }

@@ -50,7 +50,7 @@ namespace Game.Services
             LastActivityAt = touchedAt;
         }
 
-        internal CompletedAvatarUpload ToCompleted()
+        internal CompletedAvatarUpload CreateCompletedUpload()
         {
             var completedUpload = new CompletedAvatarUpload(_thumbnail);
 

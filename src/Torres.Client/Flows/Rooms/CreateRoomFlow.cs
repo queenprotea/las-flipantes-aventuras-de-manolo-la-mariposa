@@ -60,7 +60,7 @@ namespace Torres.Client.Flows
             FinishedRequest<CreateRoomResult>? finishedCreation = _creationRequest.TakeFinished();
             if ((finishedCreation is not null) && finishedCreation.IsSuccessful && (finishedCreation.Reply is CreateRoomResult creation))
             {
-                outcome = ToOutcome(creation);
+                outcome = DetermineCreationOutcome(creation);
             }
             else if (finishedCreation is not null)
             {
@@ -70,7 +70,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private ScreenOutcome ToOutcome(CreateRoomResult creation)
+        private ScreenOutcome DetermineCreationOutcome(CreateRoomResult creation)
         {
             ScreenOutcome outcome = creation.Status switch
             {

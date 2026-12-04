@@ -182,7 +182,7 @@ namespace Torres.Client.Avatars
             while ((_downloadsByReference.Count < MostDownloads) && (_queuedReferences.Count > 0))
             {
                 string queuedReference = _queuedReferences.Peek();
-                string cachedPath = ToCachedPath(queuedReference);
+                string cachedPath = ComposeCachedPath(queuedReference);
                 if (!IsCached(queuedReference, cachedPath) && !_gameSessionConnection.IsSessionOpen)
                 {
                     break;
@@ -288,7 +288,7 @@ namespace Torres.Client.Avatars
         {
             if (_isCacheWritable)
             {
-                _pendingCacheWrites.Enqueue(new ThumbnailFile(ToCachedPath(avatarReference), thumbnail));
+                _pendingCacheWrites.Enqueue(new ThumbnailFile(ComposeCachedPath(avatarReference), thumbnail));
             }
         }
 
@@ -326,7 +326,7 @@ namespace Torres.Client.Avatars
             return decodedThumbnail;
         }
 
-        private string ToCachedPath(string avatarReference)
+        private string ComposeCachedPath(string avatarReference)
         {
             string thumbnailFileName = string.Format(CultureInfo.InvariantCulture, ThumbnailFileNameFormat, Path.GetFileNameWithoutExtension(avatarReference));
             string cachedPath = Path.Combine(_folderPath, thumbnailFileName);

@@ -87,14 +87,14 @@ namespace Game.Services
             return hasExpired;
         }
 
-        internal MatchEntrant ToMatchEntrant()
+        internal MatchEntrant CreateMatchEntrant()
         {
             var entrant = new MatchEntrant(OwnerId, MemberId, DisplayName, IsGuest, IsActive, Color);
 
             return entrant;
         }
 
-        internal RoomMember ToContract()
+        internal RoomMember BuildRoomMember()
         {
             var roomMember = new RoomMember
             {

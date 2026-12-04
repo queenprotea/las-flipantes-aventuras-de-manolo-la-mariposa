@@ -110,7 +110,7 @@ namespace Game.Services
             List<MatchRecord> pageMatches = await _matchRecordRepository.ListFinishedPageByPlayerAsync(callerPlayerId, skippedCount, _historyPaging.MatchesPerPage);
             List<PlayedMatch> playedMatches = await AttachParticipantsAsync(pageMatches);
             historyResponse.Entries = playedMatches
-                .Select(playedMatch => ToHistoryEntry(playedMatch, callerPlayerId))
+                .Select(playedMatch => BuildHistoryEntry(playedMatch, callerPlayerId))
                 .ToList();
 
             return historyResponse;
@@ -126,7 +126,7 @@ namespace Game.Services
             }
 
             List<PlayedMatch> playedMatches = await AttachParticipantsAsync(new List<MatchRecord> { finishedMatch });
-            detailResponse = ToDetailResponse(playedMatches[0], callerPlayerId);
+            detailResponse = BuildDetailResponse(playedMatches[0], callerPlayerId);
 
             return detailResponse;
         }
@@ -171,7 +171,7 @@ namespace Game.Services
             return orderedParticipants;
         }
 
-        private static MatchHistoryEntry ToHistoryEntry(PlayedMatch playedMatch, int callerPlayerId)
+        private static MatchHistoryEntry BuildHistoryEntry(PlayedMatch playedMatch, int callerPlayerId)
         {
             MatchParticipant ownParticipation = playedMatch.Participants
                 .Single(participant => participant.Participation.PlayerId == callerPlayerId)
@@ -187,7 +187,7 @@ namespace Game.Services
                 PlayedAt = ReadFinishedAt(playedMatch.Match),
                 PlayerCount = playedMatch.Match.PlayerCount,
                 RivalUsernames = rivalUsernames,
-                Outcome = ToOutcome(playedMatch.Match.EndReason),
+                Outcome = TranslateEndReason(playedMatch.Match.EndReason),
                 Placement = ownParticipation.FinalPosition,
                 Points = ownParticipation.FinalScore,
                 WasWithdrawn = ownParticipation.WasWithdrawn,
@@ -196,7 +196,7 @@ namespace Game.Services
             return historyEntry;
         }
 
-        private static MatchDetailResponse ToDetailResponse(PlayedMatch playedMatch, int callerPlayerId)
+        private static MatchDetailResponse BuildDetailResponse(PlayedMatch playedMatch, int callerPlayerId)
         {
             bool isCallerParticipant = playedMatch.Participants.Any(participant => participant.Participation.PlayerId == callerPlayerId);
             var detailResponse = new MatchDetailResponse { Status = MatchDetailStatus.NotYours };
@@ -207,7 +207,7 @@ namespace Game.Services
 
             MatchRecord finishedMatch = playedMatch.Match;
             DateTime finishedAt = ReadFinishedAt(finishedMatch);
-            MatchOutcome outcome = ToOutcome(finishedMatch.EndReason);
+            MatchOutcome outcome = TranslateEndReason(finishedMatch.EndReason);
             int? durationSeconds = null;
             if (outcome != MatchOutcome.Interrupted)
             {
@@ -221,14 +221,14 @@ namespace Game.Services
             detailResponse.Outcome = outcome;
             detailResponse.Results = playedMatch.Participants
                 .Where(participant => participant.Participation.FinalPosition.HasValue && participant.Participation.FinalScore.HasValue)
-                .Select(participant => ToResultEntry(participant, callerPlayerId))
+                .Select(participant => BuildResultEntry(participant, callerPlayerId))
                 .ToList();
             detailResponse.GuestCount = Math.Max(NoGuests, finishedMatch.PlayerCount - playedMatch.Participants.Count);
 
             return detailResponse;
         }
 
-        private static MatchResultEntry ToResultEntry(NamedParticipant namedParticipant, int callerPlayerId)
+        private static MatchResultEntry BuildResultEntry(NamedParticipant namedParticipant, int callerPlayerId)
         {
             MatchParticipant participation = namedParticipant.Participation;
             var resultEntry = new MatchResultEntry
@@ -250,7 +250,7 @@ namespace Game.Services
             return finishedAt;
         }
 
-        private static MatchOutcome ToOutcome(string? endReason)
+        private static MatchOutcome TranslateEndReason(string? endReason)
         {
             MatchOutcome outcome = endReason switch
             {

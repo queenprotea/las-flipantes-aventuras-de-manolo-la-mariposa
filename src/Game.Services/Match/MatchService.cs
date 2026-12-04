@@ -249,7 +249,7 @@ namespace Game.Services
             return returnResult;
         }
 
-        private static StartMatchResult ToBannedResult(MatchBan ban)
+        private static StartMatchResult BuildBannedResult(MatchBan ban)
         {
             var bannedResult = new StartMatchResult
             {
@@ -357,7 +357,7 @@ namespace Game.Services
             }
             else if (firstBan is not null)
             {
-                startResult = ToBannedResult(firstBan);
+                startResult = BuildBannedResult(firstBan);
             }
             else
             {
@@ -416,7 +416,7 @@ namespace Game.Services
                 Sanction? sanction = await _roomService.FindBanInForceAsync(activeEntrant.EntrantId, activeEntrant.IsGuest);
                 if (sanction is not null)
                 {
-                    firstBan = ToMatchBan(activeEntrant, sanction);
+                    firstBan = CreateMatchBan(activeEntrant, sanction);
                     break;
                 }
             }
@@ -424,7 +424,7 @@ namespace Game.Services
             return firstBan;
         }
 
-        private MatchBan ToMatchBan(MatchEntrant bannedEntrant, Sanction sanction)
+        private MatchBan CreateMatchBan(MatchEntrant bannedEntrant, Sanction sanction)
         {
             DateTime checkedAt = _timeProvider.GetUtcNow().UtcDateTime;
             TimeSpan banTimeLeft = TimeSpan.Zero;

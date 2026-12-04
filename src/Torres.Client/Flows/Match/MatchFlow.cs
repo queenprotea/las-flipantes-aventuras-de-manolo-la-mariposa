@@ -141,7 +141,7 @@ namespace Torres.Client.Flows
             }
             else if ((finishedAction is not null) && (finishedAction.Reply != MatchActionResult.Applied))
             {
-                outcome = new MatchActionOutcome(Notice.CreateTitle(ToRejectionKey(finishedAction.Reply)));
+                outcome = new MatchActionOutcome(Notice.CreateTitle(LookUpRejectionKey(finishedAction.Reply)));
             }
             else if (finishedAction is not null)
             {
@@ -151,7 +151,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private static string ToRejectionKey(MatchActionResult actionRejection)
+        private static string LookUpRejectionKey(MatchActionResult actionRejection)
         {
             if (!_rejectionKeysByResult.TryGetValue(actionRejection, out string? rejectionKey))
             {

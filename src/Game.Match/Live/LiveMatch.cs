@@ -175,7 +175,7 @@ namespace Game.Match
             List<MatchParticipant> playerResults;
             lock (_matchLock)
             {
-                playerResults = MatchRecordConversion.ToPlayerResults(_matchTable, _seatedEntrants);
+                playerResults = MatchRecordConversion.BuildPlayerResults(_matchTable, _seatedEntrants);
             }
 
             return playerResults;
@@ -186,7 +186,7 @@ namespace Game.Match
             string endReason;
             lock (_matchLock)
             {
-                endReason = MatchRecordConversion.ToEndReason(_matchTable.FinishCause);
+                endReason = MatchRecordConversion.TranslateFinishCause(_matchTable.FinishCause);
             }
 
             return endReason;
@@ -206,7 +206,7 @@ namespace Game.Match
                         winnerSeatNumber = ranking[0].SeatNumber;
                     }
 
-                    entrantStandings.AddRange(_seatedEntrants.Select(seatedEntrant => ToEntrantStanding(seatedEntrant, winnerSeatNumber)));
+                    entrantStandings.AddRange(_seatedEntrants.Select(seatedEntrant => CreateEntrantStanding(seatedEntrant, winnerSeatNumber)));
                 }
             }
 
@@ -291,11 +291,11 @@ namespace Game.Match
             MatchActionResult actionResult = turnAction switch
             {
                 { Kind: TurnActionKind.PiecePlacement } => PlacePieceOnTable(seatNumber, turnAction.Piece, turnAction.TargetCell),
-                { Kind: TurnActionKind.CaterpillarMove } => MatchActionResultConversion.ToActionResult(_matchTable.MoveCaterpillar(seatNumber, turnAction.Move)),
-                { Kind: TurnActionKind.FlowerLevelAddition } => MatchActionResultConversion.ToActionResult(_matchTable.AddFlowerLevel(seatNumber, turnAction.TargetCell)),
-                { Kind: TurnActionKind.CardDraw } => MatchActionResultConversion.ToActionResult(_matchTable.CardTable.DrawCard(seatNumber)),
-                { Kind: TurnActionKind.CardPlay, CardPlay: CardPlay cardPlay } => MatchActionResultConversion.ToActionResult(_matchTable.CardTable.PlayCard(seatNumber, cardPlay)),
-                { Kind: TurnActionKind.TurnEnd } => MatchActionResultConversion.ToActionResult(_matchTable.EndTurn(seatNumber)),
+                { Kind: TurnActionKind.CaterpillarMove } => MatchActionResultConversion.TranslateTurnActionOutcome(_matchTable.MoveCaterpillar(seatNumber, turnAction.Move)),
+                { Kind: TurnActionKind.FlowerLevelAddition } => MatchActionResultConversion.TranslateTurnActionOutcome(_matchTable.AddFlowerLevel(seatNumber, turnAction.TargetCell)),
+                { Kind: TurnActionKind.CardDraw } => MatchActionResultConversion.TranslateTurnActionOutcome(_matchTable.CardTable.DrawCard(seatNumber)),
+                { Kind: TurnActionKind.CardPlay, CardPlay: CardPlay cardPlay } => MatchActionResultConversion.TranslateTurnActionOutcome(_matchTable.CardTable.PlayCard(seatNumber, cardPlay)),
+                { Kind: TurnActionKind.TurnEnd } => MatchActionResultConversion.TranslateTurnActionOutcome(_matchTable.EndTurn(seatNumber)),
                 _ => throw new ArgumentOutOfRangeException(nameof(turnAction)),
             };
 
@@ -306,7 +306,7 @@ namespace Game.Match
         {
             MatchActionResult actionResult = piece switch
             {
-                MatchPiece.Butterfly => MatchActionResultConversion.ToActionResult(_matchTable.PlaceButterfly(seatNumber, destinationCell)),
+                MatchPiece.Butterfly => MatchActionResultConversion.TranslatePlacementOutcome(_matchTable.PlaceButterfly(seatNumber, destinationCell)),
                 MatchPiece.Caterpillar => PlaceCaterpillarOnTable(seatNumber, destinationCell),
                 _ => throw new ArgumentOutOfRangeException(nameof(piece)),
             };
@@ -319,11 +319,11 @@ namespace Game.Match
             MatchActionResult actionResult;
             if (_matchTable.Phase == TablePhase.PlayerTurn)
             {
-                actionResult = MatchActionResultConversion.ToActionResult(_matchTable.PlaceCaterpillar(seatNumber, destinationCell));
+                actionResult = MatchActionResultConversion.TranslateTurnActionOutcome(_matchTable.PlaceCaterpillar(seatNumber, destinationCell));
             }
             else
             {
-                actionResult = MatchActionResultConversion.ToActionResult(_matchTable.PlaceInitialCaterpillar(seatNumber, destinationCell));
+                actionResult = MatchActionResultConversion.TranslatePlacementOutcome(_matchTable.PlaceInitialCaterpillar(seatNumber, destinationCell));
             }
 
             return actionResult;
@@ -473,8 +473,8 @@ namespace Game.Match
                 return;
             }
 
-            List<CheckpointSeat> checkpointSeats = _seatedEntrants.Select(seatedEntrant => MatchCheckpointConversion.ToCheckpointSeat(seatedEntrant, _matchTable.IsSeatRetired(seatedEntrant.SeatNumber))).ToList();
-            _recordWriter.RecordCheckpoint(MatchId, MatchCheckpointConversion.ToCheckpoint(_stepStartSnapshot, RoomCode, checkpointSeats));
+            List<CheckpointSeat> checkpointSeats = _seatedEntrants.Select(seatedEntrant => MatchCheckpointConversion.BuildCheckpointSeat(seatedEntrant, _matchTable.IsSeatRetired(seatedEntrant.SeatNumber))).ToList();
+            _recordWriter.RecordCheckpoint(MatchId, MatchCheckpointConversion.BuildCheckpoint(_stepStartSnapshot, RoomCode, checkpointSeats));
         }
 
         private void StopStepCountdown()
@@ -604,7 +604,7 @@ namespace Game.Match
             return stepTimeLeft;
         }
 
-        private EntrantStanding ToEntrantStanding(SeatedEntrant seatedEntrant, int? winnerSeatNumber)
+        private EntrantStanding CreateEntrantStanding(SeatedEntrant seatedEntrant, int? winnerSeatNumber)
         {
             SeatStanding seatStanding = _matchTable.Standings[seatedEntrant.SeatNumber - MatchTable.FirstSeatNumber];
             bool isWinner = seatStanding.SeatNumber == winnerSeatNumber;

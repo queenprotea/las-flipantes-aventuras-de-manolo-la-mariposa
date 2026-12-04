@@ -8,7 +8,7 @@ namespace Torres.Client.UI
 {
     internal static class CardTexts
     {
-        internal static string ToNameKey(MatchCard card)
+        internal static string LookUpNameKey(MatchCard card)
         {
             string nameKey = card switch
             {
@@ -26,7 +26,7 @@ namespace Torres.Client.UI
             return nameKey;
         }
 
-        internal static string ToEffectKey(MatchCard card)
+        internal static string LookUpEffectKey(MatchCard card)
         {
             string effectKey = card switch
             {

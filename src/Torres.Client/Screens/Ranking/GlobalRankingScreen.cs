@@ -84,7 +84,7 @@ namespace Torres.Client.Screens
             else
             {
                 int? stretchedTableWidth = null;
-                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RankingRankColumnWidth, _statisticColumns, ToRankingRows(entries));
+                var rankingTable = new RankingTableView(stretchedTableWidth, Sizes.RankingRankColumnWidth, _statisticColumns, CreateRankingRows(entries));
                 _contentPlaceholder.Widgets.Add(PanelFactory.CreateSheet(rankingTable.Root));
             }
 
@@ -101,18 +101,18 @@ namespace Torres.Client.Screens
             return failureNotice;
         }
 
-        private List<RankingRow> ToRankingRows(List<RankingEntry> entries)
+        private List<RankingRow> CreateRankingRows(List<RankingEntry> entries)
         {
             var rankingRows = new List<RankingRow>();
             for (var i = 0; i < entries.Count; i++)
             {
-                rankingRows.Add(ToRankingRow(entries[i], i + 1));
+                rankingRows.Add(CreateRankingRow(entries[i], i + 1));
             }
 
             return rankingRows;
         }
 
-        private RankingRow ToRankingRow(RankingEntry entry, int rank)
+        private RankingRow CreateRankingRow(RankingEntry entry, int rank)
         {
             SeatColor? noSeatColor = null;
             var rankingRow = new RankingRow(rank, entry.PlayerName, _rankingFlow.IsCurrentPlayer(entry.PlayerName), noSeatColor, new int[] { entry.Wins, entry.Points, entry.Matches });

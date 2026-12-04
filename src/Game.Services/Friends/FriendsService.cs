@@ -163,9 +163,9 @@ namespace Game.Services
             var friendshipResponse = new FriendshipListResponse();
             foreach (Player otherPlayer in otherPlayers)
             {
-                FriendRelationship relationship = ToRelationship(friendshipsByOtherPlayer[otherPlayer.PlayerId], callerPlayerId);
+                FriendRelationship relationship = DetermineRelationship(friendshipsByOtherPlayer[otherPlayer.PlayerId], callerPlayerId);
                 List<PlayerSummary> relationshipPlayers = SelectRelationshipPlayers(friendshipResponse, relationship);
-                PlayerSummary otherPlayerSummary = ToPlayerSummary(otherPlayer);
+                PlayerSummary otherPlayerSummary = BuildPlayerSummary(otherPlayer);
                 otherPlayerSummary.IsOnline = (relationship == FriendRelationship.Friend) && _sessionRegistry.HasOpenSession(otherPlayer.PlayerId);
                 relationshipPlayers.Add(otherPlayerSummary);
             }
@@ -183,8 +183,8 @@ namespace Game.Services
             }
 
             Friendship? friendship = _friendshipRepository.FindBetween(callerPlayerId, foundPlayer.PlayerId);
-            PlayerSummary foundSummary = ToPlayerSummary(foundPlayer);
-            FriendRelationship foundRelationship = ToRelationship(friendship, callerPlayerId);
+            PlayerSummary foundSummary = BuildPlayerSummary(foundPlayer);
+            FriendRelationship foundRelationship = DetermineRelationship(friendship, callerPlayerId);
             var foundResult = new PlayerSearchResponse
             {
                 Status = PlayerSearchStatus.Found,
@@ -244,7 +244,7 @@ namespace Game.Services
             else if (creationOutcome == FriendRequestCreationOutcome.PairTaken)
             {
                 Friendship? existingFriendship = _friendshipRepository.FindBetween(callerPlayerId, targetPlayerId);
-                requestResult = ToTakenPairResult(existingFriendship);
+                requestResult = DetermineTakenPairResult(existingFriendship);
             }
 
             return requestResult;
@@ -296,7 +296,7 @@ namespace Game.Services
             return otherPlayerId;
         }
 
-        private static FriendRelationship ToRelationship(Friendship? friendship, int callerPlayerId)
+        private static FriendRelationship DetermineRelationship(Friendship? friendship, int callerPlayerId)
         {
             if (friendship is null)
             {
@@ -316,7 +316,7 @@ namespace Game.Services
             return relationship;
         }
 
-        private static FriendRequestResult ToTakenPairResult(Friendship? existingFriendship)
+        private static FriendRequestResult DetermineTakenPairResult(Friendship? existingFriendship)
         {
             bool isAccepted = existingFriendship?.Status == FriendshipStatuses.Accepted;
             FriendRequestResult takenPairResult = isAccepted ? FriendRequestResult.AlreadyFriends : FriendRequestResult.RequestAlreadyPending;
@@ -337,7 +337,7 @@ namespace Game.Services
             return relationshipPlayers;
         }
 
-        private static PlayerSummary ToPlayerSummary(Player player)
+        private static PlayerSummary BuildPlayerSummary(Player player)
         {
             var playerSummary = new PlayerSummary
             {

@@ -86,7 +86,7 @@ namespace Torres.Client.Widgets
             return clipboardText;
         }
 
-        private static string ToSingleLine(string pastedText)
+        private static string FlattenLines(string pastedText)
         {
             var singleLineBuilder = new StringBuilder(pastedText.Length);
             foreach (char pastedCharacter in pastedText)
@@ -135,7 +135,7 @@ namespace Torres.Client.Widgets
                 replacedEnd = replacedStart;
             }
 
-            string pastedText = ToSingleLine(ReadClipboard());
+            string pastedText = FlattenLines(ReadClipboard());
             int keptLength = currentText.Length - (replacedEnd - replacedStart);
             int freeLength = LongestText > 0 ? Math.Max(0, LongestText - keptLength) : pastedText.Length;
             string fittingText = CutToLength(pastedText, freeLength);

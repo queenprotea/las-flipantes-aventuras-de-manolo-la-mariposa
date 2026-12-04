@@ -29,7 +29,7 @@ namespace Game.Services
                 : CheckMatchSeat(_sessionTokenIssuer.Read(sessionToken));
             OpenSessionResult opening = tokenReading.Status switch
             {
-                SessionTokenStatus.Valid => OpenFor(ToOwner(tokenReading)),
+                SessionTokenStatus.Valid => OpenFor(CreateSessionOwner(tokenReading)),
                 SessionTokenStatus.Invalid => new OpenSessionResult { Status = OpenSessionStatus.InvalidSessionToken },
                 SessionTokenStatus.Expired => new OpenSessionResult { Status = OpenSessionStatus.SessionTokenExpired },
                 _ => throw new ArgumentOutOfRangeException(nameof(sessionToken)),
@@ -51,7 +51,7 @@ namespace Game.Services
             return CloseSessionResult.SessionClosed;
         }
 
-        private static SessionOwner ToOwner(SessionTokenReading tokenReading)
+        private static SessionOwner CreateSessionOwner(SessionTokenReading tokenReading)
         {
             SessionOwner owner = tokenReading.IsGuest
                 ? SessionOwner.ForGuest(tokenReading.OwnerId, tokenReading.DisplayName)

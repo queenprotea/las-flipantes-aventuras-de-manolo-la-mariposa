@@ -27,7 +27,7 @@ namespace Game.Services
 
         internal List<RoomRankingEntry> ListEntries(IReadOnlyList<LiveRoomMember> members)
         {
-            List<RoomRankingEntry> entries = members.Where(HasTally).Select(ToEntry).OrderByDescending(entry => entry.Points).ThenByDescending(entry => entry.Wins).ThenBy(entry => entry.MemberId).ToList();
+            List<RoomRankingEntry> entries = members.Where(HasTally).Select(BuildRankingEntry).OrderByDescending(entry => entry.Points).ThenByDescending(entry => entry.Wins).ThenBy(entry => entry.MemberId).ToList();
 
             return entries;
         }
@@ -39,7 +39,7 @@ namespace Game.Services
             return hasTally;
         }
 
-        private RoomRankingEntry ToEntry(LiveRoomMember member)
+        private RoomRankingEntry BuildRankingEntry(LiveRoomMember member)
         {
             RoomRankingTally tally = _talliesByMemberId[member.MemberId];
             var entry = new RoomRankingEntry

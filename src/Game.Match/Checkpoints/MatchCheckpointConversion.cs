@@ -14,7 +14,7 @@ namespace Game.Match
         private const string SeatReferenceMessage = "The saved match state names a seat that does not exist.";
         private const int NoEntrantId = 0;
 
-        internal static MatchCheckpoint ToCheckpoint(MatchSnapshot stepSnapshot, string roomCode, IReadOnlyList<CheckpointSeat> seats)
+        internal static MatchCheckpoint BuildCheckpoint(MatchSnapshot stepSnapshot, string roomCode, IReadOnlyList<CheckpointSeat> seats)
         {
             var checkpoint = new MatchCheckpoint
             {
@@ -26,18 +26,18 @@ namespace Game.Match
                 ActiveSeatNumber = stepSnapshot.ActiveSeatNumber,
                 ActionPointsLeft = stepSnapshot.ActionPointsLeft,
                 BuildsLeft = stepSnapshot.BuildsLeft,
-                Flowers = stepSnapshot.Flowers.Select(ToCheckpointFlower).ToList(),
-                Caterpillars = stepSnapshot.Caterpillars.Select(ToCheckpointCaterpillar).ToList(),
-                ButterflyCell = stepSnapshot.ButterflyCell is BoardCell butterflyCell ? ToCheckpointCell(butterflyCell) : null,
-                Standings = stepSnapshot.Standings.Select(ToCheckpointStanding).ToList(),
-                SeatCards = stepSnapshot.SeatCards.Select(ToCheckpointSeatCards).ToList(),
+                Flowers = stepSnapshot.Flowers.Select(BuildCheckpointFlower).ToList(),
+                Caterpillars = stepSnapshot.Caterpillars.Select(BuildCheckpointCaterpillar).ToList(),
+                ButterflyCell = stepSnapshot.ButterflyCell is BoardCell butterflyCell ? BuildCheckpointCell(butterflyCell) : null,
+                Standings = stepSnapshot.Standings.Select(BuildCheckpointStanding).ToList(),
+                SeatCards = stepSnapshot.SeatCards.Select(BuildCheckpointSeatCards).ToList(),
                 PendingButterflySeatNumbers = stepSnapshot.PendingButterflySeatNumbers.ToList(),
             };
 
             return checkpoint;
         }
 
-        internal static CheckpointSeat ToCheckpointSeat(SeatedEntrant seatedEntrant, bool isRetired)
+        internal static CheckpointSeat BuildCheckpointSeat(SeatedEntrant seatedEntrant, bool isRetired)
         {
             var checkpointSeat = new CheckpointSeat
             {
@@ -53,25 +53,25 @@ namespace Game.Match
             return checkpointSeat;
         }
 
-        internal static MatchSnapshot ToSnapshot(MatchCheckpoint checkpoint)
+        internal static MatchSnapshot ReadSnapshot(MatchCheckpoint checkpoint)
         {
             int seatCount = Require(checkpoint.Seats).Count;
-            List<Caterpillar> caterpillars = Require(checkpoint.Caterpillars).Select(ToCaterpillar).ToList();
-            List<SeatStanding> standings = Require(checkpoint.Standings).Select(ToStanding).ToList();
-            List<SeatCards> seatCards = Require(checkpoint.SeatCards).Select(ToSeatCards).ToList();
+            List<Caterpillar> caterpillars = Require(checkpoint.Caterpillars).Select(ReadCaterpillar).ToList();
+            List<SeatStanding> standings = Require(checkpoint.Standings).Select(ReadStanding).ToList();
+            List<SeatCards> seatCards = Require(checkpoint.SeatCards).Select(ReadSeatCards).ToList();
             List<int> pendingButterflySeatNumbers = Require(checkpoint.PendingButterflySeatNumbers);
             EnsureSeatReferences(caterpillars.Select(caterpillar => caterpillar.SeatNumber).Concat(pendingButterflySeatNumbers), seatCount);
             EnsureSeatOrder(standings.Select(standing => standing.SeatNumber).ToList());
             EnsureSeatOrder(seatCards.Select(cards => cards.SeatNumber).ToList());
-            BoardCell? butterflyCell = checkpoint.ButterflyCell is null ? null : ToBoardCell(checkpoint.ButterflyCell);
-            List<Flower> flowers = Require(checkpoint.Flowers).Select(ToFlower).ToList();
+            BoardCell? butterflyCell = checkpoint.ButterflyCell is null ? null : ReadBoardCell(checkpoint.ButterflyCell);
+            List<Flower> flowers = Require(checkpoint.Flowers).Select(ReadFlower).ToList();
             FinishCause? noFinishCause = null;
             var snapshot = new MatchSnapshot(checkpoint.Phase, checkpoint.RoundNumber, checkpoint.TurnRoundNumber, seatCount, checkpoint.ActiveSeatNumber, checkpoint.ActionPointsLeft, checkpoint.BuildsLeft, flowers, caterpillars, butterflyCell, standings, seatCards, pendingButterflySeatNumbers, noFinishCause);
 
             return snapshot;
         }
 
-        internal static List<SeatedEntrant> ToSeatedEntrants(MatchCheckpoint checkpoint)
+        internal static List<SeatedEntrant> ReadSeatedEntrants(MatchCheckpoint checkpoint)
         {
             List<CheckpointSeat> seats = Require(checkpoint.Seats).Select(Require).ToList();
             EnsureSeatOrder(seats.Select(seat => seat.SeatNumber).ToList());
@@ -82,7 +82,7 @@ namespace Game.Match
                 throw new ArgumentException(SeatOrderMessage, nameof(checkpoint));
             }
 
-            List<SeatedEntrant> seatedEntrants = seats.Select(ToSeatedEntrant).ToList();
+            List<SeatedEntrant> seatedEntrants = seats.Select(ReadSeatedEntrant).ToList();
 
             return seatedEntrants;
         }
@@ -120,7 +120,7 @@ namespace Game.Match
             }
         }
 
-        private static SeatedEntrant ToSeatedEntrant(CheckpointSeat seat)
+        private static SeatedEntrant ReadSeatedEntrant(CheckpointSeat seat)
         {
             const bool IsSeatedActive = true;
             var entrant = new MatchEntrant(seat.EntrantId, seat.MemberId, Require(seat.DisplayName), seat.IsGuest, IsSeatedActive, seat.Color);
@@ -129,7 +129,7 @@ namespace Game.Match
             return seatedEntrant;
         }
 
-        private static CheckpointCell ToCheckpointCell(BoardCell boardCell)
+        private static CheckpointCell BuildCheckpointCell(BoardCell boardCell)
         {
             var checkpointCell = new CheckpointCell
             {
@@ -140,7 +140,7 @@ namespace Game.Match
             return checkpointCell;
         }
 
-        private static BoardCell ToBoardCell(CheckpointCell? checkpointCell)
+        private static BoardCell ReadBoardCell(CheckpointCell? checkpointCell)
         {
             CheckpointCell requiredCell = Require(checkpointCell);
             var boardCell = new BoardCell(requiredCell.Row, requiredCell.Column);
@@ -148,50 +148,50 @@ namespace Game.Match
             return boardCell;
         }
 
-        private static CheckpointFlower ToCheckpointFlower(Flower flower)
+        private static CheckpointFlower BuildCheckpointFlower(Flower flower)
         {
             var checkpointFlower = new CheckpointFlower
             {
-                Cell = ToCheckpointCell(flower.Cell),
+                Cell = BuildCheckpointCell(flower.Cell),
                 Level = flower.Level,
             };
 
             return checkpointFlower;
         }
 
-        private static Flower ToFlower(CheckpointFlower? checkpointFlower)
+        private static Flower ReadFlower(CheckpointFlower? checkpointFlower)
         {
             CheckpointFlower requiredFlower = Require(checkpointFlower);
-            var flower = new Flower(ToBoardCell(requiredFlower.Cell), requiredFlower.Level);
+            var flower = new Flower(ReadBoardCell(requiredFlower.Cell), requiredFlower.Level);
 
             return flower;
         }
 
-        private static CheckpointCaterpillar ToCheckpointCaterpillar(Caterpillar caterpillar)
+        private static CheckpointCaterpillar BuildCheckpointCaterpillar(Caterpillar caterpillar)
         {
             var checkpointCaterpillar = new CheckpointCaterpillar
             {
                 SeatNumber = caterpillar.SeatNumber,
-                Cell = ToCheckpointCell(caterpillar.Cell),
+                Cell = BuildCheckpointCell(caterpillar.Cell),
             };
 
             return checkpointCaterpillar;
         }
 
-        private static Caterpillar ToCaterpillar(CheckpointCaterpillar? checkpointCaterpillar)
+        private static Caterpillar ReadCaterpillar(CheckpointCaterpillar? checkpointCaterpillar)
         {
             CheckpointCaterpillar requiredCaterpillar = Require(checkpointCaterpillar);
-            var caterpillar = new Caterpillar(requiredCaterpillar.SeatNumber, ToBoardCell(requiredCaterpillar.Cell));
+            var caterpillar = new Caterpillar(requiredCaterpillar.SeatNumber, ReadBoardCell(requiredCaterpillar.Cell));
 
             return caterpillar;
         }
 
-        private static CheckpointStanding ToCheckpointStanding(SeatStanding standing)
+        private static CheckpointStanding BuildCheckpointStanding(SeatStanding standing)
         {
             var checkpointStanding = new CheckpointStanding
             {
                 SeatNumber = standing.SeatNumber,
-                RoundScores = standing.RoundScores.Select(ToCheckpointRoundScore).ToList(),
+                RoundScores = standing.RoundScores.Select(BuildCheckpointRoundScore).ToList(),
                 IsRetired = standing.IsRetired,
                 CardPoints = standing.CardPoints,
             };
@@ -199,16 +199,16 @@ namespace Game.Match
             return checkpointStanding;
         }
 
-        private static SeatStanding ToStanding(CheckpointStanding? checkpointStanding)
+        private static SeatStanding ReadStanding(CheckpointStanding? checkpointStanding)
         {
             CheckpointStanding requiredStanding = Require(checkpointStanding);
-            List<SeatRoundScore> roundScores = Require(requiredStanding.RoundScores).Select(ToRoundScore).ToList();
+            List<SeatRoundScore> roundScores = Require(requiredStanding.RoundScores).Select(ReadRoundScore).ToList();
             var standing = new SeatStanding(requiredStanding.SeatNumber, roundScores, requiredStanding.IsRetired, requiredStanding.CardPoints);
 
             return standing;
         }
 
-        private static CheckpointRoundScore ToCheckpointRoundScore(SeatRoundScore roundScore)
+        private static CheckpointRoundScore BuildCheckpointRoundScore(SeatRoundScore roundScore)
         {
             var checkpointRoundScore = new CheckpointRoundScore
             {
@@ -220,7 +220,7 @@ namespace Game.Match
             return checkpointRoundScore;
         }
 
-        private static SeatRoundScore ToRoundScore(CheckpointRoundScore? checkpointRoundScore)
+        private static SeatRoundScore ReadRoundScore(CheckpointRoundScore? checkpointRoundScore)
         {
             CheckpointRoundScore requiredRoundScore = Require(checkpointRoundScore);
             var roundScore = new SeatRoundScore(requiredRoundScore.PlanterPoints, requiredRoundScore.ButterflyPoints, requiredRoundScore.ScoredPlanterCount);
@@ -228,7 +228,7 @@ namespace Game.Match
             return roundScore;
         }
 
-        private static CheckpointSeatCards ToCheckpointSeatCards(SeatCards seatCards)
+        private static CheckpointSeatCards BuildCheckpointSeatCards(SeatCards seatCards)
         {
             var checkpointSeatCards = new CheckpointSeatCards
             {
@@ -241,7 +241,7 @@ namespace Game.Match
             return checkpointSeatCards;
         }
 
-        private static SeatCards ToSeatCards(CheckpointSeatCards? checkpointSeatCards)
+        private static SeatCards ReadSeatCards(CheckpointSeatCards? checkpointSeatCards)
         {
             CheckpointSeatCards requiredSeatCards = Require(checkpointSeatCards);
             var seatCards = new SeatCards(requiredSeatCards.SeatNumber, Require(requiredSeatCards.Hand), Require(requiredSeatCards.Deck), requiredSeatCards.HasUsedPointsCard);

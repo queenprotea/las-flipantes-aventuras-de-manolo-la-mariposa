@@ -26,7 +26,7 @@ namespace Game.Services
         internal string Save(int playerId, CompletedAvatarUpload completedUpload)
         {
             string avatarFileName = string.Format(CultureInfo.InvariantCulture, AvatarFileNameFormat, playerId, Guid.NewGuid());
-            File.WriteAllBytes(ToThumbnailPath(avatarFileName), completedUpload.Thumbnail);
+            File.WriteAllBytes(ComposeThumbnailPath(avatarFileName), completedUpload.Thumbnail);
             string avatarReference = string.Format(CultureInfo.InvariantCulture, ReferenceFormat, avatarFileName);
 
             return avatarReference;
@@ -34,8 +34,8 @@ namespace Game.Services
 
         internal async Task<byte[]?> ReadThumbnailAsync(string avatarReference)
         {
-            string? avatarFileName = ToFileName(avatarReference);
-            string? thumbnailPath = avatarFileName is null ? null : ToThumbnailPath(avatarFileName);
+            string? avatarFileName = ExtractFileName(avatarReference);
+            string? thumbnailPath = avatarFileName is null ? null : ComposeThumbnailPath(avatarFileName);
             byte[]? thumbnail = null;
             if ((thumbnailPath is not null) && File.Exists(thumbnailPath))
             {
@@ -47,17 +47,17 @@ namespace Game.Services
 
         internal void Delete(string avatarReference)
         {
-            string? avatarFileName = ToFileName(avatarReference);
+            string? avatarFileName = ExtractFileName(avatarReference);
             if (avatarFileName is null)
             {
                 return;
             }
 
             File.Delete(Path.Combine(_folderPath, avatarFileName));
-            File.Delete(ToThumbnailPath(avatarFileName));
+            File.Delete(ComposeThumbnailPath(avatarFileName));
         }
 
-        private static string? ToFileName(string avatarReference)
+        private static string? ExtractFileName(string avatarReference)
         {
             string fileName = Path.GetFileName(avatarReference);
             string? safeFileName = fileName.Length == 0 ? null : fileName;
@@ -65,7 +65,7 @@ namespace Game.Services
             return safeFileName;
         }
 
-        private string ToThumbnailPath(string avatarFileName)
+        private string ComposeThumbnailPath(string avatarFileName)
         {
             string thumbnailFileName = string.Format(CultureInfo.InvariantCulture, ThumbnailFileNameFormat, Path.GetFileNameWithoutExtension(avatarFileName));
             string thumbnailPath = Path.Combine(_folderPath, thumbnailFileName);

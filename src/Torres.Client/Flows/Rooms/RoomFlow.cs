@@ -123,7 +123,7 @@ namespace Torres.Client.Flows
             RoomOutcome? outcome = null;
             if ((finishedStartMatch is not null) && finishedStartMatch.IsSuccessful && (finishedStartMatch.Reply is StartMatchResult startResult))
             {
-                outcome = ToOutcome(startResult);
+                outcome = DetermineStartOutcome(startResult);
             }
             else if (finishedStartMatch is not null)
             {
@@ -133,7 +133,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private static RoomOutcome? ToOutcome(StartMatchResult startResult)
+        private static RoomOutcome? DetermineStartOutcome(StartMatchResult startResult)
         {
             RoomOutcome? outcome = startResult.Status switch
             {

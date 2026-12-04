@@ -205,7 +205,7 @@ namespace Game.Services.Tests
         {
             int roomId = await OpenRoomWithBetoAndCaroAsync();
             int messageId = PostAndFindMessageId(SamplePlayers.Beto);
-            _reportRepository.Reports.AddRange(_earlierReporterIds.Select(ToEarlierReportOnBeto));
+            _reportRepository.Reports.AddRange(_earlierReporterIds.Select(BuildEarlierReportOnBeto));
 
             await _chatService.ReportChatMessageAsync(roomId, messageId);
 
@@ -247,7 +247,7 @@ namespace Game.Services.Tests
             return messageId;
         }
 
-        private Report ToEarlierReportOnBeto(int reporterId)
+        private Report BuildEarlierReportOnBeto(int reporterId)
         {
             var earlierReport = new Report
             {

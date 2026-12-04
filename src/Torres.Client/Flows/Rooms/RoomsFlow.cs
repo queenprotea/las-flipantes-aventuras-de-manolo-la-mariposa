@@ -129,7 +129,7 @@ namespace Torres.Client.Flows
             FinishedRequest<JoinRoomResult>? finishedJoin = _joinRequest.TakeFinished();
             if ((finishedJoin is not null) && finishedJoin.IsSuccessful && (finishedJoin.Reply is JoinRoomResult joining))
             {
-                outcome = ToOutcome(joining);
+                outcome = DetermineJoinOutcome(joining);
             }
             else if (finishedJoin is not null)
             {
@@ -139,7 +139,7 @@ namespace Torres.Client.Flows
             return outcome;
         }
 
-        private ScreenOutcome ToOutcome(JoinRoomResult joining)
+        private ScreenOutcome DetermineJoinOutcome(JoinRoomResult joining)
         {
             ScreenOutcome outcome = joining.Status switch
             {

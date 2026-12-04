@@ -175,7 +175,7 @@ namespace Game.Match
             string endReason;
             lock (_matchLock)
             {
-                endReason = _isInterrupted ? MatchEndReasonCodes.Interrupted : MatchRecordConversion.ToEndReason(_matchTable.FinishCause);
+                endReason = _isInterrupted ? MatchEndReasonCodes.Interrupted : MatchRecordConversion.TranslateFinishCause(_matchTable.FinishCause);
             }
 
             return endReason;
@@ -188,7 +188,7 @@ namespace Game.Match
             {
                 if (!_isInterrupted)
                 {
-                    playerResults = MatchRecordConversion.ToPlayerResults(_matchTable, _seatedMatch.SeatedEntrants);
+                    playerResults = MatchRecordConversion.BuildPlayerResults(_matchTable, _seatedMatch.SeatedEntrants);
                 }
             }
 
@@ -268,8 +268,8 @@ namespace Game.Match
                 return;
             }
 
-            List<CheckpointSeat> checkpointSeats = _seatedMatch.SeatedEntrants.Select(seatedEntrant => MatchCheckpointConversion.ToCheckpointSeat(seatedEntrant, _matchTable.IsSeatRetired(seatedEntrant.SeatNumber))).ToList();
-            _recordWriter.RecordCheckpoint(_seatedMatch.MatchId, MatchCheckpointConversion.ToCheckpoint(_stepStartSnapshot, _seatedMatch.RoomCode, checkpointSeats));
+            List<CheckpointSeat> checkpointSeats = _seatedMatch.SeatedEntrants.Select(seatedEntrant => MatchCheckpointConversion.BuildCheckpointSeat(seatedEntrant, _matchTable.IsSeatRetired(seatedEntrant.SeatNumber))).ToList();
+            _recordWriter.RecordCheckpoint(_seatedMatch.MatchId, MatchCheckpointConversion.BuildCheckpoint(_stepStartSnapshot, _seatedMatch.RoomCode, checkpointSeats));
         }
 
         private List<MatchRecipientView> BuildReturnedViews()

@@ -31,7 +31,7 @@ namespace Game.Server
             Avatar = AvatarSettings.Read(configuration);
             Email = EmailSettings.Read(configuration);
             EmailSender = Email.CreateSender(Environment.GetEnvironmentVariable(SmtpUserVariable), Environment.GetEnvironmentVariable(SmtpPasswordVariable));
-            StartingFlowerCells = MatchBoardSettings.ReadFromConfiguration(configuration).ToStartingCells();
+            StartingFlowerCells = MatchBoardSettings.ReadFromConfiguration(configuration).BuildStartingCells();
             ServerCertificate = LoadServerCertificate(Environment.GetEnvironmentVariable(ServerCertificatePathVariable), Environment.GetEnvironmentVariable(ServerCertificatePasswordVariable));
         }
 

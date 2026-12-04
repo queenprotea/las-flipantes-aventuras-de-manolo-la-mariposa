@@ -30,7 +30,7 @@ namespace Game.Match
             [TurnActionOutcome.WrongCardTarget] = MatchActionResult.WrongCardTarget,
         };
 
-        internal static MatchActionResult ToActionResult(PlacementOutcome placementOutcome)
+        internal static MatchActionResult TranslatePlacementOutcome(PlacementOutcome placementOutcome)
         {
             MatchActionResult actionResult = placementOutcome switch
             {
@@ -45,7 +45,7 @@ namespace Game.Match
             return actionResult;
         }
 
-        internal static MatchActionResult ToActionResult(TurnActionOutcome turnActionOutcome)
+        internal static MatchActionResult TranslateTurnActionOutcome(TurnActionOutcome turnActionOutcome)
         {
             if (!_actionResultsByTurnOutcome.TryGetValue(turnActionOutcome, out MatchActionResult actionResult))
             {

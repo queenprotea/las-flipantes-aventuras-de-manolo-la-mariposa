@@ -41,13 +41,13 @@ namespace Game.Services
                 throw new FaultException(RankingUnavailableReason);
             }
 
-            List<RankingEntry> entries = rankings.Select(ToContract).ToList();
+            List<RankingEntry> entries = rankings.Select(BuildRankingEntry).ToList();
             var response = new GlobalRankingResponse { Entries = entries };
 
             return response;
         }
 
-        private static RankingEntry ToContract(PlayerRanking ranking)
+        private static RankingEntry BuildRankingEntry(PlayerRanking ranking)
         {
             var entry = new RankingEntry
             {
