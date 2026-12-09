@@ -8,8 +8,8 @@ namespace Torres.Client.UI
     {
         internal const int WindowWidth = 1024;
         internal const int WindowHeight = 660;
-        internal const int PrototypeWidth = 1366;
-        internal const int PrototypeHeight = 768;
+        internal const int MenuDesignWidth = 1366;
+        internal const int MenuDesignHeight = 768;
 
         internal const int BorderSize = 1;
 
@@ -38,6 +38,6 @@ namespace Torres.Client.UI
 
         internal static Point MatchDesignSize { get; } = new Point(WindowWidth, WindowHeight);
 
-        internal static Point MenuDesignSize { get; } = new Point(PrototypeWidth, PrototypeHeight);
+        internal static Point MenuDesignSize { get; } = new Point(MenuDesignWidth, MenuDesignHeight);
     }
 }

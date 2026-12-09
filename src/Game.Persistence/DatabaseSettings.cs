@@ -20,7 +20,7 @@ namespace Game.Persistence
             _commandTimeoutSeconds = commandTimeoutSeconds;
         }
 
-        public static DatabaseSettings FromConnectionString(string? connectionString, int commandTimeoutSeconds)
+        public static DatabaseSettings Create(string? connectionString, int commandTimeoutSeconds)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
             {
