@@ -119,7 +119,7 @@
     <value>The game settings file is missing or badly written.</value>
   </data>
   <data name="Startup.UntrustedServer" xml:space="preserve">
-    <value>This is not the expected server: its certificate does not match the one this game has.</value>
+    <value>The server could not be verified. Make sure you have the latest version of the game.</value>
   </data>
   <data name="MainMenu.RoomsButton" xml:space="preserve">
     <value>Rooms</value>

@@ -17,6 +17,7 @@ namespace Game.Services.Tests
         private const int ThreeMisses = 3;
 
         private static readonly TimeSpan _noticeWaitLimit = TimeSpan.FromSeconds(5);
+        private static readonly int[] _anaIdOnly = new int[] { SamplePlayers.AnaId };
 
         private readonly RecordingCallerChannel _callerChannel = new RecordingCallerChannel();
         private readonly List<int> _lostOwnerIds = new List<int>();
@@ -95,7 +96,7 @@ namespace Game.Services.Tests
 
             _sessionRegistry.DeclareLost(session);
 
-            Assert.Equal(new int[] { SamplePlayers.AnaId }, _lostOwnerIds);
+            Assert.Equal(_anaIdOnly, _lostOwnerIds);
         }
 
         [Fact]
@@ -150,7 +151,7 @@ namespace Game.Services.Tests
 
             _sessionRegistry.DropSilentSessions(ThreeMisses);
 
-            Assert.Equal(new int[] { SamplePlayers.AnaId }, _lostOwnerIds);
+            Assert.Equal(_anaIdOnly, _lostOwnerIds);
         }
 
         [Fact]

@@ -119,7 +119,7 @@
     <value>Falta el archivo de configuración del juego o está mal escrito.</value>
   </data>
   <data name="Startup.UntrustedServer" xml:space="preserve">
-    <value>El servidor no es el esperado: su certificado no coincide con el que tiene este juego.</value>
+    <value>No se pudo verificar el servidor. Asegúrate de tener la versión más reciente del juego.</value>
   </data>
   <data name="MainMenu.RoomsButton" xml:space="preserve">
     <value>Salas</value>

@@ -18,6 +18,7 @@ namespace Torres.Client.Connection
         private const string ClosedConnectionMessage = "The game session is not open.";
         private const string NoSessionTokenMessage = "There is no session to reopen.";
         private const int NoFailedCall = -1;
+        private const int NoKeepAlivePeriodSeconds = 0;
 
         private readonly GameSessionNoticeQueue _noticeQueue = new GameSessionNoticeQueue();
         private readonly DuplexChannelFactory<IGameSessionService> _channelFactory;
@@ -497,7 +498,7 @@ namespace Torres.Client.Connection
         private TimeSpan ReadKeepAlivePeriod()
         {
             Task<OpenSessionResult>? opening = _pendingOpening;
-            int keepAlivePeriodSeconds = (opening is { IsCompletedSuccessfully: true }) ? opening.Result.KeepAlivePeriodSeconds : 0;
+            int keepAlivePeriodSeconds = (opening is { IsCompletedSuccessfully: true }) ? opening.Result.KeepAlivePeriodSeconds : NoKeepAlivePeriodSeconds;
             TimeSpan keepAlivePeriod = TimeSpan.FromSeconds(keepAlivePeriodSeconds);
 
             return keepAlivePeriod;

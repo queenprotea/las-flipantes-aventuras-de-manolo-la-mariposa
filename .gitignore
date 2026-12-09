@@ -22,6 +22,9 @@ Thumbs.db
 # Certificado privado del servidor
 certificados/
 
+# Registro del servidor en archivo de texto
+src/Game.Server/logs/
+
 # Direccion local del servidor en cada equipo
 appsettings.Local.json
 
