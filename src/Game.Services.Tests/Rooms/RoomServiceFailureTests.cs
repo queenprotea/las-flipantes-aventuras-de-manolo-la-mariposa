@@ -19,7 +19,7 @@ namespace Game.Services.Tests
 
         public RoomServiceFailureTests()
         {
-            _roomService = new RoomService(new RoomRegistry(), _callerSessions.Registry, new RecordingRoomRecordRepository(), new FailingSanctionRepository(), new RecordingPlayerRepository(), _fakeTimeProvider);
+            _roomService = new RoomService(new RoomRegistry(), _callerSessions.Registry, new RecordingRoomRecordRepository(), new FailingSanctionRepository(), new RecordingPlayerRepository(), new RecordingRoomInvitationRepository(), _fakeTimeProvider);
             _callerSessions.Open(SamplePlayers.CaroGuest);
             _callerSessions.Open(SamplePlayers.Ana);
         }

@@ -18,8 +18,11 @@ GRANT SELECT, INSERT, UPDATE ON
     torres.match_participant
 TO torres_app;
 
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+    torres.room_invitation
+TO torres_app;
+
 GRANT SELECT, INSERT, DELETE ON
-    torres.room_invitation,
     torres.password_recovery
 TO torres_app;
 

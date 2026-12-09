@@ -35,6 +35,7 @@ namespace Game.Services
         private const string RoomRestoredMessage = "Room {0} was opened again with code {1} for a match left in progress by the previous run.";
         private const string RoomNotRestoredMessage = "The room with code {0} of a match left in progress could not be opened again; that match has no chat.";
         private const string AvatarLoadFailedMessage = "The avatar of player {0} could not be read after joining room {1}; the room shows the default avatar.";
+        private const string InvitationKeptMessage = "The invitation of player {0} to room {1} could not be deleted after they joined it; it stays pending until the room closes.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(RoomService));
 
@@ -46,15 +47,17 @@ namespace Game.Services
         private readonly IRoomRecordRepository _roomRecordRepository;
         private readonly ISanctionRepository _sanctionRepository;
         private readonly IPlayerRepository _playerRepository;
+        private readonly IRoomInvitationRepository _roomInvitationRepository;
         private readonly TimeProvider _timeProvider;
 
-        public RoomService(RoomRegistry roomRegistry, SessionRegistry sessionRegistry, IRoomRecordRepository roomRecordRepository, ISanctionRepository sanctionRepository, IPlayerRepository playerRepository, TimeProvider timeProvider)
+        public RoomService(RoomRegistry roomRegistry, SessionRegistry sessionRegistry, IRoomRecordRepository roomRecordRepository, ISanctionRepository sanctionRepository, IPlayerRepository playerRepository, IRoomInvitationRepository roomInvitationRepository, TimeProvider timeProvider)
         {
             _roomRegistry = roomRegistry;
             _sessionRegistry = sessionRegistry;
             _roomRecordRepository = roomRecordRepository;
             _sanctionRepository = sanctionRepository;
             _playerRepository = playerRepository;
+            _roomInvitationRepository = roomInvitationRepository;
             _timeProvider = timeProvider;
             _sessionRegistry.SessionLost += SessionRegistryOnSessionLost;
         }
@@ -273,6 +276,11 @@ namespace Game.Services
                 joining = new JoinRoomResult { Status = JoinRoomStatus.DatabaseUnavailable };
             }
 
+            if ((joining.Status == JoinRoomStatus.Joined) && !owner.IsGuest)
+            {
+                await ForgetInvitationAsync(owner.OwnerId, roomId);
+            }
+
             return joining;
         }
 
@@ -485,6 +493,19 @@ namespace Game.Services
             }
 
             return joining;
+        }
+
+        private async Task ForgetInvitationAsync(int memberId, int roomId)
+        {
+            try
+            {
+                await _roomInvitationRepository.DeleteAsync(roomId, memberId);
+            }
+            catch (NpgsqlException exception)
+            {
+                string failureMessage = string.Format(CultureInfo.InvariantCulture, InvitationKeptMessage, memberId, roomId);
+                _log.Warn(failureMessage, exception);
+            }
         }
 
         private void StartAvatarLoad(LiveRoom room, SessionOwner owner)

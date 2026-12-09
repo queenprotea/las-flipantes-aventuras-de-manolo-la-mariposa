@@ -144,7 +144,7 @@ namespace Game.Services.Tests
 
         private RoomService CreateRoomService(IRoomRecordRepository roomRecordRepository)
         {
-            var roomService = new RoomService(_roomRegistry, _callerSessions.Registry, roomRecordRepository, new RecordingSanctionRepository(), new RecordingPlayerRepository(), _fakeTimeProvider);
+            var roomService = new RoomService(_roomRegistry, _callerSessions.Registry, roomRecordRepository, new RecordingSanctionRepository(), new RecordingPlayerRepository(), new RecordingRoomInvitationRepository(), _fakeTimeProvider);
 
             return roomService;
         }

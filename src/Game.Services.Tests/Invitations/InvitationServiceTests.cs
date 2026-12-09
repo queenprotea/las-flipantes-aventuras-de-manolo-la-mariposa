@@ -15,6 +15,7 @@ namespace Game.Services.Tests
         private const int NoRoomId = 0;
 
         private static readonly TimeSpan _noticeWaitLimit = TimeSpan.FromSeconds(5);
+        private static readonly TimeSpan _emailPacingInterval = TimeSpan.FromMinutes(1);
 
         private readonly FakeTimeProvider _fakeTimeProvider = new FakeTimeProvider();
         private readonly CallerSessions _callerSessions = new CallerSessions();
@@ -27,7 +28,7 @@ namespace Game.Services.Tests
         {
             var roomRegistry = new RoomRegistry();
             var playerRepository = new RecordingPlayerRepository();
-            _roomService = new RoomService(roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), new RecordingSanctionRepository(), playerRepository, _fakeTimeProvider);
+            _roomService = new RoomService(roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), new RecordingSanctionRepository(), playerRepository, _invitationRepository, _fakeTimeProvider);
             _invitationService = new InvitationService(_callerSessions.Registry, roomRegistry, _roomService, _invitationRepository, playerRepository, _emailSender, _fakeTimeProvider);
             _callerSessions.Open(SamplePlayers.Beto);
             _callerSessions.Open(SamplePlayers.Dani);
@@ -118,6 +119,21 @@ namespace Game.Services.Tests
             SendInvitationResult sendResult = await _invitationService.SendInvitationByEmailAsync(SamplePlayers.BetoId);
 
             Assert.Equal(SendInvitationResult.EmailNotSent, sendResult);
+        }
+
+        [Fact]
+        public async Task Test_SendInvitationByEmailAsync_ToAnInviteeWhoJoinedAndLeft_ReturnsSent()
+        {
+            int roomId = await CreateRoomAsAnaAsync();
+            await _invitationService.SendInvitationByEmailAsync(SamplePlayers.BetoId);
+            await JoinAsAsync(SamplePlayers.Beto, roomId);
+            await _roomService.LeaveRoomAsync();
+            _callerSessions.ActAs(SamplePlayers.Ana);
+            _fakeTimeProvider.Advance(_emailPacingInterval);
+
+            SendInvitationResult sendResult = await _invitationService.SendInvitationByEmailAsync(SamplePlayers.BetoId);
+
+            Assert.Equal(SendInvitationResult.Sent, sendResult);
         }
 
         [Fact]

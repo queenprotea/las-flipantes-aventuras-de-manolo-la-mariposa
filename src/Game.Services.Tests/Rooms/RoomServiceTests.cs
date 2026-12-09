@@ -21,6 +21,7 @@ namespace Game.Services.Tests
         private const int OneRefusedCode = 1;
         private const int TwoCodeDraws = 2;
         private const string NotInRoomMessage = "The caller is not in any room.";
+        private const string EmailChannel = "email";
 
         private static readonly TimeSpan _temporaryBanLength = TimeSpan.FromDays(1);
         private static readonly TimeSpan _noticeWaitLimit = TimeSpan.FromSeconds(5);
@@ -30,11 +31,12 @@ namespace Game.Services.Tests
         private readonly RoomRegistry _roomRegistry = new RoomRegistry();
         private readonly RecordingRoomRecordRepository _roomRecordRepository = new RecordingRoomRecordRepository();
         private readonly RecordingSanctionRepository _sanctionRepository = new RecordingSanctionRepository();
+        private readonly RecordingRoomInvitationRepository _invitationRepository = new RecordingRoomInvitationRepository();
         private readonly RoomService _roomService;
 
         public RoomServiceTests()
         {
-            _roomService = new RoomService(_roomRegistry, _callerSessions.Registry, _roomRecordRepository, _sanctionRepository, new RecordingPlayerRepository(), _fakeTimeProvider);
+            _roomService = new RoomService(_roomRegistry, _callerSessions.Registry, _roomRecordRepository, _sanctionRepository, new RecordingPlayerRepository(), _invitationRepository, _fakeTimeProvider);
             _callerSessions.Open(SamplePlayers.Beto);
             _callerSessions.Open(SamplePlayers.Dani);
             _callerSessions.Open(SamplePlayers.Eva);
@@ -97,6 +99,18 @@ namespace Game.Services.Tests
             JoinRoomResult joining = await _roomService.JoinRoomAsync(roomId);
 
             Assert.Equal(JoinRoomStatus.Joined, joining.Status);
+        }
+
+        [Fact]
+        public async Task Test_JoinRoomAsync_WithAPendingInvitation_DeletesTheInvitation()
+        {
+            int roomId = await CreateRoomAsAsync(SamplePlayers.Ana);
+            _invitationRepository.Invitations.Add(CreateInvitationOfBeto(roomId));
+            _callerSessions.ActAs(SamplePlayers.Beto);
+
+            await _roomService.JoinRoomAsync(roomId);
+
+            Assert.Empty(_invitationRepository.Invitations);
         }
 
         [Fact]
@@ -328,6 +342,19 @@ namespace Game.Services.Tests
             KickMemberResult kickResult = _roomService.KickMember(SecondMemberId);
 
             Assert.Equal(KickMemberResult.NotHost, kickResult);
+        }
+
+        private static RoomInvitationRecord CreateInvitationOfBeto(int roomId)
+        {
+            var invitation = new RoomInvitationRecord
+            {
+                RoomId = roomId,
+                InviterPlayerId = SamplePlayers.AnaId,
+                InvitedPlayerId = SamplePlayers.BetoId,
+                Channel = EmailChannel,
+            };
+
+            return invitation;
         }
 
         private async Task<int> CreateRoomAsAsync(SessionOwner host)

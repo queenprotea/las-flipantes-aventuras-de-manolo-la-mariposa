@@ -23,7 +23,7 @@ namespace Game.Services.Tests
         {
             var roomRegistry = new RoomRegistry();
             var playerRepository = new RecordingPlayerRepository();
-            _roomService = new RoomService(roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), new RecordingSanctionRepository(), playerRepository, _fakeTimeProvider);
+            _roomService = new RoomService(roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), new RecordingSanctionRepository(), playerRepository, new RecordingRoomInvitationRepository(), _fakeTimeProvider);
             _invitationService = new InvitationService(_callerSessions.Registry, roomRegistry, _roomService, new FailingRoomInvitationRepository(), playerRepository, new RecordingEmailSender(), _fakeTimeProvider);
             _callerSessions.Open(SamplePlayers.Beto);
             _callerSessions.Open(SamplePlayers.Ana);

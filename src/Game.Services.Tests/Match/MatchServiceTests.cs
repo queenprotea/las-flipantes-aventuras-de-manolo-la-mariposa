@@ -27,7 +27,7 @@ namespace Game.Services.Tests
         public MatchServiceTests()
         {
             var roomRegistry = new RoomRegistry();
-            _roomService = new RoomService(roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), _sanctionRepository, new RecordingPlayerRepository(), _fakeTimeProvider);
+            _roomService = new RoomService(roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), _sanctionRepository, new RecordingPlayerRepository(), new RecordingRoomInvitationRepository(), _fakeTimeProvider);
             var participantRepository = new RecordingMatchParticipantRepository();
             _matchService = new MatchService(
                 roomRegistry,

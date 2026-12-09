@@ -21,7 +21,7 @@ namespace Game.Services.Tests
 
         internal static RoomService CreateRoomService(CallerSessions callerSessions, RoomRegistry roomRegistry, FakeTimeProvider fakeTimeProvider)
         {
-            var roomService = new RoomService(roomRegistry, callerSessions.Registry, new RecordingRoomRecordRepository(), new RecordingSanctionRepository(), new RecordingPlayerRepository(), fakeTimeProvider);
+            var roomService = new RoomService(roomRegistry, callerSessions.Registry, new RecordingRoomRecordRepository(), new RecordingSanctionRepository(), new RecordingPlayerRepository(), new RecordingRoomInvitationRepository(), fakeTimeProvider);
 
             return roomService;
         }

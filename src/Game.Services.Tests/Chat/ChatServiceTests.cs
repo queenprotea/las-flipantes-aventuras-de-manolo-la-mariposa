@@ -37,7 +37,7 @@ namespace Game.Services.Tests
 
         public ChatServiceTests()
         {
-            _roomService = new RoomService(_roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), _sanctionRepository, new RecordingPlayerRepository(), _fakeTimeProvider);
+            _roomService = new RoomService(_roomRegistry, _callerSessions.Registry, new RecordingRoomRecordRepository(), _sanctionRepository, new RecordingPlayerRepository(), new RecordingRoomInvitationRepository(), _fakeTimeProvider);
             var reportRecorder = new ReportRecorder(_reportRepository, _sanctionRepository, _fakeTimeProvider);
             reportRecorder.Start(new SanctionPolicy(ThresholdOccasions, _temporaryBanDurations));
             _chatService = new ChatService(_roomRegistry, _callerSessions.Registry, reportRecorder, _fakeTimeProvider);

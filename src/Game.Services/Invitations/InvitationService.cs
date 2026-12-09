@@ -28,7 +28,6 @@ namespace Game.Services
         private const string InvitationWriteFailedMessage = "The database could not be written while player {0} invited player {1} to room {2}.";
         private const string AnswerFailedMessage = "The database could not be used while player {0} answered the invitation to room {1}.";
         private const string NoticeFailedMessage = "The sender of the invitation of player {0} to room {1} could not be read; the invitation waits in the inbox without a live notice.";
-        private const string AnsweredInvitationKeptMessage = "The invitation of player {0} to room {1} could not be deleted after it was accepted; it stays pending until the room closes.";
         private const string InvalidInviteeMessage = "Player {0} tried to invite player {1}, who cannot be invited.";
         private const string InvitationSentMessage = "Player {0} invited player {1} to room {2}.";
         private const string InvitationAcceptedMessage = "Player {0} accepted the invitation to room {1}.";
@@ -393,23 +392,9 @@ namespace Game.Services
             if (joining.Status == JoinRoomStatus.Joined)
             {
                 _log.InfoFormat(CultureInfo.InvariantCulture, InvitationAcceptedMessage, invitee.OwnerId, roomId);
-                await ForgetAcceptedInvitationAsync(invitee.OwnerId, roomId);
             }
 
             return answer;
-        }
-
-        private async Task ForgetAcceptedInvitationAsync(int inviteeId, int roomId)
-        {
-            try
-            {
-                await _roomInvitationRepository.DeleteAsync(roomId, inviteeId);
-            }
-            catch (NpgsqlException exception)
-            {
-                string failureMessage = string.Format(CultureInfo.InvariantCulture, AnsweredInvitationKeptMessage, inviteeId, roomId);
-                _log.Warn(failureMessage, exception);
-            }
         }
 
         private async Task<RespondInvitationResult> RejectAsync(int inviteeId, int roomId)
