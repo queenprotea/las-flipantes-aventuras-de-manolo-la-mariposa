@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 namespace Game.Contracts
 {
     /// <summary>
-    /// Opens and closes the player's game session on the duplex connection.
+    /// Opens, keeps alive and closes the player's game session on the duplex connection.
     /// </summary>
     [ServiceContract(CallbackContract = typeof(ISessionNoticeReceiver))]
     public interface ISessionService
@@ -16,6 +16,12 @@ namespace Game.Contracts
         /// <returns>The player's identity, the room they were in and their seat in a match, or why the token was rejected.</returns>
         [OperationContract(Name = "OpenSession", IsInitiating = true)]
         OpenSessionResult OpenSession(string sessionToken);
+
+        /// <summary>
+        /// Tells the server that the player is still connected; it carries no data. A session that stops sending it for several periods in a row is declared lost.
+        /// </summary>
+        [OperationContract(Name = "KeepAlive", IsInitiating = false)]
+        void KeepAlive();
 
         /// <summary>
         /// Closes the game session; the player leaves the room they were in.

@@ -37,6 +37,11 @@ namespace Game.Services
             return opening;
         }
 
+        public void KeepAlive()
+        {
+            _sessionService.KeepAlive();
+        }
+
         public Task<CloseSessionResult> CloseSessionAsync()
         {
             Task<CloseSessionResult> closing = _sessionService.CloseSessionAsync();

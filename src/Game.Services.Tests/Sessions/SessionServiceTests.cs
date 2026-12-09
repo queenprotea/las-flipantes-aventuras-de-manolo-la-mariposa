@@ -29,7 +29,7 @@ namespace Game.Services.Tests
             MatchService matchService = SampleServices.CreateMatchService(_callerSessions, new RoomSetup(roomRegistry, roomService), _fakeTimeProvider);
             AvatarUploadRegistry avatarUploadRegistry = SampleServices.CreateAvatarUploadRegistry(_callerSessions, _fakeTimeProvider);
             _tokenIssuer = new SessionTokenIssuer(SampleServices.SigningKey, _fakeTimeProvider);
-            _sessionService = new SessionService(_callerSessions.Registry, _tokenIssuer, roomService, matchService, avatarUploadRegistry);
+            _sessionService = new SessionService(_callerSessions.Registry, _tokenIssuer, roomService, matchService, avatarUploadRegistry, SampleServices.KeepAliveTiming);
             _callerSessions.ActAs(SamplePlayers.Ana);
         }
 
@@ -120,6 +120,24 @@ namespace Game.Services.Tests
             OpenSessionResult opening = _sessionService.OpenSession(matchToken);
 
             Assert.Equal(OpenSessionStatus.SessionTokenExpired, opening.Status);
+        }
+
+        [Fact]
+        public void Test_OpenSession_WithAValidPlayerToken_ReturnsTheKeepAlivePeriod()
+        {
+            string sessionToken = _tokenIssuer.Issue(SamplePlayers.AnaId, SamplePlayers.AnaUsername);
+
+            OpenSessionResult opening = _sessionService.OpenSession(sessionToken);
+
+            Assert.Equal(SampleServices.KeepAlivePeriodSeconds, opening.KeepAlivePeriodSeconds);
+        }
+
+        [Fact]
+        public void Test_KeepAlive_WithoutSession_DoesNotFail()
+        {
+            Exception? keepAliveFailure = Record.Exception(_sessionService.KeepAlive);
+
+            Assert.Null(keepAliveFailure);
         }
 
         [Fact]

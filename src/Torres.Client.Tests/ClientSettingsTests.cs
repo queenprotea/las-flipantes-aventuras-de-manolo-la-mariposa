@@ -27,7 +27,6 @@ namespace Torres.Client.Tests
             ReconnectionRetrySeconds = FiveSeconds,
             ReceiveTimeoutMinutes = TwoHours,
             SendTimeoutSeconds = FiveSeconds,
-            StepSilenceMarginSeconds = FiveSeconds,
         };
 
         [Fact]
@@ -100,14 +99,6 @@ namespace Torres.Client.Tests
             TimeSpan sendTimeout = _settings.SendTimeout;
 
             Assert.Equal(_fiveSeconds, sendTimeout);
-        }
-
-        [Fact]
-        public void Test_StepSilenceMargin_InSeconds_ConvertsToATimeSpan()
-        {
-            TimeSpan silenceMargin = _settings.StepSilenceMargin;
-
-            Assert.Equal(_fiveSeconds, silenceMargin);
         }
     }
 }

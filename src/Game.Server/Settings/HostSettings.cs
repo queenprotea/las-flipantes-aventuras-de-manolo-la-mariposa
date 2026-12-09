@@ -27,6 +27,7 @@ namespace Game.Server
             SessionSigningKey = SessionSettings.DecodeSigningKey(Environment.GetEnvironmentVariable(SigningKeyVariable));
             Server = ServerSettings.Read(configuration);
             Session = SessionSettings.Read(configuration);
+            KeepAlive = KeepAliveSettings.Read(configuration);
             History = HistorySettings.Read(configuration);
             Avatar = AvatarSettings.Read(configuration);
             Email = EmailSettings.Read(configuration);
@@ -42,6 +43,8 @@ namespace Game.Server
         public ServerSettings Server { get; }
 
         public SessionSettings Session { get; }
+
+        public KeepAliveSettings KeepAlive { get; }
 
         public HistorySettings History { get; }
 

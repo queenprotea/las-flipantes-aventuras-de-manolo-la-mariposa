@@ -8,16 +8,21 @@ namespace Game.Services.Tests
     internal static class SampleServices
     {
         internal const string AvatarFolderName = "torres-avatares-de-prueba";
+        internal const int KeepAlivePeriodSeconds = 5;
 
         private const int MessageMaxLength = 20;
         private const int MessagesKeptPerRoom = 50;
         private const int ThresholdOccasions = 5;
         private const int MatchesPerPage = 10;
+        private const int KeepAliveMissesToDrop = 3;
 
         private static readonly TimeSpan[] _temporaryBanDurations = new TimeSpan[] { TimeSpan.FromDays(1) };
         private static readonly TimeSpan _uploadIdleLimit = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan _keepAlivePeriod = TimeSpan.FromSeconds(KeepAlivePeriodSeconds);
 
         internal static byte[] SigningKey { get; } = new byte[SessionTokenIssuer.ShortestSigningKeyBytes];
+
+        internal static KeepAliveTiming KeepAliveTiming { get; } = new KeepAliveTiming(_keepAlivePeriod, KeepAliveMissesToDrop);
 
         internal static RoomService CreateRoomService(CallerSessions callerSessions, RoomRegistry roomRegistry, FakeTimeProvider fakeTimeProvider)
         {
@@ -63,7 +68,7 @@ namespace Game.Services.Tests
             RoomService roomService = CreateRoomService(callerSessions, roomRegistry, fakeTimeProvider);
             MatchService matchService = CreateMatchService(callerSessions, new RoomSetup(roomRegistry, roomService), fakeTimeProvider);
             AvatarUploadRegistry avatarUploadRegistry = CreateAvatarUploadRegistry(callerSessions, fakeTimeProvider);
-            var sessionService = new SessionService(callerSessions.Registry, new SessionTokenIssuer(SigningKey, fakeTimeProvider), roomService, matchService, avatarUploadRegistry);
+            var sessionService = new SessionService(callerSessions.Registry, new SessionTokenIssuer(SigningKey, fakeTimeProvider), roomService, matchService, avatarUploadRegistry, KeepAliveTiming);
             var friendsService = new FriendsService(callerSessions.Registry, playerRepository, new RecordingFriendshipRepository());
             var invitationService = new InvitationService(callerSessions.Registry, roomRegistry, roomService, new RecordingRoomInvitationRepository(), playerRepository, new RecordingEmailSender(), fakeTimeProvider);
             var reportRecorder = new ReportRecorder(new RecordingReportRepository(), sanctionRepository, fakeTimeProvider);

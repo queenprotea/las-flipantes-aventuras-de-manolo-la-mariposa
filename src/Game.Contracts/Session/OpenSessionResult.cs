@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 namespace Game.Contracts
 {
     /// <summary>
-    /// Carries the outcome of opening a game session and, when it succeeds, the player's identity, room and seat in a match.
+    /// Carries the outcome of opening a game session and, when it succeeds, the player's identity, room, seat in a match and how often the client must keep the session alive.
     /// </summary>
     [DataContract]
     public sealed class OpenSessionResult
@@ -19,5 +19,8 @@ namespace Game.Contracts
 
         [DataMember]
         public MatchSeating? CurrentMatch { get; set; }
+
+        [DataMember]
+        public int KeepAlivePeriodSeconds { get; set; }
     }
 }

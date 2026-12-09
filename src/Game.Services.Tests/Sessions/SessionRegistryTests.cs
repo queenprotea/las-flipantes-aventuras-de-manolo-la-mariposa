@@ -14,6 +14,7 @@ namespace Game.Services.Tests
         private const string SecondSessionId = "session-b";
         private const string NewUsername = "ana_flores";
         private const string Greeting = "Hola";
+        private const int ThreeMisses = 3;
 
         private static readonly TimeSpan _noticeWaitLimit = TimeSpan.FromSeconds(5);
 
@@ -138,6 +139,42 @@ namespace Game.Services.Tests
 
             ChatMessage receivedMessage = await _callerChannel.FindReceiver(FirstSessionId).FirstChatMessage.WaitAsync(_noticeWaitLimit);
             Assert.Same(message, receivedMessage);
+        }
+
+        [Fact]
+        public void Test_DropSilentSessions_ReachingTheMisses_ReportsTheLoss()
+        {
+            _sessionRegistry.Open(SamplePlayers.Ana);
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+
+            Assert.Equal(new int[] { SamplePlayers.AnaId }, _lostOwnerIds);
+        }
+
+        [Fact]
+        public void Test_DropSilentSessions_BelowTheMisses_KeepsTheSession()
+        {
+            _sessionRegistry.Open(SamplePlayers.Ana);
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+
+            Assert.Empty(_lostOwnerIds);
+        }
+
+        [Fact]
+        public void Test_DropSilentSessions_AfterAKeepAlive_StartsCountingAgain()
+        {
+            PlayerSession session = _sessionRegistry.Open(SamplePlayers.Ana);
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+            session.MarkAlive();
+
+            _sessionRegistry.DropSilentSessions(ThreeMisses);
+
+            Assert.Empty(_lostOwnerIds);
         }
 
         [Fact]

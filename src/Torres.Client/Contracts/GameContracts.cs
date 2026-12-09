@@ -24,6 +24,8 @@ namespace Game.Contracts
         
         private Game.Contracts.SessionIdentity IdentityField;
         
+        private int KeepAlivePeriodSecondsField;
+        
         private Game.Contracts.OpenSessionStatus StatusField;
         
         [System.Runtime.Serialization.DataMemberAttribute()]
@@ -62,6 +64,19 @@ namespace Game.Contracts
             set
             {
                 this.IdentityField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int KeepAlivePeriodSeconds
+        {
+            get
+            {
+                return this.KeepAlivePeriodSecondsField;
+            }
+            set
+            {
+                this.KeepAlivePeriodSecondsField = value;
             }
         }
         
@@ -4078,6 +4093,12 @@ namespace Game.Contracts
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISessionService/OpenSession", ReplyAction="http://tempuri.org/ISessionService/OpenSessionResponse")]
         System.Threading.Tasks.Task<Game.Contracts.OpenSessionResult> OpenSessionAsync(string sessionToken);
         
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISessionService/KeepAlive", ReplyAction="http://tempuri.org/ISessionService/KeepAliveResponse")]
+        void KeepAlive();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISessionService/KeepAlive", ReplyAction="http://tempuri.org/ISessionService/KeepAliveResponse")]
+        System.Threading.Tasks.Task KeepAliveAsync();
+        
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISessionService/CloseSession", ReplyAction="http://tempuri.org/ISessionService/CloseSessionResponse")]
         Game.Contracts.CloseSessionResult CloseSession();
         
@@ -4394,6 +4415,16 @@ namespace Game.Contracts
         public System.Threading.Tasks.Task<Game.Contracts.OpenSessionResult> OpenSessionAsync(string sessionToken)
         {
             return base.Channel.OpenSessionAsync(sessionToken);
+        }
+        
+        public void KeepAlive()
+        {
+            base.Channel.KeepAlive();
+        }
+        
+        public System.Threading.Tasks.Task KeepAliveAsync()
+        {
+            return base.Channel.KeepAliveAsync();
         }
         
         public Game.Contracts.CloseSessionResult CloseSession()

@@ -22,7 +22,6 @@ namespace Torres.Client.Connection
         private readonly GameSessionNoticeQueue _noticeQueue = new GameSessionNoticeQueue();
         private readonly DuplexChannelFactory<IGameSessionService> _channelFactory;
         private readonly TimeSpan _sessionCloseTimeout;
-        private readonly TimeSpan _stepSilenceMargin;
 
         private IGameSessionService? _sessionChannel;
         private IGameSessionService? _closingChannel;
@@ -31,9 +30,10 @@ namespace Torres.Client.Connection
         private string? _sessionToken;
         private string? _matchReconnectionToken;
         private Task? _pendingUploadCancellation;
-        private Task<RoomLookupResponse>? _pendingSilenceCheck;
-        private MatchChange? _lastMatchChange;
-        private bool _hasCheckedStepSilence;
+        private Task<OpenSessionResult>? _pendingOpening;
+        private Task? _pendingKeepAlive;
+        private TimeSpan _keepAlivePeriod;
+        private TimeSpan _sinceLastKeepAlive;
         private int _channelGeneration;
         private int _failedCallGeneration = NoFailedCall;
 
@@ -45,7 +45,6 @@ namespace Torres.Client.Connection
                 clientSettings.CreateEndpointAddress(clientSettings.ServicePaths.GameSession));
             clientSettings.TrustServerCertificate(_channelFactory);
             _sessionCloseTimeout = clientSettings.SessionCloseTimeout;
-            _stepSilenceMargin = clientSettings.StepSilenceMargin;
             ReconnectionRetryInterval = clientSettings.ReconnectionRetryInterval;
         }
 
@@ -74,6 +73,8 @@ namespace Torres.Client.Connection
 
         public void MarkSessionOpen()
         {
+            _keepAlivePeriod = ReadKeepAlivePeriod();
+            _sinceLastKeepAlive = TimeSpan.Zero;
             IsSessionOpen = true;
             WasConnectionLost = false;
         }
@@ -87,7 +88,7 @@ namespace Torres.Client.Connection
             }
 
             FollowUploadCancellation();
-            FollowStepSilence(_sessionChannel);
+            FollowKeepAlive(_sessionChannel, gameTime.ElapsedGameTime);
             bool hasCallFailed = Volatile.Read(ref _failedCallGeneration) == _channelGeneration;
             bool isChannelDown = _sessionChannel is ICommunicationObject { State: CommunicationState.Faulted or CommunicationState.Closed };
             if (hasCallFailed || isChannelDown)
@@ -450,8 +451,8 @@ namespace Torres.Client.Connection
             _sessionChannel = null;
             _channelGeneration++;
             _pendingUploadCancellation = null;
-            _pendingSilenceCheck = null;
-            _lastMatchChange = null;
+            _pendingOpening = null;
+            _pendingKeepAlive = null;
             IsSessionOpen = false;
             WasConnectionLost = false;
             _noticeQueue.Clear();
@@ -488,14 +489,36 @@ namespace Torres.Client.Connection
             IGameSessionService openingChannel = _channelFactory.CreateChannel();
             _sessionChannel = openingChannel;
             Task<OpenSessionResult> sessionOpening = new BackgroundCall<string, OpenSessionResult>(openingChannel.OpenSession, openingToken).StartAsync();
+            _pendingOpening = sessionOpening;
 
             return sessionOpening;
         }
 
+        private TimeSpan ReadKeepAlivePeriod()
+        {
+            Task<OpenSessionResult>? opening = _pendingOpening;
+            int keepAlivePeriodSeconds = (opening is { IsCompletedSuccessfully: true }) ? opening.Result.KeepAlivePeriodSeconds : 0;
+            TimeSpan keepAlivePeriod = TimeSpan.FromSeconds(keepAlivePeriodSeconds);
+
+            return keepAlivePeriod;
+        }
+
+        private void FollowKeepAlive(IGameSessionService sessionChannel, TimeSpan elapsedTime)
+        {
+            _sinceLastKeepAlive += elapsedTime;
+            bool isPreviousKeepAliveDone = (_pendingKeepAlive is null) || _pendingKeepAlive.IsCompleted;
+            bool isKeepAliveDue = (_keepAlivePeriod > TimeSpan.Zero) && (_sinceLastKeepAlive >= _keepAlivePeriod) && isPreviousKeepAliveDone;
+            if (isKeepAliveDue)
+            {
+                _sinceLastKeepAlive = TimeSpan.Zero;
+                Task keepAlive = Task.Run(sessionChannel.KeepAlive);
+                WatchForFailure(keepAlive);
+                _pendingKeepAlive = keepAlive;
+            }
+        }
+
         private void FollowMatchChange(MatchChange matchChange)
         {
-            _lastMatchChange = matchChange;
-            _hasCheckedStepSilence = false;
             if (matchChange.MatchView.Phase == MatchPhase.Finished)
             {
                 _matchReconnectionToken = null;
@@ -506,51 +529,16 @@ namespace Torres.Client.Connection
             }
         }
 
-        private void FollowStepSilence(IGameSessionService sessionChannel)
-        {
-            if ((_pendingSilenceCheck is not null) && _pendingSilenceCheck.IsCompleted)
-            {
-                _pendingSilenceCheck = null;
-            }
-
-            if (IsStepSilent())
-            {
-                _hasCheckedStepSilence = true;
-                _pendingSilenceCheck = ObserveAsync(Task.Run(sessionChannel.GetCurrentRoom));
-            }
-        }
-
-        private bool IsStepSilent()
-        {
-            MatchChange? lastMatchChange = _lastMatchChange;
-            bool isStepSilent = false;
-            if ((_pendingSilenceCheck is null) && !_hasCheckedStepSilence && (lastMatchChange is not null))
-            {
-                isStepSilent = IsStepRunning(lastMatchChange.MatchView) && (DateTime.UtcNow >= FindSilenceLimit(lastMatchChange));
-            }
-
-            return isStepSilent;
-        }
-
-        private DateTime FindSilenceLimit(MatchChange lastMatchChange)
-        {
-            DateTime silenceLimitAt = lastMatchChange.ReceivedAt + lastMatchChange.MatchView.StepTimeLeft.GetValueOrDefault() + _stepSilenceMargin;
-
-            return silenceLimitAt;
-        }
-
-        private static bool IsStepRunning(MatchView matchView)
-        {
-            bool isStepRunning = (matchView.Phase is not (MatchPhase.Finished or MatchPhase.AwaitingPlayers)) && matchView.StepTimeLeft.HasValue;
-
-            return isStepRunning;
-        }
-
         private Task<TReply> ObserveAsync<TReply>(Task<TReply> serverCall)
         {
-            _ = serverCall.ContinueWith(NoteFailedCall, _channelGeneration, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            WatchForFailure(serverCall);
 
             return serverCall;
+        }
+
+        private void WatchForFailure(Task serverCall)
+        {
+            _ = serverCall.ContinueWith(NoteFailedCall, _channelGeneration, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         }
 
         private void NoteFailedCall(Task failedCall, object? callGeneration)

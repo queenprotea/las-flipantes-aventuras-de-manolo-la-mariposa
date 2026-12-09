@@ -14,6 +14,7 @@ namespace Game.Server
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton(Random.Shared);
             services.AddSingleton(new MaintenanceTiming(hostSettings.Session.MaintenancePeriod));
+            services.AddSingleton(new KeepAliveTiming(hostSettings.KeepAlive.Period, hostSettings.KeepAlive.MissesToDrop));
             services.AddSingleton(new SessionTokenIssuer(hostSettings.SessionSigningKey, TimeProvider.System));
             services.AddSingleton(new HistoryPaging(hostSettings.History.MatchesPerPage));
             services.AddSingleton(new StartingBoard(hostSettings.StartingFlowerCells));

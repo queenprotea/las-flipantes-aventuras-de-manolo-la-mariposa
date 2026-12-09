@@ -12,14 +12,16 @@ namespace Game.Services
         private readonly RoomService _roomService;
         private readonly MatchService _matchService;
         private readonly AvatarUploadRegistry _avatarUploadRegistry;
+        private readonly KeepAliveTiming _keepAliveTiming;
 
-        public SessionService(SessionRegistry sessionRegistry, SessionTokenIssuer sessionTokenIssuer, RoomService roomService, MatchService matchService, AvatarUploadRegistry avatarUploadRegistry)
+        public SessionService(SessionRegistry sessionRegistry, SessionTokenIssuer sessionTokenIssuer, RoomService roomService, MatchService matchService, AvatarUploadRegistry avatarUploadRegistry, KeepAliveTiming keepAliveTiming)
         {
             _sessionRegistry = sessionRegistry;
             _sessionTokenIssuer = sessionTokenIssuer;
             _roomService = roomService;
             _matchService = matchService;
             _avatarUploadRegistry = avatarUploadRegistry;
+            _keepAliveTiming = keepAliveTiming;
         }
 
         public OpenSessionResult OpenSession(string sessionToken)
@@ -36,6 +38,12 @@ namespace Game.Services
             };
 
             return opening;
+        }
+
+        public void KeepAlive()
+        {
+            PlayerSession? caller = _sessionRegistry.FindCaller();
+            caller?.MarkAlive();
         }
 
         public async Task<CloseSessionResult> CloseSessionAsync()
@@ -84,6 +92,7 @@ namespace Game.Services
                 },
                 CurrentRoom = _roomService.Reattach(owner.OwnerId),
                 CurrentMatch = _matchService.FindSeating(owner.OwnerId),
+                KeepAlivePeriodSeconds = (int)_keepAliveTiming.Period.TotalSeconds,
             };
 
             return opening;

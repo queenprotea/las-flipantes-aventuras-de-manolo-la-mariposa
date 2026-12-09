@@ -17,6 +17,7 @@ namespace Game.Services
         private const string SessionLostMessage = "Session of player {0} lost.";
         private const string NoCallerSessionMessage = "A session can only be opened from a call that has a session.";
         private const string SeatAbsentMessage = "Session of player {0} declared lost: the seat let its match steps run out.";
+        private const string SessionSilentMessage = "Session of player {0} declared lost: it stopped keeping itself alive.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(SessionRegistry));
 
@@ -136,6 +137,24 @@ namespace Game.Services
             {
                 _log.InfoFormat(CultureInfo.InvariantCulture, SeatAbsentMessage, ownerId);
                 DeclareLost(absentSession);
+            }
+        }
+
+        internal void DropSilentSessions(int missesToDrop)
+        {
+            List<PlayerSession> openSessions;
+            lock (_registryLock)
+            {
+                openSessions = new List<PlayerSession>(_sessionsById.Values);
+            }
+
+            foreach (PlayerSession openSession in openSessions)
+            {
+                if (openSession.CountSilentPeriod() >= missesToDrop)
+                {
+                    _log.InfoFormat(CultureInfo.InvariantCulture, SessionSilentMessage, openSession.Owner.OwnerId);
+                    DeclareLost(openSession);
+                }
             }
         }
 

@@ -19,7 +19,7 @@ namespace Game.Services.Tests
         {
             RoomService roomService = SampleServices.CreateRoomService(_callerSessions, new RoomRegistry(), _fakeTimeProvider);
             AvatarUploadRegistry avatarUploadRegistry = SampleServices.CreateAvatarUploadRegistry(_callerSessions, _fakeTimeProvider);
-            _supervisor = new MaintenanceSupervisor(roomService, avatarUploadRegistry, new MaintenanceTiming(_maintenancePeriod));
+            _supervisor = new MaintenanceSupervisor(roomService, avatarUploadRegistry, new MaintenanceTiming(_maintenancePeriod), _callerSessions.Registry, SampleServices.KeepAliveTiming);
         }
 
         [Fact]

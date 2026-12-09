@@ -44,8 +44,6 @@ namespace Torres.Client
 
         public double SendTimeoutSeconds { get; set; }
 
-        public double StepSilenceMarginSeconds { get; set; }
-
         internal TimeSpan FriendshipListRefreshPeriod => TimeSpan.FromSeconds(FriendshipListRefreshSeconds);
 
         internal TimeSpan InvitationStateRefreshPeriod => TimeSpan.FromSeconds(InvitationStateRefreshSeconds);
@@ -57,8 +55,6 @@ namespace Torres.Client
         internal TimeSpan ReceiveTimeout => TimeSpan.FromMinutes(ReceiveTimeoutMinutes);
 
         internal TimeSpan SendTimeout => TimeSpan.FromSeconds(SendTimeoutSeconds);
-
-        internal TimeSpan StepSilenceMargin => TimeSpan.FromSeconds(StepSilenceMarginSeconds);
 
         internal static Task<ClientSettings?> ReadAsync()
         {
@@ -121,8 +117,7 @@ namespace Torres.Client
 
         private bool HasPositiveConnectionTimes()
         {
-            bool hasPositiveTimeouts = (ReceiveTimeoutMinutes > 0) && (SendTimeoutSeconds > 0);
-            bool hasPositiveConnectionTimes = hasPositiveTimeouts && (ReconnectionRetrySeconds > 0) && (StepSilenceMarginSeconds > 0);
+            bool hasPositiveConnectionTimes = (ReceiveTimeoutMinutes > 0) && (SendTimeoutSeconds > 0) && (ReconnectionRetrySeconds > 0);
 
             return hasPositiveConnectionTimes;
         }

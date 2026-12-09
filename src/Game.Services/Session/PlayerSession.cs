@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 
@@ -24,6 +25,7 @@ namespace Game.Services
         private readonly SessionRegistry _sessionRegistry;
 
         private Task _senderTask = Task.CompletedTask;
+        private int _silentPeriodCount;
 
         internal PlayerSession(SessionOwner owner, string sessionId, IGameSessionNoticeReceiver noticeReceiver, SessionRegistry sessionRegistry)
         {
@@ -57,6 +59,18 @@ namespace Game.Services
         internal void ApplyUsername(string username)
         {
             Owner = Owner.WithUsername(username);
+        }
+
+        internal void MarkAlive()
+        {
+            Interlocked.Exchange(ref _silentPeriodCount, 0);
+        }
+
+        internal int CountSilentPeriod()
+        {
+            int silentPeriodCount = Interlocked.Increment(ref _silentPeriodCount);
+
+            return silentPeriodCount;
         }
 
         internal void Enqueue(Notice notice)
