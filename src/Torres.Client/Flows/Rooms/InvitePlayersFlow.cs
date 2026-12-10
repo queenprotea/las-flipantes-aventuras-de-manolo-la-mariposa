@@ -184,7 +184,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedFriendshipRequest is not null)
             {
-                Fail();
+                Fail(finishedFriendshipRequest.HasServerAnswered);
             }
         }
 
@@ -199,7 +199,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedInvitees is not null)
             {
-                Fail();
+                Fail(finishedInvitees.HasServerAnswered);
             }
         }
 
@@ -212,7 +212,7 @@ namespace Torres.Client.Flows
             }
             else if (searchUpdate == PlayerSearchUpdate.Failed)
             {
-                Fail();
+                Fail(_playerSearch.HasServerAnswered);
             }
         }
 
@@ -225,7 +225,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedInvitation is not null)
             {
-                Fail();
+                Fail(finishedInvitation.HasServerAnswered);
             }
         }
 
@@ -261,7 +261,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case SendInvitationResult.DatabaseUnavailable:
-                    Fail();
+                    Fail(true);
                     break;
 
                 default:
@@ -280,10 +280,10 @@ namespace Torres.Client.Flows
             _needsRender = true;
         }
 
-        private void Fail()
+        private void Fail(bool hasServerAnswered)
         {
             ForgetRequests();
-            _errorKey = TextKeys.Common.ServerErrorTitle;
+            _errorKey = Notice.ChooseFailureKey(hasServerAnswered);
         }
     }
 }

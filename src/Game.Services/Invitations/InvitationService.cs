@@ -33,7 +33,9 @@ namespace Game.Services
         private const string InvitationAcceptedMessage = "Player {0} accepted the invitation to room {1}.";
         private const string InvitationRejectedMessage = "Player {0} rejected the invitation to room {1}.";
         private const string InvitationEmailedMessage = "Player {0} invited player {1} to room {2} by email.";
-        private const string InviteeReadFailedMessage = "The database could not be used to announce by email the invitation of player {0} to room {1}; the invitation waits in the inbox without an email.";
+        private const string InviteeReadFailedMessage = "The database could not be read to announce by email the invitation of player {0} to room {1}; no email was sent and the invitation waits in the inbox.";
+        private const string EmailChannelNotSavedMessage = "The invitation email of player {0} to room {1} was sent, but its email channel could not be saved in the database.";
+        private const string InvitationRoomMissingMessage = "Player {0} could not invite player {1} because room {2} is not in the database.";
         private const string InvitationEmailPacedMessage = "The invitation of player {0} to room {1} was not emailed because that address already received an invitation email less than a minute ago.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(InvitationService));
@@ -292,8 +294,8 @@ namespace Game.Services
             SendInvitationResult deliveryResult = SendInvitationResult.EmailNotSent;
             if (wasEmailed)
             {
-                await _roomInvitationRepository.ChangeChannelAsync(storedInvitation.RoomId, storedInvitation.InvitedPlayerId, EmailChannel);
                 _log.InfoFormat(CultureInfo.InvariantCulture, InvitationEmailedMessage, storedInvitation.InviterPlayerId, storedInvitation.InvitedPlayerId, storedInvitation.RoomId);
+                await SaveEmailChannelAsync(storedInvitation);
                 deliveryResult = SendInvitationResult.Sent;
             }
             else
@@ -302,6 +304,27 @@ namespace Game.Services
             }
 
             return deliveryResult;
+        }
+
+        private async Task SaveEmailChannelAsync(RoomInvitationRecord storedInvitation)
+        {
+            try
+            {
+                await _roomInvitationRepository.ChangeChannelAsync(storedInvitation.RoomId, storedInvitation.InvitedPlayerId, EmailChannel);
+            }
+            catch (NpgsqlException exception)
+            {
+                LogEmailChannelFailure(storedInvitation, exception);
+            }
+            catch (DbUpdateException exception)
+            {
+                LogEmailChannelFailure(storedInvitation, exception);
+            }
+        }
+
+        private static void LogEmailChannelFailure(RoomInvitationRecord storedInvitation, Exception exception)
+        {
+            _log.Warn(string.Format(CultureInfo.InvariantCulture, EmailChannelNotSavedMessage, storedInvitation.InvitedPlayerId, storedInvitation.RoomId), exception);
         }
 
         private async Task<SendInvitationResult> StoreInvitationAsync(RoomInvitationRecord newInvitation, string roomCode)
@@ -323,7 +346,11 @@ namespace Game.Services
             SendInvitationResult sendResult = creationOutcome is InvitationCreationOutcome storedOutcome
                 ? TranslateCreationOutcome(storedOutcome)
                 : SendInvitationResult.DatabaseUnavailable;
-            if (sendResult == SendInvitationResult.Sent)
+            if (creationOutcome == InvitationCreationOutcome.RoomMissing)
+            {
+                _log.WarnFormat(CultureInfo.InvariantCulture, InvitationRoomMissingMessage, newInvitation.InviterPlayerId, newInvitation.InvitedPlayerId, newInvitation.RoomId);
+            }
+            else if (sendResult == SendInvitationResult.Sent)
             {
                 _log.InfoFormat(CultureInfo.InvariantCulture, InvitationSentMessage, newInvitation.InviterPlayerId, newInvitation.InvitedPlayerId, newInvitation.RoomId);
                 await NotifyInviteeAsync(newInvitation, roomCode);
@@ -417,6 +444,7 @@ namespace Game.Services
                 InvitationCreationOutcome.Created => SendInvitationResult.Sent,
                 InvitationCreationOutcome.AlreadyPending => SendInvitationResult.InvitationAlreadyPending,
                 InvitationCreationOutcome.PlayerMissing => SendInvitationResult.PlayerNotFound,
+                InvitationCreationOutcome.RoomMissing => SendInvitationResult.DatabaseUnavailable,
                 _ => throw new ArgumentOutOfRangeException(nameof(creationOutcome)),
             };
 

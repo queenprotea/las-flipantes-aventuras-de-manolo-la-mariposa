@@ -64,7 +64,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedCreation is not null)
             {
-                outcome = new ScreenOutcome(Notice.CreateServerError(), null);
+                outcome = new ScreenOutcome(Notice.CreateRequestFailure(finishedCreation.HasServerAnswered), null);
             }
 
             return outcome;
@@ -78,7 +78,8 @@ namespace Torres.Client.Flows
                 CreateRoomStatus.AlreadyInRoom => new ScreenOutcome(Notice.CreateTitle(TextKeys.Rooms.AlreadyInRoomError), null),
                 CreateRoomStatus.Banned => new ScreenOutcome(Notice.CreateBan(creation.BanEndsAt), null),
                 CreateRoomStatus.NotIdentified => new ScreenOutcome(null, ScreenId.Login),
-                CreateRoomStatus.InvalidVisibility or CreateRoomStatus.DatabaseUnavailable => new ScreenOutcome(Notice.CreateServerError(), null),
+                CreateRoomStatus.InvalidVisibility => new ScreenOutcome(Notice.CreateServerError(), null),
+                CreateRoomStatus.DatabaseUnavailable => new ScreenOutcome(Notice.CreateServiceUnavailable(), null),
                 _ => throw new ArgumentOutOfRangeException(nameof(creation), creation.Status, null),
             };
 

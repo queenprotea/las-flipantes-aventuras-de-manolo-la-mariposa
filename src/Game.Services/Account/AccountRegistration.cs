@@ -162,9 +162,9 @@ namespace Game.Services
             var confirmation = new RegistrationConfirmationResult { Status = RegistrationConfirmationStatus.DatabaseUnavailable };
             try
             {
-                PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(registration.Username, registration.Email, registration.PasswordHash);
-                confirmation.Status = TranslateCreationOutcome(creationOutcome);
-                await AddIdentityAsync(confirmation, registration.Username);
+                PlayerCreation playerCreation = await _playerRepository.CreateAsync(registration.Username, registration.Email, registration.PasswordHash);
+                confirmation.Status = TranslateCreationOutcome(playerCreation.Outcome);
+                AddIdentity(confirmation, registration, playerCreation.PlayerId);
             }
             catch (NpgsqlException exception)
             {
@@ -184,21 +184,18 @@ namespace Game.Services
             _pendingRegistrationRegistry.Hold(registration);
         }
 
-        private async Task AddIdentityAsync(RegistrationConfirmationResult confirmation, string username)
+        private void AddIdentity(RegistrationConfirmationResult confirmation, PendingRegistration registration, int? createdPlayerId)
         {
-            Player? createdPlayer = confirmation.Status == RegistrationConfirmationStatus.Created
-                ? await _playerRepository.FindByUsernameAsync(username)
-                : null;
-            if (createdPlayer is not null)
+            if (createdPlayerId is int playerId)
             {
-                _log.InfoFormat(CultureInfo.InvariantCulture, AccountCreatedMessage, createdPlayer.PlayerId);
+                _log.InfoFormat(CultureInfo.InvariantCulture, AccountCreatedMessage, playerId);
                 confirmation.Player = new PlayerIdentity
                 {
-                    PlayerId = createdPlayer.PlayerId,
-                    Username = createdPlayer.Username,
-                    Email = createdPlayer.Email,
+                    PlayerId = playerId,
+                    Username = registration.Username,
+                    Email = registration.Email,
                 };
-                confirmation.SessionToken = _sessionTokenIssuer.Issue(createdPlayer.PlayerId, createdPlayer.Username);
+                confirmation.SessionToken = _sessionTokenIssuer.Issue(playerId, registration.Username);
             }
         }
 

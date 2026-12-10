@@ -31,9 +31,17 @@ namespace Game.Persistence.Tests
         [Fact]
         public async Task Test_CreateAsync_WithFreeUsernameAndEmail_ReturnsCreated()
         {
-            PlayerCreationOutcome creationOutcome = await _playerRepository.CreateAsync(NewUsername, NewEmail, SampleRecords.PasswordHash);
+            PlayerCreation playerCreation = await _playerRepository.CreateAsync(NewUsername, NewEmail, SampleRecords.PasswordHash);
 
-            Assert.Equal(PlayerCreationOutcome.Created, creationOutcome);
+            Assert.Equal(PlayerCreationOutcome.Created, playerCreation.Outcome);
+        }
+
+        [Fact]
+        public async Task Test_CreateAsync_WithFreeUsernameAndEmail_ReturnsTheNewPlayerId()
+        {
+            PlayerCreation playerCreation = await _playerRepository.CreateAsync(NewUsername, NewEmail, SampleRecords.PasswordHash);
+
+            Assert.NotNull(playerCreation.PlayerId);
         }
 
         [Fact]

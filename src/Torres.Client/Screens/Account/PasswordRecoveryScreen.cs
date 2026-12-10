@@ -42,11 +42,14 @@ namespace Torres.Client.Screens
 
         internal bool WasServerUnreachable { get; private set; }
 
+        internal string FailureNoticeKey { get; private set; } = TextKeys.Common.ServerErrorTitle;
+
         internal bool WasPasswordReset { get; private set; }
 
         internal void ClearRequests()
         {
             WasServerUnreachable = false;
+            FailureNoticeKey = TextKeys.Common.ServerErrorTitle;
             WasPasswordReset = false;
         }
 
@@ -183,7 +186,12 @@ namespace Torres.Client.Screens
                 ShowMessage(FindErrorLabel(messageStep), messageKey, true);
             }
 
-            WasServerUnreachable |= outcome.Ending == PasswordRecoveryEnding.ServerUnreachable;
+            if (outcome.Ending == PasswordRecoveryEnding.ServiceUnavailable)
+            {
+                FailureNoticeKey = TextKeys.Common.ServiceUnavailableTitle;
+            }
+
+            WasServerUnreachable |= outcome.Ending is PasswordRecoveryEnding.ServerUnreachable or PasswordRecoveryEnding.ServiceUnavailable;
             WasPasswordReset |= outcome.Ending == PasswordRecoveryEnding.PasswordReset;
         }
 

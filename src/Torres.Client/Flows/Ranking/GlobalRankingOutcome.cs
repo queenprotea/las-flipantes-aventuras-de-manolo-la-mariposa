@@ -4,5 +4,5 @@ using Game.Contracts;
 
 namespace Torres.Client.Flows
 {
-    internal sealed record GlobalRankingOutcome(List<RankingEntry>? Entries);
+    internal sealed record GlobalRankingOutcome(List<RankingEntry>? Entries, bool HasServerAnswered);
 }

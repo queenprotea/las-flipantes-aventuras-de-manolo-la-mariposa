@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -12,9 +11,9 @@ namespace Game.Persistence
 
         Task<MatchRecord?> FindFinishedAsync(int matchId);
 
-        Task<int> CreateAsync(int roomId, int playerCount);
+        Task<int> CreateWithParticipantsAsync(int roomId, int playerCount, IReadOnlyList<MatchParticipant> seatedPlayers);
 
-        Task FinishAsync(int matchId, string endReason, DateTime finishedAt);
+        Task<bool> FinishWithResultsAsync(MatchFinish matchFinish);
 
         Task<List<int>> ListInProgressIdsAsync();
 

@@ -51,7 +51,7 @@ namespace Torres.Client.Screens
         private readonly HistoryFlow _historyFlow;
         private readonly LocalizedLabel _loadingLabel;
         private readonly VerticalStackPanel _contentPlaceholder = new VerticalStackPanel { Visible = false };
-        private readonly VerticalStackPanel _failureNotice;
+        private readonly FailureNotice _failureNotice;
         private readonly HorizontalStackPanel _pageBar;
         private readonly LocalizedButton _previousPageButton;
         private readonly LocalizedButton _nextPageButton;
@@ -66,7 +66,7 @@ namespace Torres.Client.Screens
 
             LocalizedButton retryButton = ButtonFactory.CreatePrimaryButton(TextKeys.Common.RetryButton);
             retryButton.Click += RetryButtonOnClick;
-            _failureNotice = PanelFactory.CreateFailureNotice(retryButton);
+            _failureNotice = new FailureNotice(retryButton);
 
             _pageLabel = new ComputedLabel(FormatPageLabel)
             {
@@ -116,7 +116,7 @@ namespace Torres.Client.Screens
             }
             else
             {
-                ShowFailure();
+                ShowFailure(outcome.HasServerAnswered);
             }
         }
 
@@ -144,7 +144,7 @@ namespace Torres.Client.Screens
             _loadingLabel.Visible = isStarted;
             if (!isStarted)
             {
-                ShowFailure();
+                ShowFailure(false);
             }
 
             UpdatePageButtons();
@@ -167,11 +167,11 @@ namespace Torres.Client.Screens
             UpdatePageButtons();
         }
 
-        private void ShowFailure()
+        private void ShowFailure(bool hasServerAnswered)
         {
             _contentPlaceholder.Visible = false;
             _pageBar.Visible = false;
-            _failureNotice.Visible = true;
+            _failureNotice.Show(hasServerAnswered);
         }
 
         private void UpdatePageButtons()

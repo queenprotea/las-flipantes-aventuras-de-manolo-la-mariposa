@@ -38,9 +38,9 @@ namespace Game.Services.Tests
         }
 
         [Fact]
-        public void Test_OpenSession_WithAnEmptyToken_ReturnsInvalidSessionToken()
+        public async Task Test_OpenSessionAsync_WithAnEmptyToken_ReturnsInvalidSessionToken()
         {
-            OpenSessionResult opening = _gameSessionService.OpenSession(string.Empty);
+            OpenSessionResult opening = await _gameSessionService.OpenSessionAsync(string.Empty);
 
             Assert.Equal(OpenSessionStatus.InvalidSessionToken, opening.Status);
         }

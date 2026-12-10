@@ -5,5 +5,6 @@ namespace Game.Persistence
         Created,
         AlreadyPending,
         PlayerMissing,
+        RoomMissing,
     }
 }

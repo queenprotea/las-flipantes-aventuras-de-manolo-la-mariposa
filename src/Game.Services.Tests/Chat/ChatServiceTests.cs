@@ -132,6 +132,18 @@ namespace Game.Services.Tests
         }
 
         [Fact]
+        public async Task Test_ReportChatMessageAsync_InARoomMissingFromTheDatabase_ReturnsDatabaseUnavailable()
+        {
+            int roomId = await OpenRoomWithBetoAndCaroAsync();
+            int messageId = PostAndFindMessageId(SamplePlayers.Beto);
+            _reportRepository.IsRoomMissing = true;
+
+            ReportChatMessageResult reportResult = await _chatService.ReportChatMessageAsync(roomId, messageId);
+
+            Assert.Equal(ReportChatMessageResult.DatabaseUnavailable, reportResult);
+        }
+
+        [Fact]
         public async Task Test_ReportChatMessageAsync_OfAnotherPlayersMessage_StoresTheReport()
         {
             int roomId = await OpenRoomWithBetoAndCaroAsync();

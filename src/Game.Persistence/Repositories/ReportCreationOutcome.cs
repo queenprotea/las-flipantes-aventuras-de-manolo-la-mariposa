@@ -4,5 +4,6 @@ namespace Game.Persistence
     {
         Created,
         PlayerMissing,
+        RoomMissing,
     }
 }

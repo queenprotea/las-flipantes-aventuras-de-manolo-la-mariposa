@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -11,7 +10,6 @@ namespace Game.Persistence
     public sealed class RoomRecordRepository : IRoomRecordRepository
     {
         internal const string OpenCodeIndex = "ux_room_code_open";
-        private const string UnexpectedViolationMessage = "The room row broke the unique index {0}.";
 
         private readonly IDbContextFactory<TorresDbContext> _contextFactory;
 
@@ -36,15 +34,15 @@ namespace Game.Persistence
                 createdRoomId = newRoom.RoomId;
             }
             catch (DbUpdateException exception)
-                when (DatabaseViolation.IsUniqueViolation(exception))
+                when (IsOpenCodeViolation(exception))
             {
-                RejectUnexpectedViolation(exception);
+                createdRoomId = null;
             }
 
             return createdRoomId;
         }
 
-        public async Task CloseAsync(int roomId, DateTime closedAt)
+        public async Task<bool> CloseAsync(int roomId, DateTime closedAt)
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
             await using IDbContextTransaction closing = await databaseContext.Database.BeginTransactionAsync();
@@ -52,10 +50,13 @@ namespace Game.Persistence
             await databaseContext.RoomInvitationRecords
                 .Where(storedInvitation => storedInvitation.RoomId == roomId)
                 .ExecuteDeleteAsync();
-            await databaseContext.RoomRecords
+            int closedCount = await databaseContext.RoomRecords
                 .Where(storedRoom => (storedRoom.RoomId == roomId) && !storedRoom.ClosedAt.HasValue)
                 .ExecuteUpdateAsync(roomUpdate => roomUpdate.SetProperty(storedRoom => storedRoom.ClosedAt, closedAt));
             await closing.CommitAsync();
+            bool wasClosed = closedCount > 0;
+
+            return wasClosed;
         }
 
         public async Task<int> CloseAllOpenAsync(DateTime closedAt)
@@ -72,16 +73,11 @@ namespace Game.Persistence
             return closedCount;
         }
 
-        internal static void RejectUnexpectedViolation(DbUpdateException exception)
+        internal static bool IsOpenCodeViolation(DbUpdateException exception)
         {
-            string? violatedIndex = DatabaseViolation.FindViolatedConstraint(exception);
-            if (violatedIndex == OpenCodeIndex)
-            {
-                return;
-            }
+            bool isOpenCodeViolation = DatabaseViolation.IsUniqueViolationOf(exception, OpenCodeIndex);
 
-            string violationMessage = string.Format(CultureInfo.InvariantCulture, UnexpectedViolationMessage, violatedIndex);
-            throw new InvalidOperationException(violationMessage, exception);
+            return isOpenCodeViolation;
         }
     }
 }

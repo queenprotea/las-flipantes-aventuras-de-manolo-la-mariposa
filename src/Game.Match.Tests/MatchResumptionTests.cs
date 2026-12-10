@@ -432,7 +432,7 @@ namespace Game.Match.Tests
 
             _fakeTimeProvider.Advance(_resumeTime);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant anaResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Ana.EntrantId);
             Assert.Equal(SampleMatches.FirstPosition, anaResult.FinalPosition);
         }
@@ -446,7 +446,7 @@ namespace Game.Match.Tests
 
             _fakeTimeProvider.Advance(_resumeTime);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant betoResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Beto.EntrantId);
             Assert.True(betoResult.WasWithdrawn);
         }
@@ -497,7 +497,7 @@ namespace Game.Match.Tests
 
             _fakeTimeProvider.Advance(_resumeTime);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             Assert.Empty(playerResults);
         }
 
@@ -664,7 +664,7 @@ namespace Game.Match.Tests
             await _coordinator.RestoreInterruptedMatchesAsync(_resumption);
             await _coordinator.FinishRecordingAsync();
 
-            Assert.Equal(new int[] { UnknownMatchId }, _stateRepository.DeletedMatchIds);
+            Assert.Equal(new int[] { UnknownMatchId }, _recordRepository.FinishedMatchIds);
         }
 
         [Fact]
@@ -678,7 +678,7 @@ namespace Game.Match.Tests
             _coordinator.Forfeit(SampleMatches.Beto.EntrantId);
             await _coordinator.FinishRecordingAsync();
 
-            Assert.Contains(_recordRepository.InProgressMatchIds[0], _stateRepository.DeletedMatchIds);
+            Assert.Contains(_recordRepository.InProgressMatchIds[0], _recordRepository.FinishedMatchIds);
         }
 
         [Fact]

@@ -30,9 +30,9 @@ namespace Game.Services
             _profileService = profileService;
         }
 
-        public OpenSessionResult OpenSession(string sessionToken)
+        public Task<OpenSessionResult> OpenSessionAsync(string sessionToken)
         {
-            OpenSessionResult opening = _sessionService.OpenSession(sessionToken);
+            Task<OpenSessionResult> opening = _sessionService.OpenSessionAsync(sessionToken);
 
             return opening;
         }

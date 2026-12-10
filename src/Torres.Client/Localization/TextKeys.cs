@@ -13,6 +13,8 @@ namespace Torres.Client.Localization
             internal const string GuestRole = "Common.GuestRole";
             internal const string ServerErrorTitle = "Common.ServerErrorTitle";
             internal const string ServerErrorDetail = "Common.ServerErrorDetail";
+            internal const string ServiceUnavailableTitle = "Common.ServiceUnavailableTitle";
+            internal const string ServiceUnavailableDetail = "Common.ServiceUnavailableDetail";
             internal const string RetryButton = "Common.RetryButton";
             internal const string ExitButton = "Common.ExitButton";
             internal const string BackButton = "Common.BackButton";
@@ -69,6 +71,7 @@ namespace Torres.Client.Localization
             internal const string ForgotAccessLink = "Login.ForgotAccessLink";
             internal const string PlayAsGuestLink = "Login.PlayAsGuestLink";
             internal const string SignedInElsewhere = "Login.SignedInElsewhere";
+            internal const string AccountGone = "Login.AccountGone";
             internal const string PasswordChanged = "Login.PasswordChanged";
         }
 
@@ -468,6 +471,13 @@ namespace Torres.Client.Localization
             internal const string RetryButton = "Disconnection.RetryButton";
             internal const string ExitMatchButton = "Disconnection.ExitMatchButton";
             internal const string PlayersLabel = "Disconnection.PlayersLabel";
+        }
+
+        internal static class ConnectionLost
+        {
+            internal const string HeaderLabel = "ConnectionLost.HeaderLabel";
+            internal const string ReconnectingStatus = "ConnectionLost.ReconnectingStatus";
+            internal const string BackToLogInButton = "ConnectionLost.BackToLogInButton";
         }
 
         internal static class Resume

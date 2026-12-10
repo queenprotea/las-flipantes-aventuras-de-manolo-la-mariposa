@@ -11,9 +11,16 @@ namespace Game.Match.Tests
     {
         private readonly Lock _stateLock = new Lock();
         private readonly List<MatchState> _savedStates = new List<MatchState>();
-        private readonly List<int> _deletedMatchIds = new List<int>();
+        private readonly TaskCompletionSource _firstSave = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _firstSaveAttempt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private bool _isMatchStored = true;
 
         internal List<MatchState> StoredStates { get; } = new List<MatchState>();
+
+        internal Task FirstSave => _firstSave.Task;
+
+        internal Task FirstSaveAttempt => _firstSaveAttempt.Task;
 
         internal IReadOnlyList<MatchState> SavedStates
         {
@@ -29,42 +36,35 @@ namespace Game.Match.Tests
             }
         }
 
-        internal IReadOnlyList<int> DeletedMatchIds
+        public Task<bool> SaveAsync(MatchState savedState)
         {
-            get
-            {
-                List<int> deletedMatchIds;
-                lock (_stateLock)
-                {
-                    deletedMatchIds = _deletedMatchIds.ToList();
-                }
-
-                return deletedMatchIds;
-            }
-        }
-
-        public Task SaveAsync(MatchState savedState)
-        {
+            bool isSaved;
             lock (_stateLock)
             {
-                _savedStates.Add(savedState);
+                isSaved = _isMatchStored;
+                if (isSaved)
+                {
+                    _savedStates.Add(savedState);
+                }
             }
 
-            Task saving = Task.CompletedTask;
+            if (isSaved)
+            {
+                _firstSave.TrySetResult();
+            }
+
+            _firstSaveAttempt.TrySetResult();
+            Task<bool> saving = Task.FromResult(isSaved);
 
             return saving;
         }
 
-        public Task DeleteAsync(int matchId)
+        internal void ChangeMatchStored(bool isMatchStored)
         {
             lock (_stateLock)
             {
-                _deletedMatchIds.Add(matchId);
+                _isMatchStored = isMatchStored;
             }
-
-            Task deleting = Task.CompletedTask;
-
-            return deleting;
         }
 
         public Task<List<MatchState>> ListAsync()

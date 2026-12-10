@@ -45,7 +45,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedForfeit is not null)
             {
-                outcome = new ScreenOutcome(Notice.CreateServerError(), null);
+                outcome = new ScreenOutcome(Notice.CreateRequestFailure(finishedForfeit.HasServerAnswered), null);
             }
 
             return outcome;

@@ -39,7 +39,17 @@ namespace Torres.Client.Tests
 
             GlobalRankingOutcome? outcome = _globalRankingFlow.TakeOutcome();
 
-            Assert.Equal(new GlobalRankingOutcome(null), outcome);
+            Assert.Equal(new GlobalRankingOutcome(null, false), outcome);
+        }
+
+        [Fact]
+        public void Test_TakeOutcome_WhenTheServerAnswersWithAFault_ReportsThatTheServerAnswered()
+        {
+            _rankingConnection.GlobalRankingReply = SampleClients.CreateFaultedCallAsync<GlobalRankingResponse>();
+
+            GlobalRankingOutcome? outcome = _globalRankingFlow.TakeOutcome();
+
+            Assert.Equal(new GlobalRankingOutcome(null, true), outcome);
         }
     }
 }

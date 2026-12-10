@@ -92,9 +92,9 @@ namespace Torres.Client.Screens
 
         private void Show(FriendsOutcome outcome)
         {
-            if (outcome.HasFailed)
+            if (outcome.FailureKey is string failureKey)
             {
-                _errorLabel.TextKey = TextKeys.Common.ServerErrorTitle;
+                _errorLabel.TextKey = failureKey;
                 _errorLabel.Visible = true;
             }
 

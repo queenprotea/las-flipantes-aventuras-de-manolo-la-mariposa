@@ -1093,7 +1093,7 @@ namespace Game.Match.Tests
 
             await _coordinator.StartMatchAsync(new MatchOpening(SampleMatches.RoomId, SampleMatches.RoomCode, entrants), SampleMatches.TimeLimits, SampleMatches.Rules);
 
-            Assert.Single(_participantRepository.LastSeatedPlayers);
+            Assert.Single(_recordRepository.LastSeatedPlayers);
         }
 
         [Fact]
@@ -1123,7 +1123,7 @@ namespace Game.Match.Tests
 
             await _coordinator.StartMatchAsync(new MatchOpening(SampleMatches.RoomId, SampleMatches.RoomCode, entrants), SampleMatches.TimeLimits, SampleMatches.Rules);
 
-            MatchParticipant seatedPlayer = _participantRepository.LastSeatedPlayers.Single();
+            MatchParticipant seatedPlayer = _recordRepository.LastSeatedPlayers.Single();
             Assert.Equal(SampleMatches.Ana.EntrantId, seatedPlayer.PlayerId);
         }
 
@@ -1134,7 +1134,7 @@ namespace Game.Match.Tests
 
             await _coordinator.StartMatchAsync(new MatchOpening(SampleMatches.RoomId, SampleMatches.RoomCode, entrants), SampleMatches.TimeLimits, SampleMatches.Rules);
 
-            MatchParticipant seatedPlayer = _participantRepository.LastSeatedPlayers.Single();
+            MatchParticipant seatedPlayer = _recordRepository.LastSeatedPlayers.Single();
             Assert.Equal(SampleMatches.SeatNumberOne, seatedPlayer.SeatNumber);
         }
 
@@ -1164,7 +1164,7 @@ namespace Game.Match.Tests
 
             AdvanceUntilFinished();
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             Assert.Equal(new short?[] { SampleMatches.FirstPosition, SecondPosition }, playerResults.Select(playerResult => playerResult.FinalPosition).Order());
         }
 
@@ -1175,7 +1175,7 @@ namespace Game.Match.Tests
 
             AdvanceUntilFinished();
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             Assert.DoesNotContain(null, playerResults.Select(playerResult => playerResult.FinalScore));
         }
 
@@ -1186,7 +1186,7 @@ namespace Game.Match.Tests
 
             AdvanceUntilFinished();
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             Assert.DoesNotContain(true, playerResults.Select(playerResult => playerResult.WasWithdrawn));
         }
 
@@ -1210,7 +1210,7 @@ namespace Game.Match.Tests
 
             AdvanceUntilFinished();
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant anaResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Ana.EntrantId);
             MatchSeat anaSeat = _listener.FindLatestViewFor(SampleMatches.Ana.EntrantId).Seats[0];
             Assert.Equal(anaSeat.FinalScore, anaResult.FinalScore);
@@ -1252,7 +1252,7 @@ namespace Game.Match.Tests
 
             _coordinator.Forfeit(SampleMatches.Ana.EntrantId);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant anaResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Ana.EntrantId);
             Assert.True(anaResult.WasWithdrawn);
         }
@@ -1264,7 +1264,7 @@ namespace Game.Match.Tests
 
             _coordinator.Forfeit(SampleMatches.Ana.EntrantId);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant anaResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Ana.EntrantId);
             Assert.Equal(SecondPosition, anaResult.FinalPosition);
         }
@@ -1276,7 +1276,7 @@ namespace Game.Match.Tests
 
             _coordinator.Forfeit(SampleMatches.Ana.EntrantId);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant betoResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Beto.EntrantId);
             Assert.False(betoResult.WasWithdrawn);
         }
@@ -1288,7 +1288,7 @@ namespace Game.Match.Tests
 
             _coordinator.Forfeit(SampleMatches.Ana.EntrantId);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant betoResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Beto.EntrantId);
             Assert.Equal(SampleMatches.FirstPosition, betoResult.FinalPosition);
         }
@@ -1428,7 +1428,7 @@ namespace Game.Match.Tests
 
             _fakeTimeProvider.Advance(SampleMatches.ReconnectionTime);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant betoResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Beto.EntrantId);
             Assert.True(betoResult.WasWithdrawn);
         }
@@ -1441,7 +1441,7 @@ namespace Game.Match.Tests
 
             _fakeTimeProvider.Advance(SampleMatches.ReconnectionTime);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             MatchParticipant betoResult = playerResults.Single(playerResult => playerResult.PlayerId == SampleMatches.Beto.EntrantId);
             Assert.Equal(SecondPosition, betoResult.FinalPosition);
         }
@@ -1766,7 +1766,7 @@ namespace Game.Match.Tests
 
             _coordinator.Forfeit(SampleMatches.Ana.EntrantId);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             Assert.Equal(_expectedSeatWithdrawals, playerResults.OrderBy(playerResult => playerResult.SeatNumber).Select(playerResult => playerResult.WasWithdrawn));
         }
 
@@ -1933,7 +1933,7 @@ namespace Game.Match.Tests
 
             await _coordinator.StartMatchAsync(openingOfGuests, SampleMatches.TimeLimits, SampleMatches.Rules);
 
-            Assert.Empty(_participantRepository.LastSeatedPlayers);
+            Assert.Empty(_recordRepository.LastSeatedPlayers);
         }
 
         [Fact]
@@ -2096,7 +2096,7 @@ namespace Game.Match.Tests
 
             _coordinator.Forfeit(SampleMatches.CaroGuest.EntrantId);
 
-            IReadOnlyList<MatchParticipant> playerResults = await _participantRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
+            IReadOnlyList<MatchParticipant> playerResults = await _recordRepository.FirstResults.WaitAsync(SampleMatches.RecordWaitLimit);
             Assert.Equal(new int[] { SampleMatches.Ana.EntrantId }, playerResults.Select(playerResult => playerResult.PlayerId));
         }
 

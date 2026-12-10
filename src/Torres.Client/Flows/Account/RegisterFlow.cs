@@ -118,7 +118,7 @@ namespace Torres.Client.Flows
                 RegistrationResult.InvalidPassword => TextKeys.Register.PasswordInvalidFormat,
                 RegistrationResult.TooManyRequests => TextKeys.Alerts.TooManyCodesBody,
                 RegistrationResult.MailDeliveryFailed => TextKeys.Alerts.EmailFailedBody,
-                RegistrationResult.DatabaseUnavailable => TextKeys.Common.ServerErrorTitle,
+                RegistrationResult.DatabaseUnavailable => TextKeys.Common.ServiceUnavailableTitle,
                 _ => throw new ArgumentOutOfRangeException(nameof(requestResult), requestResult, null),
             };
 
@@ -136,7 +136,7 @@ namespace Torres.Client.Flows
             _accountConnection.ReleaseChannel();
             if (!finishedRequest.IsSuccessful)
             {
-                _outcome = CreateMessage(RegisterField.Server, TextKeys.Common.ServerErrorTitle);
+                _outcome = CreateMessage(RegisterField.Server, Notice.ChooseFailureKey(finishedRequest.HasServerAnswered));
             }
             else if (finishedRequest.Reply == RegistrationResult.CodeSent)
             {
@@ -163,7 +163,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                _outcome = CreateMessage(RegisterField.Code, TextKeys.Common.ServerErrorTitle);
+                _outcome = CreateMessage(RegisterField.Code, Notice.ChooseFailureKey(finishedConfirmation.HasServerAnswered));
             }
         }
 
@@ -188,7 +188,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case RegistrationConfirmationStatus.DatabaseUnavailable:
-                    _outcome = CreateMessage(RegisterField.Code, TextKeys.Common.ServerErrorTitle);
+                    _outcome = CreateMessage(RegisterField.Code, TextKeys.Common.ServiceUnavailableTitle);
                     break;
 
                 default:

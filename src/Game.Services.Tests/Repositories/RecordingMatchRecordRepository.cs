@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -44,7 +43,7 @@ namespace Game.Services.Tests
             return finding;
         }
 
-        public Task<int> CreateAsync(int roomId, int playerCount)
+        public Task<int> CreateWithParticipantsAsync(int roomId, int playerCount, IReadOnlyList<MatchParticipant> seatedPlayers)
         {
             int createdMatchId;
             lock (_recordLock)
@@ -53,14 +52,15 @@ namespace Game.Services.Tests
                 createdMatchId = _lastMatchId;
             }
 
+            _participantRepository.AddSeated(seatedPlayers);
             Task<int> creation = Task.FromResult(createdMatchId);
 
             return creation;
         }
 
-        public Task FinishAsync(int matchId, string endReason, DateTime finishedAt)
+        public Task<bool> FinishWithResultsAsync(MatchFinish matchFinish)
         {
-            Task finishing = Task.CompletedTask;
+            Task<bool> finishing = Task.FromResult(true);
 
             return finishing;
         }

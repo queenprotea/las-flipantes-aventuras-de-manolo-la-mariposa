@@ -20,9 +20,10 @@ namespace Game.Services.Tests
             return counting;
         }
 
-        public Task<PlayerCreationOutcome> CreateAsync(string username, string email, string passwordHash)
+        public Task<PlayerCreation> CreateAsync(string username, string email, string passwordHash)
         {
             PlayerCreationOutcome creationOutcome = PlayerCreationOutcome.Created;
+            int? createdPlayerId = null;
             if (FindByUsername(username) is not null)
             {
                 creationOutcome = PlayerCreationOutcome.UsernameTaken;
@@ -42,9 +43,10 @@ namespace Game.Services.Tests
                     PasswordHash = passwordHash,
                 };
                 Players.Add(player);
+                createdPlayerId = _lastPlayerId;
             }
 
-            Task<PlayerCreationOutcome> creation = Task.FromResult(creationOutcome);
+            Task<PlayerCreation> creation = Task.FromResult(new PlayerCreation(creationOutcome, createdPlayerId));
 
             return creation;
         }

@@ -26,7 +26,7 @@ namespace Torres.Client.Screens
         private readonly GlobalRankingFlow _rankingFlow;
         private readonly VerticalStackPanel _contentPlaceholder = new VerticalStackPanel { Visible = false };
         private readonly LocalizedLabel _loadingLabel = LabelFactory.CreateBoardHint(TextKeys.GlobalRanking.LoadingLabel);
-        private readonly VerticalStackPanel _failureNotice;
+        private readonly FailureNotice _failureNotice;
 
         internal GlobalRankingScreen(GlobalRankingFlow rankingFlow)
             : base(TextKeys.GlobalRanking.HeaderLabel, true)
@@ -52,7 +52,7 @@ namespace Torres.Client.Screens
             }
             else
             {
-                _failureNotice.Visible = true;
+                _failureNotice.Show(outcome.HasServerAnswered);
             }
         }
 
@@ -91,12 +91,12 @@ namespace Torres.Client.Screens
             _contentPlaceholder.Visible = true;
         }
 
-        private VerticalStackPanel BuildFailureNotice()
+        private FailureNotice BuildFailureNotice()
         {
             LocalizedButton retryButton = ButtonFactory.CreatePrimaryButton(TextKeys.Common.RetryButton);
             retryButton.Click += RetryButtonOnClick;
 
-            VerticalStackPanel failureNotice = PanelFactory.CreateFailureNotice(retryButton);
+            var failureNotice = new FailureNotice(retryButton);
 
             return failureNotice;
         }

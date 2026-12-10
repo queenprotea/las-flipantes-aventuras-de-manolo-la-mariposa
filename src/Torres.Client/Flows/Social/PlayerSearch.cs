@@ -26,6 +26,8 @@ namespace Torres.Client.Flows
 
         internal PlayerSearchResponse? Result { get; private set; }
 
+        internal bool HasServerAnswered { get; private set; }
+
         internal string? Search(string typedUsername)
         {
             string username = typedUsername.Trim();
@@ -80,6 +82,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedSearch is not null)
             {
+                HasServerAnswered = finishedSearch.HasServerAnswered;
                 searchUpdate = PlayerSearchUpdate.Failed;
             }
 

@@ -62,14 +62,14 @@ namespace Game.Services.Tests
             return creation;
         }
 
-        public Task CloseAsync(int roomId, DateTime closedAt)
+        public Task<bool> CloseAsync(int roomId, DateTime closedAt)
         {
             lock (_recordLock)
             {
                 _closedRoomIds.Add(roomId);
             }
 
-            Task closing = Task.CompletedTask;
+            Task<bool> closing = Task.FromResult(true);
 
             return closing;
         }

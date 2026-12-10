@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -27,12 +26,12 @@ namespace Game.Services.Tests
             throw new NpgsqlException(FailureMessage);
         }
 
-        public Task<int> CreateAsync(int roomId, int playerCount)
+        public Task<int> CreateWithParticipantsAsync(int roomId, int playerCount, IReadOnlyList<MatchParticipant> seatedPlayers)
         {
             throw new NpgsqlException(FailureMessage);
         }
 
-        public Task FinishAsync(int matchId, string endReason, DateTime finishedAt)
+        public Task<bool> FinishWithResultsAsync(MatchFinish matchFinish)
         {
             throw new NpgsqlException(FailureMessage);
         }

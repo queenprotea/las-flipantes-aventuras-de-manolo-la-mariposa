@@ -67,6 +67,12 @@
   <data name="Common.ServerErrorDetail" xml:space="preserve">
     <value>Check your connection and try again.</value>
   </data>
+  <data name="Common.ServiceUnavailableTitle" xml:space="preserve">
+    <value>The server can't handle your request right now.</value>
+  </data>
+  <data name="Common.ServiceUnavailableDetail" xml:space="preserve">
+    <value>Try again in a few minutes.</value>
+  </data>
   <data name="Common.RetryButton" xml:space="preserve">
     <value>Retry</value>
   </data>
@@ -186,6 +192,9 @@
   </data>
   <data name="Login.SignedInElsewhere" xml:space="preserve">
     <value>Your account signed in on another computer, so this session was closed.</value>
+  </data>
+  <data name="Login.AccountGone" xml:space="preserve">
+    <value>Your account is no longer available. Please sign in again.</value>
   </data>
   <data name="Login.PasswordChanged" xml:space="preserve">
     <value>Your password was changed. You can log in now.</value>
@@ -1119,6 +1128,15 @@
   </data>
   <data name="Disconnection.PlayersLabel" xml:space="preserve">
     <value>Players</value>
+  </data>
+  <data name="ConnectionLost.HeaderLabel" xml:space="preserve">
+    <value>connection</value>
+  </data>
+  <data name="ConnectionLost.ReconnectingStatus" xml:space="preserve">
+    <value>Trying to reconnect to the server…</value>
+  </data>
+  <data name="ConnectionLost.BackToLogInButton" xml:space="preserve">
+    <value>Back to sign in</value>
   </data>
   <data name="Resume.HeaderLabel" xml:space="preserve">
     <value>resuming</value>

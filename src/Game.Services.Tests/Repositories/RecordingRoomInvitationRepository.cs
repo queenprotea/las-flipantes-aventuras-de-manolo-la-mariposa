@@ -4,18 +4,30 @@ using System.Threading.Tasks;
 
 using Game.Persistence;
 
+using Npgsql;
+
 namespace Game.Services.Tests
 {
     internal sealed class RecordingRoomInvitationRepository : IRoomInvitationRepository
     {
+        private const string ChannelFailureMessage = "The channel of the invitation could not be saved.";
+
         internal List<RoomInvitationRecord> Invitations { get; } = new List<RoomInvitationRecord>();
 
         internal List<int> MissingPlayerIds { get; } = new List<int>();
 
+        internal bool IsRoomMissing { get; set; }
+
+        internal bool IsChannelChangeFailing { get; set; }
+
         public Task<InvitationCreationOutcome> CreateAsync(RoomInvitationRecord newInvitation)
         {
             InvitationCreationOutcome creationOutcome = InvitationCreationOutcome.Created;
-            if (MissingPlayerIds.Contains(newInvitation.InvitedPlayerId))
+            if (IsRoomMissing)
+            {
+                creationOutcome = InvitationCreationOutcome.RoomMissing;
+            }
+            else if (MissingPlayerIds.Contains(newInvitation.InvitedPlayerId))
             {
                 creationOutcome = InvitationCreationOutcome.PlayerMissing;
             }
@@ -63,6 +75,11 @@ namespace Game.Services.Tests
 
         public Task ChangeChannelAsync(int roomId, int invitedPlayerId, string channel)
         {
+            if (IsChannelChangeFailing)
+            {
+                throw new NpgsqlException(ChannelFailureMessage);
+            }
+
             RoomInvitationRecord? storedInvitation = Find(roomId, invitedPlayerId);
             if (storedInvitation is not null)
             {

@@ -49,7 +49,7 @@ namespace Torres.Client.Screens
             Spacing = Metrics.FieldSpacing,
             Visible = false,
         };
-        private readonly VerticalStackPanel _failureNotice;
+        private readonly FailureNotice _failureNotice;
 
         internal MatchDetailScreen(MatchDetailFlow detailFlow)
             : base(TextKeys.MatchDetail.HeaderLabel, true)
@@ -59,7 +59,7 @@ namespace Torres.Client.Screens
 
             LocalizedButton retryButton = ButtonFactory.CreatePrimaryButton(TextKeys.Common.RetryButton);
             retryButton.Click += RetryButtonOnClick;
-            _failureNotice = PanelFactory.CreateFailureNotice(retryButton);
+            _failureNotice = new FailureNotice(retryButton);
         }
 
         internal override bool UsesMenuLook => true;
@@ -95,7 +95,7 @@ namespace Torres.Client.Screens
             }
             else
             {
-                _failureNotice.Visible = true;
+                _failureNotice.Show(outcome.HasServerAnswered);
             }
         }
 
@@ -117,7 +117,11 @@ namespace Torres.Client.Screens
         private void FollowDetailStart(bool isStarted)
         {
             _loadingLabel.Visible = isStarted;
-            _failureNotice.Visible = !isStarted;
+            _failureNotice.Visible = false;
+            if (!isStarted)
+            {
+                _failureNotice.Show(false);
+            }
         }
 
         private void ShowDetail(MatchDetailResponse detail)

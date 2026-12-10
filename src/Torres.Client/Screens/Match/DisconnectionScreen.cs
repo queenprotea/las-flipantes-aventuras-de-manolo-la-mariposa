@@ -46,6 +46,8 @@ namespace Torres.Client.Screens
 
         internal bool WasSessionRefused { get; private set; }
 
+        internal string RefusalNoticeKey => _disconnectionFlow.RefusalNoticeKey;
+
         internal bool HasMatchEndedWhileAway { get; private set; }
 
         internal bool IsMatchAwaitingPlayers { get; private set; }

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Game.Contracts;
+using Game.Persistence;
 
 using log4net;
 
@@ -162,11 +163,15 @@ namespace Game.Services
             ReportChatMessageResult reportResult;
             try
             {
-                bool wasRecorded = await _reportRecorder.RecordReportAsync(reporterOwnerId, reportTarget);
-                if (wasRecorded)
+                ReportCreationOutcome creationOutcome = await _reportRecorder.RecordReportAsync(reporterOwnerId, reportTarget);
+                if (creationOutcome == ReportCreationOutcome.Created)
                 {
                     reporterRoom.RecordReporter(reportTarget.MessageId, reporterOwnerId);
                     reportResult = ReportChatMessageResult.Reported;
+                }
+                else if (creationOutcome == ReportCreationOutcome.RoomMissing)
+                {
+                    reportResult = ReportChatMessageResult.DatabaseUnavailable;
                 }
                 else
                 {

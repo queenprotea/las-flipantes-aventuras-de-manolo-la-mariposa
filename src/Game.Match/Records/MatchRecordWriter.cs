@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 
@@ -17,17 +18,27 @@ namespace Game.Match
     internal sealed class MatchRecordWriter
     {
         private const string FinishWrittenMessage = "Match {0} was recorded as {1}.";
-        private const string FinishRetriedMessage = "The result of match {0} could not be written; it is tried again until the database answers.";
+        private const string FinishMissingMessage = "Match {0} is not in progress in the database; its result was not recorded.";
+        private const string FinishRetriedMessage = "The result of match {0} could not be written; it is tried again every {1} seconds, up to {2} attempts.";
+        private const string FinishAbandonedMessage = "The result of match {0} could not be written after {1} attempts; the match stays in progress in the database and the next start up records it as interrupted.";
+        private const string FinishRejectedMessage = "The database rejected the result of match {0}; it is not tried again and the match stays in progress in the database.";
         private const string FinishNotWrittenMessage = "The result of match {0} could not be written before the server stopped; the match stays in progress in the database.";
+        private const string CheckpointFailedMessage = "The state of match {0} could not be saved; after a server restart the match would go on from an older step. Further failures of this match are not logged until a state is saved again.";
+        private const string CheckpointMatchMissingMessage = "Match {0} is not in the database; its state is not being saved. Further failures of this match are not logged until a state is saved again.";
+        private const string CheckpointResumedMessage = "The state of match {0} is being saved again.";
         private const int FinishRetrySeconds = 5;
-        private const string CheckpointNotWrittenMessage = "The state of match {0} could not be saved; after a server restart the match would go on from an older step.";
+        private const int MostFinishAttempts = 12;
+        private const int FirstAttempt = 1;
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(MatchRecordWriter));
         private static readonly TimeSpan _finishRetryDelay = TimeSpan.FromSeconds(FinishRetrySeconds);
 
         private readonly Channel<PendingRecordWrite> _pendingWrites = Channel.CreateUnbounded<PendingRecordWrite>(new UnboundedChannelOptions { SingleReader = true });
+        private readonly Lock _pendingLock = new Lock();
+        private readonly Dictionary<int, MatchState> _pendingCheckpointsByMatchId = new Dictionary<int, MatchState>();
+        private readonly List<Task> _finishRetries = new List<Task>();
+        private readonly HashSet<int> _failingCheckpointMatchIds = new HashSet<int>();
         private readonly IMatchRecordRepository _matchRecordRepository;
-        private readonly IMatchParticipantRepository _matchParticipantRepository;
         private readonly IMatchStateRepository _matchStateRepository;
         private readonly TimeProvider _timeProvider;
         private readonly TaskCompletionSource _writingStopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -36,7 +47,6 @@ namespace Game.Match
         internal MatchRecordWriter(MatchRepositories matchRepositories, TimeProvider timeProvider)
         {
             _matchRecordRepository = matchRepositories.MatchRecordRepository;
-            _matchParticipantRepository = matchRepositories.MatchParticipantRepository;
             _matchStateRepository = matchRepositories.MatchStateRepository;
             _timeProvider = timeProvider;
             _writerTask = Task.Run(WritePendingAsync);
@@ -44,8 +54,13 @@ namespace Game.Match
 
         internal void RecordFinish(int matchId, string endReason, IReadOnlyList<MatchParticipant> playerResults)
         {
-            var finishedMatch = new FinishedMatchRecord(matchId, endReason, _timeProvider.GetUtcNow().UtcDateTime, playerResults);
-            _pendingWrites.Writer.TryWrite(new PendingRecordWrite(finishedMatch, null));
+            var matchFinish = new MatchFinish(matchId, endReason, _timeProvider.GetUtcNow().UtcDateTime, playerResults);
+            lock (_pendingLock)
+            {
+                _pendingCheckpointsByMatchId.Remove(matchId);
+            }
+
+            _pendingWrites.Writer.TryWrite(new PendingRecordWrite(matchFinish, null, FirstAttempt));
         }
 
         internal void RecordCheckpoint(int matchId, MatchCheckpoint checkpoint)
@@ -59,85 +74,40 @@ namespace Game.Match
                 StateDocument = MatchCheckpointDocument.Write(checkpoint),
                 SavedAt = _timeProvider.GetUtcNow().UtcDateTime,
             };
-            _pendingWrites.Writer.TryWrite(new PendingRecordWrite(null, savedState));
+            lock (_pendingLock)
+            {
+                _pendingCheckpointsByMatchId[matchId] = savedState;
+            }
+
+            _pendingWrites.Writer.TryWrite(new PendingRecordWrite(null, matchId, FirstAttempt));
         }
 
-        internal Task FinishWritingAsync()
+        internal async Task FinishWritingAsync()
         {
             _pendingWrites.Writer.TryComplete();
             _writingStopped.TrySetResult();
-            Task pendingWriting = _writerTask;
+            await _writerTask;
+            Task[] finishRetries;
+            lock (_pendingLock)
+            {
+                finishRetries = _finishRetries.ToArray();
+            }
 
-            return pendingWriting;
+            await Task.WhenAll(finishRetries);
         }
 
-        private async Task WritePendingAsync()
+        private static bool IsTransient(Exception failure)
         {
-            await foreach (PendingRecordWrite pendingWrite in _pendingWrites.Reader.ReadAllAsync())
-            {
-                if (pendingWrite.FinishedMatch is FinishedMatchRecord finishedMatch)
-                {
-                    await WriteFinishAsync(finishedMatch);
-                }
-                else if (pendingWrite.SavedState is MatchState savedState)
-                {
-                    await WriteCheckpointAsync(savedState);
-                }
-            }
+            bool isTransient = (failure is NpgsqlException { IsTransient: true }) || (failure.InnerException is NpgsqlException { IsTransient: true });
+
+            return isTransient;
         }
 
-        private async Task WriteFinishAsync(FinishedMatchRecord finishedMatch)
+        private static bool IsFinishedTask(Task finishRetry)
         {
-            bool mustRetry;
-            do
-            {
-                bool isLastAttempt = _writingStopped.Task.IsCompleted;
-                bool isWritten = await AttemptToWriteFinishAsync(finishedMatch, isLastAttempt);
-                mustRetry = !isWritten && !isLastAttempt;
-                if (mustRetry)
-                {
-                    await Task.WhenAny(Task.Delay(_finishRetryDelay, _timeProvider), _writingStopped.Task);
-                }
-            } while (mustRetry);
-        }
+            bool isFinished = finishRetry.IsCompleted;
 
-        private async Task<bool> AttemptToWriteFinishAsync(FinishedMatchRecord finishedMatch, bool isLastAttempt)
-        {
-            bool isWritten = false;
-            try
-            {
-                await _matchParticipantRepository.WriteResultsAsync(finishedMatch.MatchId, finishedMatch.PlayerResults);
-                await _matchRecordRepository.FinishAsync(finishedMatch.MatchId, finishedMatch.EndReason, finishedMatch.FinishedAt);
-                await _matchStateRepository.DeleteAsync(finishedMatch.MatchId);
-                _log.InfoFormat(CultureInfo.InvariantCulture, FinishWrittenMessage, finishedMatch.MatchId, finishedMatch.EndReason);
-                isWritten = true;
-            }
-            catch (NpgsqlException exception)
-            {
-                LogFinishFailure(finishedMatch.MatchId, isLastAttempt, exception);
-            }
-            catch (DbUpdateException exception)
-            {
-                LogFinishFailure(finishedMatch.MatchId, isLastAttempt, exception);
-            }
-
-            return isWritten;
-        }
-
-        private async Task WriteCheckpointAsync(MatchState savedState)
-        {
-            try
-            {
-                await _matchStateRepository.SaveAsync(savedState);
-            }
-            catch (NpgsqlException exception)
-            {
-                LogWriteFailure(CheckpointNotWrittenMessage, savedState.MatchId, exception);
-            }
-            catch (DbUpdateException exception)
-            {
-                LogWriteFailure(CheckpointNotWrittenMessage, savedState.MatchId, exception);
-            }
+            return isFinished;
         }
 
         private static void LogWriteFailure(string failureMessage, int matchId, Exception exception)
@@ -145,15 +115,181 @@ namespace Game.Match
             _log.Error(string.Format(CultureInfo.InvariantCulture, failureMessage, matchId), exception);
         }
 
-        private static void LogFinishFailure(int matchId, bool isLastAttempt, Exception exception)
+        private static void ReportFinishWritten(MatchFinish matchFinish, bool isFinished)
         {
-            if (isLastAttempt)
+            if (isFinished)
             {
-                LogWriteFailure(FinishNotWrittenMessage, matchId, exception);
+                _log.InfoFormat(CultureInfo.InvariantCulture, FinishWrittenMessage, matchFinish.MatchId, matchFinish.EndReason);
             }
             else
             {
-                _log.Warn(string.Format(CultureInfo.InvariantCulture, FinishRetriedMessage, matchId), exception);
+                _log.WarnFormat(CultureInfo.InvariantCulture, FinishMissingMessage, matchFinish.MatchId);
+            }
+        }
+
+        private async Task WritePendingAsync()
+        {
+            await foreach (PendingRecordWrite pendingWrite in _pendingWrites.Reader.ReadAllAsync())
+            {
+                if (pendingWrite.MatchFinish is MatchFinish matchFinish)
+                {
+                    await WriteFinishAsync(matchFinish, pendingWrite.AttemptNumber);
+                }
+                else if (pendingWrite.CheckpointMatchId is int checkpointMatchId)
+                {
+                    await WriteCheckpointAsync(checkpointMatchId);
+                }
+            }
+        }
+
+        private async Task WriteFinishAsync(MatchFinish matchFinish, int attemptNumber)
+        {
+            bool isLastAttempt = _writingStopped.Task.IsCompleted;
+            Exception? failure = await AttemptToWriteFinishAsync(matchFinish);
+            if (failure is null)
+            {
+                _failingCheckpointMatchIds.Remove(matchFinish.MatchId);
+            }
+            else if (isLastAttempt)
+            {
+                LogWriteFailure(FinishNotWrittenMessage, matchFinish.MatchId, failure);
+            }
+            else if (!IsTransient(failure))
+            {
+                LogWriteFailure(FinishRejectedMessage, matchFinish.MatchId, failure);
+            }
+            else if (attemptNumber >= MostFinishAttempts)
+            {
+                _log.Error(string.Format(CultureInfo.InvariantCulture, FinishAbandonedMessage, matchFinish.MatchId, MostFinishAttempts), failure);
+            }
+            else
+            {
+                RetryFinish(matchFinish, attemptNumber, failure);
+            }
+        }
+
+        private void RetryFinish(MatchFinish matchFinish, int attemptNumber, Exception failure)
+        {
+            if (attemptNumber == FirstAttempt)
+            {
+                _log.Warn(string.Format(CultureInfo.InvariantCulture, FinishRetriedMessage, matchFinish.MatchId, FinishRetrySeconds, MostFinishAttempts), failure);
+            }
+
+            Task finishRetry = RetryFinishLaterAsync(matchFinish, attemptNumber + 1);
+            lock (_pendingLock)
+            {
+                _finishRetries.RemoveAll(IsFinishedTask);
+                _finishRetries.Add(finishRetry);
+            }
+        }
+
+        private async Task RetryFinishLaterAsync(MatchFinish matchFinish, int nextAttemptNumber)
+        {
+            await Task.WhenAny(Task.Delay(_finishRetryDelay, _timeProvider), _writingStopped.Task);
+            bool isQueued = _pendingWrites.Writer.TryWrite(new PendingRecordWrite(matchFinish, null, nextAttemptNumber));
+            if (!isQueued)
+            {
+                await WriteLastFinishAttemptAsync(matchFinish);
+            }
+        }
+
+        private async Task WriteLastFinishAttemptAsync(MatchFinish matchFinish)
+        {
+            Exception? failure = await AttemptToWriteFinishAsync(matchFinish);
+            if (failure is not null)
+            {
+                LogWriteFailure(FinishNotWrittenMessage, matchFinish.MatchId, failure);
+            }
+        }
+
+        private async Task<Exception?> AttemptToWriteFinishAsync(MatchFinish matchFinish)
+        {
+            Exception? failure = null;
+            try
+            {
+                bool isFinished = await _matchRecordRepository.FinishWithResultsAsync(matchFinish);
+                ReportFinishWritten(matchFinish, isFinished);
+            }
+            catch (NpgsqlException exception)
+            {
+                failure = exception;
+            }
+            catch (DbUpdateException exception)
+            {
+                failure = exception;
+            }
+
+            return failure;
+        }
+
+        private async Task WriteCheckpointAsync(int matchId)
+        {
+            MatchState? savedState = TakePendingCheckpoint(matchId);
+            if (savedState is not null)
+            {
+                await SaveCheckpointAsync(matchId, savedState);
+            }
+        }
+
+        private MatchState? TakePendingCheckpoint(int matchId)
+        {
+            MatchState? pendingState;
+            lock (_pendingLock)
+            {
+                _pendingCheckpointsByMatchId.Remove(matchId, out pendingState);
+            }
+
+            return pendingState;
+        }
+
+        private async Task SaveCheckpointAsync(int matchId, MatchState savedState)
+        {
+            try
+            {
+                bool isSaved = await _matchStateRepository.SaveAsync(savedState);
+                ReportCheckpointWritten(matchId, isSaved);
+            }
+            catch (NpgsqlException exception)
+            {
+                ReportCheckpointFailure(matchId, CheckpointFailedMessage, exception);
+            }
+            catch (DbUpdateException exception)
+            {
+                ReportCheckpointFailure(matchId, CheckpointFailedMessage, exception);
+            }
+        }
+
+        private void ReportCheckpointWritten(int matchId, bool isSaved)
+        {
+            if (!isSaved)
+            {
+                ReportCheckpointFailure(matchId, CheckpointMatchMissingMessage, null);
+            }
+            else if (_failingCheckpointMatchIds.Remove(matchId))
+            {
+                _log.InfoFormat(CultureInfo.InvariantCulture, CheckpointResumedMessage, matchId);
+            }
+        }
+
+        private void ReportCheckpointFailure(int matchId, string failureMessage, Exception? failure)
+        {
+            if (!_failingCheckpointMatchIds.Add(matchId))
+            {
+                return;
+            }
+
+            string checkpointMessage = string.Format(CultureInfo.InvariantCulture, failureMessage, matchId);
+            if (failure is null)
+            {
+                _log.Warn(checkpointMessage);
+            }
+            else if (IsTransient(failure))
+            {
+                _log.Warn(checkpointMessage, failure);
+            }
+            else
+            {
+                _log.Error(checkpointMessage, failure);
             }
         }
     }

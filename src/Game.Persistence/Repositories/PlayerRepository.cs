@@ -29,8 +29,12 @@ namespace Game.Persistence
             return playerCount;
         }
 
-        public async Task<PlayerCreationOutcome> CreateAsync(string username, string email, string passwordHash)
+        public async Task<PlayerCreation> CreateAsync(string username, string email, string passwordHash)
         {
+            ArgumentNullException.ThrowIfNull(username);
+            ArgumentNullException.ThrowIfNull(email);
+            ArgumentNullException.ThrowIfNull(passwordHash);
+
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
             var newPlayer = new Player
             {
@@ -39,18 +43,19 @@ namespace Game.Persistence
                 PasswordHash = passwordHash,
             };
             databaseContext.Players.Add(newPlayer);
-            PlayerCreationOutcome creationOutcome = PlayerCreationOutcome.Created;
+            PlayerCreation playerCreation;
             try
             {
                 await databaseContext.SaveChangesAsync();
+                playerCreation = new PlayerCreation(PlayerCreationOutcome.Created, newPlayer.PlayerId);
             }
             catch (DbUpdateException exception)
                 when (DatabaseViolation.IsUniqueViolation(exception))
             {
-                creationOutcome = DetermineTakenOutcome(DatabaseViolation.FindViolatedConstraint(exception));
+                playerCreation = new PlayerCreation(DetermineTakenOutcome(DatabaseViolation.FindViolatedConstraint(exception)), null);
             }
 
-            return creationOutcome;
+            return playerCreation;
         }
 
         [SuppressMessage("Performance", "CA1862", Justification = LowerCaseIndexJustification)]

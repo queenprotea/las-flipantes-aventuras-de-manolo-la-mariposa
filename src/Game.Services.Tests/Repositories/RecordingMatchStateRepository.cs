@@ -7,18 +7,11 @@ namespace Game.Services.Tests
 {
     internal sealed class RecordingMatchStateRepository : IMatchStateRepository
     {
-        public Task SaveAsync(MatchState savedState)
+        public Task<bool> SaveAsync(MatchState savedState)
         {
-            Task saving = Task.CompletedTask;
+            Task<bool> saving = Task.FromResult(true);
 
             return saving;
-        }
-
-        public Task DeleteAsync(int matchId)
-        {
-            Task deleting = Task.CompletedTask;
-
-            return deleting;
         }
 
         public Task<List<MatchState>> ListAsync()

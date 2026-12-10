@@ -43,7 +43,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedDeletion is not null)
             {
-                outcome = new AccountDeletionOutcome(TextKeys.Common.ServerErrorTitle, false);
+                outcome = new AccountDeletionOutcome(Notice.ChooseFailureKey(finishedDeletion.HasServerAnswered), false);
             }
 
             return outcome;
@@ -55,7 +55,7 @@ namespace Torres.Client.Flows
             {
                 DeleteAccountResult.Deleted => new AccountDeletionOutcome(null, true),
                 DeleteAccountResult.MatchInProgress => new AccountDeletionOutcome(TextKeys.AccountSettings.MatchInProgress, false),
-                DeleteAccountResult.DatabaseUnavailable => new AccountDeletionOutcome(TextKeys.Common.ServerErrorTitle, false),
+                DeleteAccountResult.DatabaseUnavailable => new AccountDeletionOutcome(TextKeys.Common.ServiceUnavailableTitle, false),
                 _ => throw new ArgumentOutOfRangeException(nameof(deletionResult)),
             };
 

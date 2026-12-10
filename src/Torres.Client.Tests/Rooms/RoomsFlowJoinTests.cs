@@ -166,14 +166,14 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenJoiningFindsTheDatabaseUnavailable_ShowsTheServerError()
+        public void Test_TakeOutcome_WhenJoiningFindsTheDatabaseUnavailable_ShowsTheServiceUnavailableNotice()
         {
             JoinWith(new JoinRoomResult { Status = JoinRoomStatus.DatabaseUnavailable });
 
             RoomsOutcome? outcome = _roomsFlow.TakeOutcome();
 
-            Notice serverError = Notice.CreateServerError();
-            Assert.Equal(serverError, outcome?.Notice);
+            Notice serviceUnavailable = Notice.CreateServiceUnavailable();
+            Assert.Equal(serviceUnavailable, outcome?.Notice);
         }
 
         [Fact]

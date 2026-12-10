@@ -99,15 +99,14 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheFriendsFail_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenTheFriendsFail_ReportsTheConnectionFailure()
         {
             _gameSessionConnection.FriendshipListReply = SampleClients.CreateFailedCallAsync<FriendshipListResponse>();
             _friendsFlow.Open();
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            bool? hasFailed = outcome?.HasFailed;
-            Assert.True(hasFailed);
+            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.FailureKey);
         }
 
         [Fact]
@@ -228,27 +227,25 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheRequestFindsTheDatabaseUnavailable_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenTheRequestFindsTheDatabaseUnavailable_ReportsTheServiceUnavailableNotice()
         {
             _gameSessionConnection.SendFriendRequestReply = Task.FromResult(FriendRequestResult.DatabaseUnavailable);
             _friendsFlow.SendFriendRequest(SampleClients.BetoId);
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            bool? hasFailed = outcome?.HasFailed;
-            Assert.True(hasFailed);
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.FailureKey);
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenSendingTheRequestFails_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenSendingTheRequestFails_ReportsTheConnectionFailure()
         {
             _gameSessionConnection.SendFriendRequestReply = SampleClients.CreateFailedCallAsync<FriendRequestResult>();
             _friendsFlow.SendFriendRequest(SampleClients.BetoId);
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            bool? hasFailed = outcome?.HasFailed;
-            Assert.True(hasFailed);
+            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.FailureKey);
         }
 
         [Fact]
@@ -263,15 +260,14 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenRejectingFindsTheDatabaseUnavailable_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenRejectingFindsTheDatabaseUnavailable_ReportsTheServiceUnavailableNotice()
         {
             _gameSessionConnection.RejectFriendRequestReply = Task.FromResult(FriendRequestResponseResult.DatabaseUnavailable);
             _friendsFlow.RejectFriendRequest(SampleClients.BetoId);
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            bool? hasFailed = outcome?.HasFailed;
-            Assert.True(hasFailed);
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.FailureKey);
         }
 
         [Fact]

@@ -123,7 +123,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                _outcome = CreateFailure(TextKeys.Common.ServerErrorTitle);
+                _outcome = CreateFailure(Notice.ChooseFailureKey(finishedLogin.HasServerAnswered));
             }
         }
 
@@ -144,7 +144,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case LoginStatus.DatabaseUnavailable:
-                    _outcome = CreateFailure(TextKeys.Common.ServerErrorTitle);
+                    _outcome = CreateFailure(TextKeys.Common.ServiceUnavailableTitle);
                     break;
 
                 default:
@@ -189,7 +189,8 @@ namespace Torres.Client.Flows
             else
             {
                 _gameSessionConnection.AbandonSession();
-                _outcome = CreateFailure(TextKeys.Common.ServerErrorTitle);
+                string failureKey = (opening?.Status == OpenSessionStatus.AccountNotFound) ? TextKeys.Login.AccountGone : TextKeys.Common.ServerErrorTitle;
+                _outcome = CreateFailure(failureKey);
             }
         }
 

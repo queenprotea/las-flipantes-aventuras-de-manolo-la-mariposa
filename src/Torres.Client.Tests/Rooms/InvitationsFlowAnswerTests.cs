@@ -155,14 +155,14 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheAnswerFindsTheDatabaseUnavailable_ShowsTheServerError()
+        public void Test_TakeOutcome_WhenTheAnswerFindsTheDatabaseUnavailable_ShowsTheServiceUnavailableNotice()
         {
             AnswerWith(new RespondInvitationResult { Status = RespondInvitationStatus.DatabaseUnavailable });
 
             InvitationsOutcome? outcome = _invitationsFlow.TakeOutcome();
 
-            Notice serverError = Notice.CreateServerError();
-            Assert.Equal(serverError, outcome?.Notice);
+            Notice serviceUnavailable = Notice.CreateServiceUnavailable();
+            Assert.Equal(serviceUnavailable, outcome?.Notice);
         }
 
         [Fact]

@@ -23,7 +23,7 @@ namespace Torres.Client.Flows
 
         private TimeSpan _sinceFriendshipRefresh;
         private bool _needsRender;
-        private bool _hasFailed;
+        private string? _failureKey;
         private bool _showsSentRequests;
 
         internal FriendsFlow(IGameSessionConnection gameSessionConnection, PlayerSession playerSession, TimeSpan friendshipListRefreshPeriod)
@@ -77,13 +77,13 @@ namespace Torres.Client.Flows
             FollowResponse();
             FollowRemoval();
             FriendsOutcome? outcome = null;
-            if (_needsRender || _hasFailed || _showsSentRequests)
+            if (_needsRender || (_failureKey is not null) || _showsSentRequests)
             {
-                outcome = new FriendsOutcome(_needsRender, _hasFailed, _showsSentRequests);
+                outcome = new FriendsOutcome(_needsRender, _failureKey, _showsSentRequests);
             }
 
             _needsRender = false;
-            _hasFailed = false;
+            _failureKey = null;
             _showsSentRequests = false;
 
             return outcome;
@@ -188,7 +188,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                Fail();
+                Fail(finishedFriendshipRequest.HasServerAnswered);
             }
         }
 
@@ -201,7 +201,7 @@ namespace Torres.Client.Flows
             }
             else if (searchUpdate == PlayerSearchUpdate.Failed)
             {
-                Fail();
+                Fail(_playerSearch.HasServerAnswered);
             }
         }
 
@@ -219,7 +219,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                Fail();
+                Fail(finishedRequest.HasServerAnswered);
             }
         }
 
@@ -246,7 +246,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case FriendRequestResult.DatabaseUnavailable:
-                    Fail();
+                    Fail(true);
                     break;
 
                 default:
@@ -270,7 +270,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                Fail();
+                Fail(finishedResponse.IsSuccessful || finishedResponse.HasServerAnswered);
             }
         }
 
@@ -290,7 +290,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                Fail();
+                Fail(finishedRemoval.IsSuccessful || finishedRemoval.HasServerAnswered);
             }
         }
 
@@ -304,10 +304,10 @@ namespace Torres.Client.Flows
             }
         }
 
-        private void Fail()
+        private void Fail(bool hasServerAnswered)
         {
             ForgetRequests();
-            _hasFailed = true;
+            _failureKey = Notice.ChooseFailureKey(hasServerAnswered);
         }
 
         internal void ForgetRequests()

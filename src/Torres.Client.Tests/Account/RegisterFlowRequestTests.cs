@@ -46,7 +46,7 @@ namespace Torres.Client.Tests
         [InlineData(RegistrationResult.InvalidPassword, TextKeys.Register.PasswordInvalidFormat)]
         [InlineData(RegistrationResult.TooManyRequests, TextKeys.Alerts.TooManyCodesBody)]
         [InlineData(RegistrationResult.MailDeliveryFailed, TextKeys.Alerts.EmailFailedBody)]
-        [InlineData(RegistrationResult.DatabaseUnavailable, TextKeys.Common.ServerErrorTitle)]
+        [InlineData(RegistrationResult.DatabaseUnavailable, TextKeys.Common.ServiceUnavailableTitle)]
         public void Test_TakeOutcome_WithARefusedCodeRequest_ShowsItsMessage(RegistrationResult requestResult, string messageKey)
         {
             RequestCodeWith(requestResult);
@@ -152,13 +152,13 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheConfirmationFindsTheDatabaseUnavailable_ShowsTheServerError()
+        public void Test_TakeOutcome_WhenTheConfirmationFindsTheDatabaseUnavailable_ShowsTheServiceUnavailableNotice()
         {
             ConfirmWith(new RegistrationConfirmationResult { Status = RegistrationConfirmationStatus.DatabaseUnavailable });
 
             RegisterOutcome? outcome = _registerFlow.TakeOutcome();
 
-            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.MessageKey);
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.MessageKey);
         }
 
         [Fact]

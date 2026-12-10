@@ -43,6 +43,7 @@ namespace Torres.Client
         private MatchScreen? _matchScreen;
         private MatchPause? _matchPause;
         private DisconnectionScreen? _disconnectionScreen;
+        private ConnectionLostScreen? _connectionLostScreen;
         private ResumeScreen? _resumeScreen;
         private RoomScreen? _roomScreen;
         private InitialPlacementScreen? _initialPlacementScreen;
@@ -176,6 +177,8 @@ namespace Torres.Client
             _screensById.Add(ScreenId.Result, new ResultScreen(new MatchSummaryFlow(_playerSession), _matchPause, pauseCards));
             _disconnectionScreen = new DisconnectionScreen(new DisconnectionFlow(_gameSessionConnection, _playerSession), _matchPause, pauseCards);
             _screensById.Add(ScreenId.Disconnection, _disconnectionScreen);
+            _connectionLostScreen = new ConnectionLostScreen(new DisconnectionFlow(_gameSessionConnection, _playerSession));
+            _screensById.Add(ScreenId.ConnectionLost, _connectionLostScreen);
             _resumeScreen = new ResumeScreen(new ResumeFlow(_gameSessionConnection, _playerSession), _matchPause, pauseCards);
             _screensById.Add(ScreenId.Resume, _resumeScreen);
             _screensById.Add(ScreenId.MatchInProgress, new MatchInProgressScreen(new MatchInProgressFlow(_gameSessionConnection, _playerSession), _matchPause, pauseCards));
@@ -248,7 +251,7 @@ namespace Torres.Client
             }
             else if (_gameSessionConnection.WasConnectionLost)
             {
-                EndGameSession(TextKeys.Common.ServerErrorTitle);
+                WaitForReconnectionOutsideMatch();
             }
             else
             {
@@ -293,6 +296,12 @@ namespace Torres.Client
             _playerSession.LoseConnection(DateTime.UtcNow);
             _isMatchReturnPending = false;
             ShowScreen(ScreenId.Disconnection);
+        }
+
+        private void WaitForReconnectionOutsideMatch()
+        {
+            _gameSessionConnection.AbortSessionChannel();
+            ShowScreen(ScreenId.ConnectionLost);
         }
 
         private void EndGameSession(string noticeKey)
@@ -551,6 +560,7 @@ namespace Torres.Client
             }
 
             FollowDisconnectionRequests();
+            FollowConnectionLostRequests();
             FollowResumeRequests();
 
             if ((_guestAccessScreen is not null) && _guestAccessScreen.WasServerUnreachable)
@@ -572,9 +582,10 @@ namespace Torres.Client
 
             if (_passwordRecoveryScreen.WasServerUnreachable)
             {
+                string failureNoticeKey = _passwordRecoveryScreen.FailureNoticeKey;
                 _passwordRecoveryScreen.ClearRequests();
                 ShowScreen(ScreenId.Login);
-                _loginScreen?.ShowNotice(TextKeys.Common.ServerErrorTitle);
+                _loginScreen?.ShowNotice(failureNoticeKey);
             }
             else if (_passwordRecoveryScreen.WasPasswordReset)
             {
@@ -599,7 +610,7 @@ namespace Torres.Client
             else if (_disconnectionScreen.WasSessionRefused)
             {
                 _disconnectionScreen.ClearRequests();
-                EndGameSession(TextKeys.Common.ServerErrorTitle);
+                EndGameSession(_disconnectionScreen.RefusalNoticeKey);
             }
             else if (_disconnectionScreen.HasMatchEndedWhileAway)
             {
@@ -611,6 +622,42 @@ namespace Torres.Client
                 _disconnectionScreen.ClearRequests();
                 ShowScreen(ScreenId.Resume);
             }
+        }
+
+        private void FollowConnectionLostRequests()
+        {
+            if (_connectionLostScreen is null)
+            {
+                return;
+            }
+
+            if (_connectionLostScreen.WasLogInRequested)
+            {
+                _connectionLostScreen.ClearRequests();
+                LeaveEndedSession();
+            }
+            else if (_connectionLostScreen.WasSessionRefused)
+            {
+                _connectionLostScreen.ClearRequests();
+                EndGameSession(_connectionLostScreen.RefusalNoticeKey);
+            }
+            else if (_connectionLostScreen.IsMatchAwaitingPlayers)
+            {
+                _connectionLostScreen.ClearRequests();
+                ShowScreen(ScreenId.Resume);
+            }
+            else if (_connectionLostScreen.IsResumed)
+            {
+                _connectionLostScreen.ClearRequests();
+                ShowScreen(FindScreenAfterReconnection());
+            }
+        }
+
+        private ScreenId FindScreenAfterReconnection()
+        {
+            ScreenId nextScreen = _playerSession.CurrentRoom is null ? ScreenId.MainMenu : ScreenId.Room;
+
+            return nextScreen;
         }
 
         private void FollowResumeRequests()

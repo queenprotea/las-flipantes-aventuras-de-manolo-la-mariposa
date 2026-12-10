@@ -18,6 +18,7 @@ namespace Game.Services
         private const string ReportRecordedMessage = "Player {0} reported a message of player {1} in room {2}.";
         private const string TemporaryBanAppliedMessage = "Player {0} received a ban of level {1} until {2:O}.";
         private const string PermanentBanAppliedMessage = "Player {0} received a permanent ban.";
+        private const string ReportPlaceMissingMessage = "The report of player {0} about a message in room {1} was not recorded because the room or its match is not in the database.";
         private const string SanctionFailedMessage = "The database could not be used while judging the sanction of player {0}; the next report judges it again.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(ReportRecorder));
@@ -40,7 +41,7 @@ namespace Game.Services
             _sanctionPolicy = sanctionPolicy;
         }
 
-        internal async Task<bool> RecordReportAsync(int reporterOwnerId, ReportTarget reportTarget)
+        internal async Task<ReportCreationOutcome> RecordReportAsync(int reporterOwnerId, ReportTarget reportTarget)
         {
             SanctionPolicy sanctionPolicy = RequirePolicy();
             var newReport = new Report
@@ -52,14 +53,17 @@ namespace Game.Services
                 CreatedAt = _timeProvider.GetUtcNow().UtcDateTime,
             };
             ReportCreationOutcome creationOutcome = await _reportRepository.CreateAsync(newReport);
-            bool wasRecorded = creationOutcome == ReportCreationOutcome.Created;
-            if (wasRecorded)
+            if (creationOutcome == ReportCreationOutcome.Created)
             {
                 _log.InfoFormat(CultureInfo.InvariantCulture, ReportRecordedMessage, reporterOwnerId, reportTarget.AuthorOwnerId, reportTarget.RoomId);
                 await JudgeSanctionAfterReportAsync(newReport, sanctionPolicy);
             }
+            else if (creationOutcome == ReportCreationOutcome.RoomMissing)
+            {
+                _log.WarnFormat(CultureInfo.InvariantCulture, ReportPlaceMissingMessage, reporterOwnerId, reportTarget.RoomId);
+            }
 
-            return wasRecorded;
+            return creationOutcome;
         }
 
         private async Task JudgeSanctionAfterReportAsync(Report recordedReport, SanctionPolicy sanctionPolicy)

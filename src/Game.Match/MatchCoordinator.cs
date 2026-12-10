@@ -282,8 +282,7 @@ namespace Game.Match
             int matchId;
             try
             {
-                matchId = await _matchRepositories.MatchRecordRepository.CreateAsync(matchOpening.RoomId, seatedEntrants.Count);
-                await _matchRepositories.MatchParticipantRepository.AddAsync(matchId, MatchRecordConversion.BuildSeatedPlayers(seatedEntrants));
+                matchId = await _matchRepositories.MatchRecordRepository.CreateWithParticipantsAsync(matchOpening.RoomId, seatedEntrants.Count, MatchRecordConversion.BuildSeatedPlayers(seatedEntrants));
                 var liveMatch = new LiveMatch(new SeatedMatch(matchId, matchOpening.RoomCode, seatedEntrants, _startingLayout), matchTable, _matchRecordWriter, _timeProvider, _matchListener, timeLimits);
                 OpenMatch(liveMatch, entrantIds);
             }

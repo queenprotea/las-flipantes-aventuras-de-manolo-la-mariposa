@@ -8,6 +8,8 @@ namespace Game.Persistence
 {
     public sealed class RoomInvitationRepository : IRoomInvitationRepository
     {
+        internal const string RoomForeignKey = "fk_room_invitation_room";
+
         private readonly IDbContextFactory<TorresDbContext> _contextFactory;
 
         public RoomInvitationRepository(IDbContextFactory<TorresDbContext> contextFactory)
@@ -64,6 +66,13 @@ namespace Game.Persistence
             return deletion;
         }
 
+        internal static bool IsMissingRoomViolation(DbUpdateException exception)
+        {
+            bool isMissingRoomViolation = DatabaseViolation.FindViolatedConstraint(exception) == RoomForeignKey;
+
+            return isMissingRoomViolation;
+        }
+
         private async Task<InvitationCreationOutcome> StoreAsync(RoomInvitationRecord newInvitation)
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
@@ -77,6 +86,11 @@ namespace Game.Persistence
                 when (DatabaseViolation.IsUniqueViolation(exception))
             {
                 creationOutcome = InvitationCreationOutcome.AlreadyPending;
+            }
+            catch (DbUpdateException exception)
+                when (IsMissingRoomViolation(exception))
+            {
+                creationOutcome = InvitationCreationOutcome.RoomMissing;
             }
             catch (DbUpdateException exception)
                 when (DatabaseViolation.IsForeignKeyViolation(exception))

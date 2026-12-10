@@ -67,6 +67,12 @@
   <data name="Common.ServerErrorDetail" xml:space="preserve">
     <value>Revisa tu conexión e inténtalo de nuevo.</value>
   </data>
+  <data name="Common.ServiceUnavailableTitle" xml:space="preserve">
+    <value>El servidor no puede atender tu solicitud en este momento.</value>
+  </data>
+  <data name="Common.ServiceUnavailableDetail" xml:space="preserve">
+    <value>Inténtalo de nuevo en unos minutos.</value>
+  </data>
   <data name="Common.RetryButton" xml:space="preserve">
     <value>Reintentar</value>
   </data>
@@ -186,6 +192,9 @@
   </data>
   <data name="Login.SignedInElsewhere" xml:space="preserve">
     <value>Tu cuenta inició sesión en otro equipo, así que esta sesión se cerró.</value>
+  </data>
+  <data name="Login.AccountGone" xml:space="preserve">
+    <value>Tu cuenta ya no está disponible. Inicia sesión de nuevo.</value>
   </data>
   <data name="Login.PasswordChanged" xml:space="preserve">
     <value>Tu contraseña se cambió. Ya puedes entrar.</value>
@@ -1119,6 +1128,15 @@
   </data>
   <data name="Disconnection.PlayersLabel" xml:space="preserve">
     <value>Jugadores</value>
+  </data>
+  <data name="ConnectionLost.HeaderLabel" xml:space="preserve">
+    <value>conexión</value>
+  </data>
+  <data name="ConnectionLost.ReconnectingStatus" xml:space="preserve">
+    <value>Intentando volver a conectar con el servidor…</value>
+  </data>
+  <data name="ConnectionLost.BackToLogInButton" xml:space="preserve">
+    <value>Volver al inicio de sesión</value>
   </data>
   <data name="Resume.HeaderLabel" xml:space="preserve">
     <value>reanudando</value>

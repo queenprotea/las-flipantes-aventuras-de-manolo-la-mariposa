@@ -53,7 +53,18 @@ namespace Torres.Client.Tests
 
             HistoryOutcome? outcome = _historyFlow.TakeOutcome();
 
-            Assert.Equal(new HistoryOutcome(null), outcome);
+            Assert.Equal(new HistoryOutcome(null, false), outcome);
+        }
+
+        [Fact]
+        public void Test_TakeOutcome_WhenTheServerAnswersWithAFault_ReportsThatTheServerAnswered()
+        {
+            _gameSessionConnection.MatchHistoryReply = SampleClients.CreateFaultedCallAsync<MatchHistoryResponse>();
+            _historyFlow.Open();
+
+            HistoryOutcome? outcome = _historyFlow.TakeOutcome();
+
+            Assert.Equal(new HistoryOutcome(null, true), outcome);
         }
 
         [Fact]

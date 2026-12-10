@@ -51,14 +51,14 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheDatabaseIsUnavailable_ShowsTheServerError()
+        public void Test_TakeOutcome_WhenTheDatabaseIsUnavailable_ShowsTheServiceUnavailableNotice()
         {
             _accountConnection.LoginReply = Task.FromResult(new LoginResult { Status = LoginStatus.DatabaseUnavailable });
             _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
 
             LoginOutcome? outcome = _loginFlow.TakeOutcome();
 
-            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.ErrorKey);
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.ErrorKey);
         }
 
         [Fact]
@@ -80,6 +80,17 @@ namespace Torres.Client.Tests
             LoginOutcome? outcome = _loginFlow.TakeOutcome();
 
             Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.ErrorKey);
+        }
+
+        [Fact]
+        public void Test_TakeOutcome_WhenTheAccountIsGone_ShowsTheAccountGoneNotice()
+        {
+            _gameSessionConnection.OpenReply = Task.FromResult(new OpenSessionResult { Status = OpenSessionStatus.AccountNotFound });
+            _loginFlow.StartLogin(SampleClients.AnaUsername, SampleClients.Password);
+
+            LoginOutcome? outcome = _loginFlow.TakeOutcome();
+
+            Assert.Equal(TextKeys.Login.AccountGone, outcome?.ErrorKey);
         }
 
         [Fact]

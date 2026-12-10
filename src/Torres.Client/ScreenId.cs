@@ -46,6 +46,8 @@ namespace Torres.Client
 
         Disconnection,
 
+        ConnectionLost,
+
         Resume,
 
         MatchInProgress,

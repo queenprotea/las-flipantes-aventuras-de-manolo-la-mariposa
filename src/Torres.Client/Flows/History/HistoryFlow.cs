@@ -89,11 +89,11 @@ namespace Torres.Client.Flows
             {
                 ShownPageNumber = historyPage.PageNumber;
                 PageCount = historyPage.PageCount;
-                outcome = new HistoryOutcome(historyPage);
+                outcome = new HistoryOutcome(historyPage, true);
             }
             else if (finishedRequest is not null)
             {
-                outcome = new HistoryOutcome(null);
+                outcome = new HistoryOutcome(null, finishedRequest.HasServerAnswered);
             }
 
             return outcome;

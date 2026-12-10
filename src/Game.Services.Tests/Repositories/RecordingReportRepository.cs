@@ -11,10 +11,18 @@ namespace Game.Services.Tests
     {
         internal List<Report> Reports { get; } = new List<Report>();
 
+        internal bool IsRoomMissing { get; set; }
+
         public Task<ReportCreationOutcome> CreateAsync(Report newReport)
         {
-            Reports.Add(newReport);
-            Task<ReportCreationOutcome> creation = Task.FromResult(ReportCreationOutcome.Created);
+            ReportCreationOutcome creationOutcome = ReportCreationOutcome.RoomMissing;
+            if (!IsRoomMissing)
+            {
+                Reports.Add(newReport);
+                creationOutcome = ReportCreationOutcome.Created;
+            }
+
+            Task<ReportCreationOutcome> creation = Task.FromResult(creationOutcome);
 
             return creation;
         }

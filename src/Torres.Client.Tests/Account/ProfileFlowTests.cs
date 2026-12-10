@@ -205,13 +205,13 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheStorageIsUnavailable_ShowsTheServerError()
+        public void Test_TakeOutcome_WhenTheStorageIsUnavailable_ShowsTheServiceUnavailableNotice()
         {
             SaveWith(UpdateProfileStatus.StorageUnavailable);
 
             ProfileOutcome? outcome = _profileFlow.TakeOutcome();
 
-            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.Message?.TextKey);
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.Message?.TextKey);
         }
 
         [Fact]

@@ -23,6 +23,8 @@ namespace Game.Persistence.Tests
         private static readonly int[] _firstMatchOnly = new int[] { FirstMatchId };
         private static readonly int[] _secondThenFirst = new int[] { SecondMatchId, FirstMatchId };
         private static readonly int[] _firstAndThird = new int[] { FirstMatchId, ThirdMatchId };
+        private static readonly int[] _anaAndBetoIds = new int[] { SampleRecords.AnaId, SampleRecords.BetoId };
+        private static readonly int?[] _noScores = new int?[] { null, null };
 
         private readonly SampleContextFactory _contextFactory = new SampleContextFactory();
         private readonly MatchRecordRepository _matchRecordRepository;
@@ -33,9 +35,9 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_CreateAsync_ForARoom_LeavesItInProgress()
+        public async Task Test_CreateWithParticipantsAsync_ForARoom_LeavesItInProgress()
         {
-            await _matchRecordRepository.CreateAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers);
+            await _matchRecordRepository.CreateWithParticipantsAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers, CreateSeatedAnaAndBeto());
 
             List<MatchRecord> storedMatches = await _contextFactory.ListAsync<MatchRecord>();
             MatchRecord storedMatch = storedMatches.Single();
@@ -43,13 +45,41 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public async Task Test_CreateAsync_ForARoom_StoresThePlayerCount()
+        public async Task Test_CreateWithParticipantsAsync_ForARoom_StoresThePlayerCount()
         {
-            await _matchRecordRepository.CreateAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers);
+            await _matchRecordRepository.CreateWithParticipantsAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers, CreateSeatedAnaAndBeto());
 
             List<MatchRecord> storedMatches = await _contextFactory.ListAsync<MatchRecord>();
             MatchRecord storedMatch = storedMatches.Single();
             Assert.Equal(SampleRecords.TwoPlayers, storedMatch.PlayerCount);
+        }
+
+        [Fact]
+        public async Task Test_CreateWithParticipantsAsync_WithTwoSeats_StoresBothPlayers()
+        {
+            await _matchRecordRepository.CreateWithParticipantsAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers, CreateSeatedAnaAndBeto());
+
+            List<MatchParticipant> storedParticipants = await _contextFactory.ListAsync<MatchParticipant>();
+            Assert.Equal(_anaAndBetoIds, storedParticipants.Select(storedParticipant => storedParticipant.PlayerId).Order());
+        }
+
+        [Fact]
+        public async Task Test_CreateWithParticipantsAsync_WithTwoSeats_LinksThemToTheNewMatch()
+        {
+            int createdMatchId = await _matchRecordRepository.CreateWithParticipantsAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers, CreateSeatedAnaAndBeto());
+
+            List<MatchParticipant> storedParticipants = await _contextFactory.ListAsync<MatchParticipant>();
+            int[] createdMatchOnly = new int[] { createdMatchId };
+            Assert.Equal(createdMatchOnly, storedParticipants.Select(storedParticipant => storedParticipant.MatchId).Distinct());
+        }
+
+        [Fact]
+        public async Task Test_CreateWithParticipantsAsync_WithTwoSeats_LeavesThemWithoutScore()
+        {
+            await _matchRecordRepository.CreateWithParticipantsAsync(SampleRecords.FirstRoomId, SampleRecords.TwoPlayers, CreateSeatedAnaAndBeto());
+
+            List<MatchParticipant> storedParticipants = await _contextFactory.ListAsync<MatchParticipant>();
+            Assert.Equal(_noScores, storedParticipants.Select(storedParticipant => storedParticipant.FinalScore));
         }
 
         [Fact]
@@ -216,6 +246,25 @@ namespace Game.Persistence.Tests
         {
             await _contextFactory.AddAsync(match);
             await _contextFactory.AddAsync(new MatchParticipant { MatchId = match.MatchId, SeatNumber = SampleRecords.FirstSeat, PlayerId = SampleRecords.AnaId });
+        }
+
+        private static List<MatchParticipant> CreateSeatedAnaAndBeto()
+        {
+            var seatedPlayers = new List<MatchParticipant>
+            {
+                new MatchParticipant
+                {
+                    SeatNumber = SampleRecords.FirstSeat,
+                    PlayerId = SampleRecords.AnaId,
+                },
+                new MatchParticipant
+                {
+                    SeatNumber = SampleRecords.SecondSeat,
+                    PlayerId = SampleRecords.BetoId,
+                },
+            };
+
+            return seatedPlayers;
         }
     }
 }

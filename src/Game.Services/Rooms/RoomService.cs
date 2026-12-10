@@ -31,6 +31,7 @@ namespace Game.Services
         private const string MemberKickedMessage = "Player {0} was removed from room {1} by its host.";
         private const string MemberTimedOutMessage = "Player {0} lost their seat in room {1} after being inactive.";
         private const string RoomClosedMessage = "Room {0} closed because nobody was left.";
+        private const string RoomCloseUnrecordedMessage = "Room {0} closed because nobody was left, but it is not open in the database, so its closing was not recorded.";
         private const string CloseFailedMessage = "Room {0} could not be closed in the database; the next start up closes it.";
         private const string RoomRestoredMessage = "Room {0} was opened again with code {1} for a match left in progress by the previous run.";
         private const string RoomNotRestoredMessage = "The room with code {0} of a match left in progress could not be opened again; that match has no chat.";
@@ -604,8 +605,15 @@ namespace Game.Services
         {
             try
             {
-                await _roomRecordRepository.CloseAsync(room.RoomId, ReadNow());
-                _log.InfoFormat(CultureInfo.InvariantCulture, RoomClosedMessage, room.RoomId);
+                bool wasClosed = await _roomRecordRepository.CloseAsync(room.RoomId, ReadNow());
+                if (wasClosed)
+                {
+                    _log.InfoFormat(CultureInfo.InvariantCulture, RoomClosedMessage, room.RoomId);
+                }
+                else
+                {
+                    _log.WarnFormat(CultureInfo.InvariantCulture, RoomCloseUnrecordedMessage, room.RoomId);
+                }
             }
             catch (NpgsqlException exception)
             {

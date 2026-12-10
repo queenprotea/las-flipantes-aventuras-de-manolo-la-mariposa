@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Game.Contracts;
 
 using Torres.Client.Flows;
+using Torres.Client.Localization;
 
 using Xunit;
 
@@ -37,14 +38,25 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheSearchFails_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenTheSearchFails_ReportsTheConnectionFailure()
         {
             _gameSessionConnection.FindPlayerByUsernameReply = SampleClients.CreateFailedCallAsync<PlayerSearchResponse>();
             _friendsFlow.Search(SampleClients.BetoUsername);
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            Assert.True(outcome?.HasFailed);
+            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.FailureKey);
+        }
+
+        [Fact]
+        public void Test_TakeOutcome_WhenTheSearchEndsWithAFault_ReportsTheServiceUnavailableNotice()
+        {
+            _gameSessionConnection.FindPlayerByUsernameReply = SampleClients.CreateFaultedCallAsync<PlayerSearchResponse>();
+            _friendsFlow.Search(SampleClients.BetoUsername);
+
+            FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
+
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.FailureKey);
         }
 
         [Fact]
@@ -59,25 +71,25 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenAcceptingFails_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenAcceptingFails_ReportsTheConnectionFailure()
         {
             _gameSessionConnection.AcceptFriendRequestReply = SampleClients.CreateFailedCallAsync<FriendRequestResponseResult>();
             _friendsFlow.AcceptFriendRequest(SampleClients.BetoId);
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            Assert.True(outcome?.HasFailed);
+            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.FailureKey);
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenRemovingFails_ReportsTheFailure()
+        public void Test_TakeOutcome_WhenRemovingFails_ReportsTheConnectionFailure()
         {
             _gameSessionConnection.RemoveFriendReply = SampleClients.CreateFailedCallAsync<FriendRemovalResult>();
             _friendsFlow.RemoveFriend(SampleClients.BetoId);
 
             FriendsOutcome? outcome = _friendsFlow.TakeOutcome();
 
-            Assert.True(outcome?.HasFailed);
+            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.FailureKey);
         }
 
         [Fact]

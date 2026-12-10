@@ -27,6 +27,14 @@ namespace Game.Persistence.Tests
             return violation;
         }
 
+        internal static DbUpdateException CreateForeignKeyViolationOf(string constraintName)
+        {
+            var postgresError = new PostgresException(FailureMessage, Severity, Severity, PostgresErrorCodes.ForeignKeyViolation, constraintName: constraintName);
+            var violation = new DbUpdateException(FailureMessage, postgresError);
+
+            return violation;
+        }
+
         internal static DbUpdateException CreateFailureWithoutPostgresError()
         {
             var violation = new DbUpdateException(FailureMessage, new InvalidOperationException(FailureMessage));

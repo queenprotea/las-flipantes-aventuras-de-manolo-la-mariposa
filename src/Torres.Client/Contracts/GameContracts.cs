@@ -353,6 +353,9 @@ namespace Game.Contracts
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         SessionTokenExpired = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountNotFound = 3,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

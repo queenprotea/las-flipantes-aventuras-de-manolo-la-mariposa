@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -52,21 +51,23 @@ namespace Game.Persistence.Tests
         }
 
         [Fact]
-        public void Test_RejectUnexpectedViolation_OfTheOpenCodeIndex_IgnoresIt()
+        public void Test_IsOpenCodeViolation_OfTheOpenCodeIndex_ReturnsTrue()
         {
             DbUpdateException violation = SampleViolations.CreateUniqueViolation(RoomRecordRepository.OpenCodeIndex);
 
-            Exception? rejection = Record.Exception(() => RoomRecordRepository.RejectUnexpectedViolation(violation));
+            bool isOpenCodeViolation = RoomRecordRepository.IsOpenCodeViolation(violation);
 
-            Assert.Null(rejection);
+            Assert.True(isOpenCodeViolation);
         }
 
         [Fact]
-        public void Test_RejectUnexpectedViolation_OfAnotherIndex_ThrowsInvalidOperationException()
+        public void Test_IsOpenCodeViolation_OfAnotherIndex_ReturnsFalse()
         {
             DbUpdateException violation = SampleViolations.CreateUniqueViolation(OtherIndex);
 
-            Assert.Throws<InvalidOperationException>(() => RoomRecordRepository.RejectUnexpectedViolation(violation));
+            bool isOpenCodeViolation = RoomRecordRepository.IsOpenCodeViolation(violation);
+
+            Assert.False(isOpenCodeViolation);
         }
     }
 }

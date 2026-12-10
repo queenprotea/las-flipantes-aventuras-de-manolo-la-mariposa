@@ -68,7 +68,7 @@ namespace Game.Services.Tests
             RoomService roomService = CreateRoomService(callerSessions, roomRegistry, fakeTimeProvider);
             MatchService matchService = CreateMatchService(callerSessions, new RoomSetup(roomRegistry, roomService), fakeTimeProvider);
             AvatarUploadRegistry avatarUploadRegistry = CreateAvatarUploadRegistry(callerSessions, fakeTimeProvider);
-            var sessionService = new SessionService(callerSessions.Registry, new SessionTokenIssuer(SigningKey, fakeTimeProvider), roomService, matchService, avatarUploadRegistry, KeepAliveTiming);
+            var sessionService = new SessionService(callerSessions.Registry, new SessionTokenIssuer(SigningKey, fakeTimeProvider), roomService, matchService, avatarUploadRegistry, KeepAliveTiming, playerRepository);
             var friendsService = new FriendsService(callerSessions.Registry, playerRepository, new RecordingFriendshipRepository());
             var invitationService = new InvitationService(callerSessions.Registry, roomRegistry, roomService, new RecordingRoomInvitationRepository(), playerRepository, new RecordingEmailSender(), fakeTimeProvider);
             var reportRecorder = new ReportRecorder(new RecordingReportRepository(), sanctionRepository, fakeTimeProvider);

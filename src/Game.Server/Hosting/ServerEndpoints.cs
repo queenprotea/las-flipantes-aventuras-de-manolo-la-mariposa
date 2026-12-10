@@ -14,7 +14,9 @@ using log4net;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Game.Server
 {
@@ -22,6 +24,9 @@ namespace Game.Server
     {
         private const string MetadataHostName = "localhost";
         private const string MetadataPublishedMessage = "Service metadata published on {0}";
+        private const string FrameworkLogCategory = "Microsoft";
+        private const string HostLifetimeLogCategory = "Microsoft.Hosting.Lifetime";
+        private const string CoreWcfLogCategory = "CoreWCF";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(ServerEndpoints));
 
@@ -29,6 +34,8 @@ namespace Game.Server
         private readonly SessionSettings _sessionSettings;
         private readonly X509Certificate2 _serverCertificate;
         private readonly Uri _metadataBaseAddress;
+
+        private ServiceErrorBehavior? _errorBehavior;
 
         public ServerEndpoints(ServerSettings serverSettings, SessionSettings sessionSettings, X509Certificate2 serverCertificate)
         {
@@ -40,17 +47,23 @@ namespace Game.Server
 
         public void ConfigureHost(WebApplicationBuilder builder)
         {
+            ArgumentNullException.ThrowIfNull(builder);
+
+            SendFrameworkLogsToLog4Net(builder.Logging);
             builder.WebHost.UseNetTcp(_serverSettings.NetTcpPort);
             builder.Services.AddServiceModelServices();
             if (_serverSettings.PublishesServiceMetadata)
             {
-                builder.WebHost.ConfigureKestrel(kestrelOptions => kestrelOptions.ListenLocalhost(_serverSettings.MetadataHttpPort));
+                builder.WebHost.ConfigureKestrel(ListenForMetadata);
                 builder.Services.AddServiceModelMetadata();
             }
         }
 
         public void Publish(WebApplication app)
         {
+            ArgumentNullException.ThrowIfNull(app);
+
+            _errorBehavior = new ServiceErrorBehavior(new ServiceErrorLogger(app.Services.GetRequiredService<SessionRegistry>()));
             if (_serverSettings.PublishesServiceMetadata)
             {
                 ServiceMetadataBehavior metadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
@@ -59,6 +72,15 @@ namespace Game.Server
             }
 
             app.UseServiceModel(AddEndpoints);
+        }
+
+        private static void SendFrameworkLogsToLog4Net(ILoggingBuilder loggingBuilder)
+        {
+            loggingBuilder.ClearProviders();
+            loggingBuilder.AddProvider(new Log4NetLoggerProvider());
+            loggingBuilder.AddFilter(FrameworkLogCategory, LogLevel.Warning);
+            loggingBuilder.AddFilter(HostLifetimeLogCategory, LogLevel.Information);
+            loggingBuilder.AddFilter(CoreWcfLogCategory, LogLevel.Warning);
         }
 
         private static NetTcpBinding CreateBinding()
@@ -90,23 +112,36 @@ namespace Game.Server
         private void AddEndpoint<TService, TContract>(IServiceBuilder serviceBuilder, Binding binding, string servicePath)
             where TService : class
         {
-            serviceBuilder.AddService<TService>(serviceOptions => AddMetadataAddress(serviceOptions, servicePath));
-            serviceBuilder.AddServiceEndpoint<TService, TContract>(binding, servicePath);
-            serviceBuilder.ConfigureServiceHostBase<TService>(UseServerCertificate);
+            if (_serverSettings.PublishesServiceMetadata)
+            {
+                var metadataAddress = new ServiceMetadataAddress(_metadataBaseAddress, servicePath);
+                serviceBuilder.AddService<TService>(metadataAddress.AddTo);
+            }
+            else
+            {
+                serviceBuilder.AddService<TService>();
+            }
+
+            serviceBuilder.AddServiceEndpoint<TService, TContract>(binding, servicePath, AddErrorBehavior);
+            serviceBuilder.ConfigureServiceHostBase<TService>(ConfigureServiceHost);
         }
 
-        private void UseServerCertificate(ServiceHostBase serviceHost)
+        private void ConfigureServiceHost(ServiceHostBase serviceHost)
         {
             serviceHost.Credentials.ServiceCertificate.Certificate = _serverCertificate;
         }
 
-        private void AddMetadataAddress(ServiceOptions serviceOptions, string servicePath)
+        private void AddErrorBehavior(ServiceEndpoint endpoint)
         {
-            if (_serverSettings.PublishesServiceMetadata)
+            if (_errorBehavior is not null)
             {
-                var metadataAddress = new Uri(_metadataBaseAddress, servicePath);
-                serviceOptions.BaseAddresses.Add(metadataAddress);
+                endpoint.EndpointBehaviors.Add(_errorBehavior);
             }
+        }
+
+        private void ListenForMetadata(KestrelServerOptions kestrelOptions)
+        {
+            kestrelOptions.ListenLocalhost(_serverSettings.MetadataHttpPort);
         }
     }
 }

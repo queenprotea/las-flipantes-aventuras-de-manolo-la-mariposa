@@ -27,6 +27,27 @@ namespace Torres.Client.Flows
             return serverErrorNotice;
         }
 
+        internal static Notice CreateServiceUnavailable()
+        {
+            Notice serviceUnavailableNotice = CreateMessage(TextKeys.Common.ServiceUnavailableTitle, TextKeys.Common.ServiceUnavailableDetail, null);
+
+            return serviceUnavailableNotice;
+        }
+
+        internal static Notice CreateRequestFailure(bool hasServerAnswered)
+        {
+            Notice failureNotice = hasServerAnswered ? CreateServiceUnavailable() : CreateServerError();
+
+            return failureNotice;
+        }
+
+        internal static string ChooseFailureKey(bool hasServerAnswered)
+        {
+            string failureKey = hasServerAnswered ? TextKeys.Common.ServiceUnavailableTitle : TextKeys.Common.ServerErrorTitle;
+
+            return failureKey;
+        }
+
         internal static Notice CreateBan(DateTime? banEndsAt)
         {
             var banNotice = new Notice(null, null, null, true, banEndsAt);

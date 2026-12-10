@@ -152,7 +152,7 @@ namespace Torres.Client.Flows
             }
             else
             {
-                AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServerErrorTitle);
+                AddMessage(ProfileMessageTarget.Save, Notice.ChooseFailureKey(finishedProfile.HasServerAnswered));
             }
         }
 
@@ -252,13 +252,14 @@ namespace Torres.Client.Flows
                 return;
             }
 
-            var saveResult = new UpdateProfileResult { Status = UpdateProfileStatus.DatabaseUnavailable };
             if (finishedSave.IsSuccessful && (finishedSave.Reply is UpdateProfileResult savedProfile))
             {
-                saveResult = savedProfile;
+                FollowSaveResult(savedProfile);
             }
-
-            FollowSaveResult(saveResult);
+            else
+            {
+                AddMessage(ProfileMessageTarget.Save, Notice.ChooseFailureKey(finishedSave.HasServerAnswered));
+            }
         }
 
         private void FollowSaveResult(UpdateProfileResult saveResult)
@@ -288,7 +289,7 @@ namespace Torres.Client.Flows
                 case UpdateProfileStatus.DatabaseUnavailable:
 
                 case UpdateProfileStatus.StorageUnavailable:
-                    AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServerErrorTitle);
+                    AddMessage(ProfileMessageTarget.Save, TextKeys.Common.ServiceUnavailableTitle);
                     break;
 
                 default:

@@ -339,14 +339,14 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheDatabaseIsUnavailable_ShowsTheServerError()
+        public void Test_TakeOutcome_WhenTheDatabaseIsUnavailable_ShowsTheServiceUnavailableNotice()
         {
             _gameSessionConnection.SendInvitationReply = Task.FromResult(SendInvitationResult.DatabaseUnavailable);
             _invitePlayersFlow.Invite(SampleClients.BetoId, false);
 
             InvitePlayersOutcome? outcome = _invitePlayersFlow.TakeOutcome();
 
-            Assert.Equal(TextKeys.Common.ServerErrorTitle, outcome?.ErrorKey);
+            Assert.Equal(TextKeys.Common.ServiceUnavailableTitle, outcome?.ErrorKey);
         }
 
         [Fact]

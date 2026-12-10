@@ -52,7 +52,7 @@ namespace Torres.Client.Flows
                     detail = foundDetail;
                 }
 
-                outcome = new MatchDetailOutcome(detail);
+                outcome = new MatchDetailOutcome(detail, finishedRequest.HasServerAnswered);
             }
 
             return outcome;

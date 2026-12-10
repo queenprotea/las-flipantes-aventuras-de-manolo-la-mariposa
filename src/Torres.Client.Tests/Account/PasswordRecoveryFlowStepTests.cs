@@ -47,13 +47,13 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheCodeRequestFindsTheDatabaseUnavailable_EndsAsServerUnreachable()
+        public void Test_TakeOutcome_WhenTheCodeRequestFindsTheDatabaseUnavailable_EndsAsServiceUnavailable()
         {
             RequestCodeWith(RecoveryCodeRequestResult.DatabaseUnavailable);
 
             PasswordRecoveryOutcome? outcome = _recoveryFlow.TakeOutcome();
 
-            Assert.Equal(PasswordRecoveryEnding.ServerUnreachable, outcome?.Ending);
+            Assert.Equal(PasswordRecoveryEnding.ServiceUnavailable, outcome?.Ending);
         }
 
         [Fact]
@@ -136,13 +136,13 @@ namespace Torres.Client.Tests
         }
 
         [Fact]
-        public void Test_TakeOutcome_WhenTheResetFindsTheDatabaseUnavailable_EndsAsServerUnreachable()
+        public void Test_TakeOutcome_WhenTheResetFindsTheDatabaseUnavailable_EndsAsServiceUnavailable()
         {
             ResetWith(PasswordResetResult.DatabaseUnavailable);
 
             PasswordRecoveryOutcome? outcome = _recoveryFlow.TakeOutcome();
 
-            Assert.Equal(PasswordRecoveryEnding.ServerUnreachable, outcome?.Ending);
+            Assert.Equal(PasswordRecoveryEnding.ServiceUnavailable, outcome?.Ending);
         }
 
         [Fact]

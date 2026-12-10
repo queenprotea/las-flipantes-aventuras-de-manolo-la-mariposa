@@ -3,6 +3,7 @@ using System;
 using Game.Contracts;
 
 using Torres.Client.Connection;
+using Torres.Client.Localization;
 using Torres.Client.Session;
 using Torres.Client.Threading;
 
@@ -30,9 +31,12 @@ namespace Torres.Client.Flows
 
         internal bool CanRetry => !_reopenRequest.IsWaiting && !_hasResumed;
 
+        internal string RefusalNoticeKey { get; private set; } = TextKeys.Common.ServerErrorTitle;
+
         internal void Open()
         {
             _reopenRequest.Forget();
+            RefusalNoticeKey = TextKeys.Common.ServerErrorTitle;
             _hasResumed = false;
             _isWaitingForMatchView = false;
             StartReopening();
@@ -93,6 +97,7 @@ namespace Torres.Client.Flows
             else
             {
                 _gameSessionConnection.AbortSessionChannel();
+                RefusalNoticeKey = (opening?.Status == OpenSessionStatus.AccountNotFound) ? TextKeys.Login.AccountGone : TextKeys.Common.ServerErrorTitle;
                 outcome = new DisconnectionOutcome(null, false, true, false, false);
             }
 

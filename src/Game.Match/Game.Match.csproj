@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Game.Contracts\Game.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Game.Match.Tests" />
+  </ItemGroup>
+
 </Project>

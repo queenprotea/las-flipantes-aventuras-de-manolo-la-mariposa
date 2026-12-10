@@ -25,6 +25,7 @@ namespace Torres.Client.Tests
         internal const string GuestAlias = "Lupita";
         internal const string RoomCode = "K7Q2";
         internal const string ServerUnreachableMessage = "No se pudo conectar con el servidor.";
+        internal const string ServerFaultMessage = "The server could not complete the request.";
 
         internal static TimeSpan RefreshPeriod { get; } = TimeSpan.FromSeconds(5);
 
@@ -66,6 +67,13 @@ namespace Torres.Client.Tests
             Task<TReply> failedCall = Task.FromException<TReply>(new CommunicationException(ServerUnreachableMessage));
 
             return failedCall;
+        }
+
+        internal static Task<TReply> CreateFaultedCallAsync<TReply>()
+        {
+            Task<TReply> faultedCall = Task.FromException<TReply>(new FaultException(ServerFaultMessage));
+
+            return faultedCall;
         }
 
         internal static MatchChange CreatePlacementChange()

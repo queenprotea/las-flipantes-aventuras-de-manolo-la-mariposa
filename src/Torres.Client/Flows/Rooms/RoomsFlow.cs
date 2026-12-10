@@ -99,7 +99,7 @@ namespace Torres.Client.Flows
             Notice? notice = joinOutcome?.Notice;
             if ((finishedRoomRequest is not null) && (rooms is null))
             {
-                notice = Notice.CreateServerError();
+                notice = Notice.CreateRequestFailure(finishedRoomRequest.HasServerAnswered);
             }
 
             ScreenId? nextScreen = joinOutcome?.NextScreen;
@@ -133,7 +133,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedJoin is not null)
             {
-                outcome = new ScreenOutcome(Notice.CreateServerError(), null);
+                outcome = new ScreenOutcome(Notice.CreateRequestFailure(finishedJoin.HasServerAnswered), null);
             }
 
             return outcome;
@@ -150,7 +150,7 @@ namespace Torres.Client.Flows
                 JoinRoomStatus.AlreadyInRoom => new ScreenOutcome(Notice.CreateTitle(TextKeys.Rooms.AlreadyInRoomError), null),
                 JoinRoomStatus.Banned => new ScreenOutcome(Notice.CreateBan(joining.BanEndsAt), null),
                 JoinRoomStatus.NotIdentified => new ScreenOutcome(null, ScreenId.Login),
-                JoinRoomStatus.DatabaseUnavailable => new ScreenOutcome(Notice.CreateServerError(), null),
+                JoinRoomStatus.DatabaseUnavailable => new ScreenOutcome(Notice.CreateServiceUnavailable(), null),
                 _ => throw new ArgumentOutOfRangeException(nameof(joining), joining.Status, null),
             };
 

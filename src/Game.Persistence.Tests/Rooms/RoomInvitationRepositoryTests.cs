@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.EntityFrameworkCore;
+
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
     public sealed class RoomInvitationRepositoryTests
     {
+        private const string InvitedForeignKey = "fk_room_invitation_invited";
         private const string InGameChannel = "in_game";
         private const string EmailChannel = "email";
 
@@ -137,6 +140,26 @@ namespace Game.Persistence.Tests
 
             List<RoomInvitationRecord> storedInvitations = await _contextFactory.ListAsync<RoomInvitationRecord>();
             Assert.Empty(storedInvitations);
+        }
+
+        [Fact]
+        public void Test_IsMissingRoomViolation_OfTheRoomForeignKey_ReturnsTrue()
+        {
+            DbUpdateException violation = SampleViolations.CreateForeignKeyViolationOf(RoomInvitationRepository.RoomForeignKey);
+
+            bool isMissingRoomViolation = RoomInvitationRepository.IsMissingRoomViolation(violation);
+
+            Assert.True(isMissingRoomViolation);
+        }
+
+        [Fact]
+        public void Test_IsMissingRoomViolation_OfTheInvitedForeignKey_ReturnsFalse()
+        {
+            DbUpdateException violation = SampleViolations.CreateForeignKeyViolationOf(InvitedForeignKey);
+
+            bool isMissingRoomViolation = RoomInvitationRepository.IsMissingRoomViolation(violation);
+
+            Assert.False(isMissingRoomViolation);
         }
 
         private static RoomInvitationRecord CreateInvitation(int roomId, int inviteeId, DateTime createdAt)

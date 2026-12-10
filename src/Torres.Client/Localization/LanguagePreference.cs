@@ -65,16 +65,15 @@ namespace Torres.Client.Localization
 
         internal bool Change(LanguageOption language)
         {
-            if (language.UICultureName == CurrentLanguage.UICultureName)
+            bool hasChanged = !IsCurrent(language);
+            if (hasChanged)
             {
-                return false;
+                _wasLanguageChosen = true;
+                ApplyCulture(language);
+                _preferenceSaving = new BackgroundWork<LanguageOption>(SavePreference, language).StartAsync();
             }
 
-            _wasLanguageChosen = true;
-            ApplyCulture(language);
-            _preferenceSaving = new BackgroundWork<LanguageOption>(SavePreference, language).StartAsync();
-
-            return true;
+            return hasChanged;
         }
 
         internal bool IsCurrent(LanguageOption language)

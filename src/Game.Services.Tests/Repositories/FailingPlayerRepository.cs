@@ -11,59 +11,71 @@ namespace Game.Services.Tests
     {
         private const string FailureMessage = "The test database is down.";
 
-        public Task<long> CountAsync()
+        private readonly NpgsqlException _failure;
+
+        public FailingPlayerRepository()
+            : this(new NpgsqlException(FailureMessage))
         {
-            throw new NpgsqlException(FailureMessage);
         }
 
-        public Task<PlayerCreationOutcome> CreateAsync(string username, string email, string passwordHash)
+        public FailingPlayerRepository(NpgsqlException failure)
         {
-            throw new NpgsqlException(FailureMessage);
+            _failure = failure;
+        }
+
+        public Task<long> CountAsync()
+        {
+            throw _failure;
+        }
+
+        public Task<PlayerCreation> CreateAsync(string username, string email, string passwordHash)
+        {
+            throw _failure;
         }
 
         public Task<Player?> FindByUsernameAsync(string username)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Task<Player?> FindByEmailAsync(string email)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Task<Player?> FindByIdAsync(int playerId)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Task<string?> FindAvatarReferenceAsync(int playerId)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Task<ProfileUpdateOutcome> UpdateProfileAsync(int playerId, string username, string? avatarReference)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Player? FindByUsername(string username)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public List<Player> ListByIds(IReadOnlyCollection<int> playerIds)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Task<List<Player>> ListByIdsAsync(IReadOnlyCollection<int> playerIds)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
 
         public Task<bool> DeleteAsync(int playerId)
         {
-            throw new NpgsqlException(FailureMessage);
+            throw _failure;
         }
     }
 }

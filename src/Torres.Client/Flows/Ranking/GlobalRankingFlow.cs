@@ -42,7 +42,7 @@ namespace Torres.Client.Flows
                     entries = ranking.Entries;
                 }
 
-                outcome = new GlobalRankingOutcome(entries);
+                outcome = new GlobalRankingOutcome(entries, finishedRanking.HasServerAnswered);
             }
 
             return outcome;

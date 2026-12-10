@@ -101,6 +101,14 @@ namespace Torres.Client.Flows
             return endingOutcome;
         }
 
+        private static PasswordRecoveryOutcome CreateFailureEnding(bool hasServerAnswered)
+        {
+            PasswordRecoveryEnding failureEnding = hasServerAnswered ? PasswordRecoveryEnding.ServiceUnavailable : PasswordRecoveryEnding.ServerUnreachable;
+            PasswordRecoveryOutcome failureOutcome = CreateEnding(failureEnding);
+
+            return failureOutcome;
+        }
+
         private static PasswordRecoveryOutcome DetermineRequestOutcome(RecoveryCodeRequestResult requestResult)
         {
             PasswordRecoveryOutcome outcome = requestResult switch
@@ -109,7 +117,7 @@ namespace Torres.Client.Flows
                 RecoveryCodeRequestResult.InvalidEmail => CreateMessage(PasswordRecoveryStep.Email, TextKeys.PasswordRecovery.InvalidEmail),
                 RecoveryCodeRequestResult.TooManyRequests => CreateMessage(PasswordRecoveryStep.Email, TextKeys.Alerts.TooManyCodesBody),
                 RecoveryCodeRequestResult.MailDeliveryFailed => CreateMessage(PasswordRecoveryStep.Email, TextKeys.Alerts.EmailFailedBody),
-                RecoveryCodeRequestResult.DatabaseUnavailable => CreateEnding(PasswordRecoveryEnding.ServerUnreachable),
+                RecoveryCodeRequestResult.DatabaseUnavailable => CreateEnding(PasswordRecoveryEnding.ServiceUnavailable),
                 _ => throw new ArgumentOutOfRangeException(nameof(requestResult), requestResult, null),
             };
 
@@ -122,7 +130,7 @@ namespace Torres.Client.Flows
             {
                 RecoveryCodeVerificationResult.Valid => new PasswordRecoveryOutcome(PasswordRecoveryStep.Password, null, null, null),
                 RecoveryCodeVerificationResult.InvalidCode => CreateMessage(PasswordRecoveryStep.Code, TextKeys.PasswordRecovery.InvalidCode),
-                RecoveryCodeVerificationResult.DatabaseUnavailable => CreateEnding(PasswordRecoveryEnding.ServerUnreachable),
+                RecoveryCodeVerificationResult.DatabaseUnavailable => CreateEnding(PasswordRecoveryEnding.ServiceUnavailable),
                 _ => throw new ArgumentOutOfRangeException(nameof(verification), verification, null),
             };
 
@@ -136,7 +144,7 @@ namespace Torres.Client.Flows
                 PasswordResetResult.Reset => CreateEnding(PasswordRecoveryEnding.PasswordReset),
                 PasswordResetResult.InvalidCode => new PasswordRecoveryOutcome(PasswordRecoveryStep.Code, PasswordRecoveryStep.Code, TextKeys.PasswordRecovery.InvalidCode, null),
                 PasswordResetResult.InvalidPassword => CreateMessage(PasswordRecoveryStep.Password, TextKeys.PasswordRecovery.PasswordInvalidFormat),
-                PasswordResetResult.DatabaseUnavailable => CreateEnding(PasswordRecoveryEnding.ServerUnreachable),
+                PasswordResetResult.DatabaseUnavailable => CreateEnding(PasswordRecoveryEnding.ServiceUnavailable),
                 _ => throw new ArgumentOutOfRangeException(nameof(resetResult), resetResult, null),
             };
 
@@ -152,8 +160,9 @@ namespace Torres.Client.Flows
             }
 
             _accountConnection.ReleaseChannel();
-            RecoveryCodeRequestResult requestResult = finishedRequest.IsSuccessful ? finishedRequest.Reply : RecoveryCodeRequestResult.DatabaseUnavailable;
-            _outcome = DetermineRequestOutcome(requestResult);
+            _outcome = finishedRequest.IsSuccessful
+                ? DetermineRequestOutcome(finishedRequest.Reply)
+                : CreateFailureEnding(finishedRequest.HasServerAnswered);
         }
 
         private void FollowCodeVerification()
@@ -165,8 +174,9 @@ namespace Torres.Client.Flows
             }
 
             _accountConnection.ReleaseChannel();
-            RecoveryCodeVerificationResult verification = finishedVerification.IsSuccessful ? finishedVerification.Reply : RecoveryCodeVerificationResult.DatabaseUnavailable;
-            _outcome = DetermineVerificationOutcome(verification);
+            _outcome = finishedVerification.IsSuccessful
+                ? DetermineVerificationOutcome(finishedVerification.Reply)
+                : CreateFailureEnding(finishedVerification.HasServerAnswered);
         }
 
         private void FollowPasswordReset()
@@ -178,8 +188,9 @@ namespace Torres.Client.Flows
             }
 
             _accountConnection.ReleaseChannel();
-            PasswordResetResult resetResult = finishedReset.IsSuccessful ? finishedReset.Reply : PasswordResetResult.DatabaseUnavailable;
-            _outcome = DetermineResetOutcome(resetResult);
+            _outcome = finishedReset.IsSuccessful
+                ? DetermineResetOutcome(finishedReset.Reply)
+                : CreateFailureEnding(finishedReset.HasServerAnswered);
         }
     }
 }

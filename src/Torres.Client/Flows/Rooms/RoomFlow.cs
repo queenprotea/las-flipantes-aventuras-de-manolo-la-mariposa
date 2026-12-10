@@ -95,7 +95,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedLeave is not null)
             {
-                outcome = CreateNotice(Notice.CreateServerError());
+                outcome = CreateNotice(Notice.CreateRequestFailure(finishedLeave.HasServerAnswered));
             }
 
             return outcome;
@@ -107,7 +107,7 @@ namespace Torres.Client.Flows
             RoomOutcome? outcome = null;
             if ((finishedKick is not null) && !finishedKick.IsSuccessful)
             {
-                outcome = CreateNotice(Notice.CreateServerError());
+                outcome = CreateNotice(Notice.CreateRequestFailure(finishedKick.HasServerAnswered));
             }
             else if ((finishedKick is not null) && (finishedKick.Reply == KickMemberResult.NotHost))
             {
@@ -127,7 +127,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedStartMatch is not null)
             {
-                outcome = CreateNotice(Notice.CreateServerError());
+                outcome = CreateNotice(Notice.CreateRequestFailure(finishedStartMatch.HasServerAnswered));
             }
 
             return outcome;
@@ -141,7 +141,8 @@ namespace Torres.Client.Flows
                 StartMatchStatus.PlayerBanned => new RoomOutcome(null, null, startResult),
                 StartMatchStatus.NotEnoughPlayers => CreateNotice(Notice.CreateTitle(TextKeys.Room.NotEnoughPlayersNotice)),
                 StartMatchStatus.NotHost => CreateNotice(Notice.CreateTitle(TextKeys.Room.HostOnlyHint)),
-                StartMatchStatus.NotInRoom or StartMatchStatus.NotIdentified or StartMatchStatus.DatabaseUnavailable => CreateNotice(Notice.CreateServerError()),
+                StartMatchStatus.NotInRoom or StartMatchStatus.NotIdentified => CreateNotice(Notice.CreateServerError()),
+                StartMatchStatus.DatabaseUnavailable => CreateNotice(Notice.CreateServiceUnavailable()),
                 _ => throw new ArgumentOutOfRangeException(nameof(startResult)),
             };
 

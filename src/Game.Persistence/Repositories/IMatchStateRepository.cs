@@ -5,9 +5,7 @@ namespace Game.Persistence
 {
     public interface IMatchStateRepository
     {
-        Task SaveAsync(MatchState savedState);
-
-        Task DeleteAsync(int matchId);
+        Task<bool> SaveAsync(MatchState savedState);
 
         Task<List<MatchState>> ListAsync();
     }

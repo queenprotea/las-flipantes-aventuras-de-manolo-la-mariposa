@@ -8,6 +8,9 @@ namespace Game.Persistence
 {
     public sealed class ReportRepository : IReportRepository
     {
+        internal const string RoomForeignKey = "fk_report_room";
+        internal const string MatchForeignKey = "fk_report_match";
+
         private readonly IDbContextFactory<TorresDbContext> _contextFactory;
 
         public ReportRepository(IDbContextFactory<TorresDbContext> contextFactory)
@@ -29,6 +32,14 @@ namespace Game.Persistence
             return occasionCounting;
         }
 
+        internal static bool IsMissingPlaceViolation(DbUpdateException exception)
+        {
+            string? violatedConstraint = DatabaseViolation.FindViolatedConstraint(exception);
+            bool isMissingPlaceViolation = (violatedConstraint == RoomForeignKey) || (violatedConstraint == MatchForeignKey);
+
+            return isMissingPlaceViolation;
+        }
+
         private async Task<ReportCreationOutcome> StoreAsync(Report newReport)
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
@@ -37,6 +48,11 @@ namespace Game.Persistence
             try
             {
                 await databaseContext.SaveChangesAsync();
+            }
+            catch (DbUpdateException exception)
+                when (IsMissingPlaceViolation(exception))
+            {
+                creationOutcome = ReportCreationOutcome.RoomMissing;
             }
             catch (DbUpdateException exception)
                 when (DatabaseViolation.IsForeignKeyViolation(exception))

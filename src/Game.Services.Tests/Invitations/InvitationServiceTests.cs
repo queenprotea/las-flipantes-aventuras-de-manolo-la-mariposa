@@ -111,6 +111,28 @@ namespace Game.Services.Tests
         }
 
         [Fact]
+        public async Task Test_SendInvitationByEmailAsync_WhenTheChannelCannotBeSaved_ReturnsSent()
+        {
+            await CreateRoomAsAnaAsync();
+            _invitationRepository.IsChannelChangeFailing = true;
+
+            SendInvitationResult sendResult = await _invitationService.SendInvitationByEmailAsync(SamplePlayers.BetoId);
+
+            Assert.Equal(SendInvitationResult.Sent, sendResult);
+        }
+
+        [Fact]
+        public async Task Test_SendInvitationAsync_ToARoomMissingFromTheDatabase_ReturnsDatabaseUnavailable()
+        {
+            await CreateRoomAsAnaAsync();
+            _invitationRepository.IsRoomMissing = true;
+
+            SendInvitationResult sendResult = await _invitationService.SendInvitationAsync(SamplePlayers.BetoId);
+
+            Assert.Equal(SendInvitationResult.DatabaseUnavailable, sendResult);
+        }
+
+        [Fact]
         public async Task Test_SendInvitationByEmailAsync_WithFailedEmail_ReturnsEmailNotSent()
         {
             await CreateRoomAsAnaAsync();

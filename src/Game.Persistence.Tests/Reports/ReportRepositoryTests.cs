@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.EntityFrameworkCore;
+
 using Xunit;
 
 namespace Game.Persistence.Tests
 {
     public sealed class ReportRepositoryTests
     {
+        private const string ReportedForeignKey = "fk_report_reported";
         private const string ReportedText = "mensaje ofensivo";
         private const int FirstMatchId = 1;
         private const int SecondMatchId = 2;
@@ -107,6 +110,36 @@ namespace Game.Persistence.Tests
             int occasionCount = await _reportRepository.CountOccasionsAsync(SampleRecords.BetoId, null);
 
             Assert.Equal(NoOccasions, occasionCount);
+        }
+
+        [Fact]
+        public void Test_IsMissingPlaceViolation_OfTheRoomForeignKey_ReturnsTrue()
+        {
+            DbUpdateException violation = SampleViolations.CreateForeignKeyViolationOf(ReportRepository.RoomForeignKey);
+
+            bool isMissingPlaceViolation = ReportRepository.IsMissingPlaceViolation(violation);
+
+            Assert.True(isMissingPlaceViolation);
+        }
+
+        [Fact]
+        public void Test_IsMissingPlaceViolation_OfTheMatchForeignKey_ReturnsTrue()
+        {
+            DbUpdateException violation = SampleViolations.CreateForeignKeyViolationOf(ReportRepository.MatchForeignKey);
+
+            bool isMissingPlaceViolation = ReportRepository.IsMissingPlaceViolation(violation);
+
+            Assert.True(isMissingPlaceViolation);
+        }
+
+        [Fact]
+        public void Test_IsMissingPlaceViolation_OfTheReportedForeignKey_ReturnsFalse()
+        {
+            DbUpdateException violation = SampleViolations.CreateForeignKeyViolationOf(ReportedForeignKey);
+
+            bool isMissingPlaceViolation = ReportRepository.IsMissingPlaceViolation(violation);
+
+            Assert.False(isMissingPlaceViolation);
         }
 
         private static Report CreateReportAgainstAna(int reportId, int roomId, DateTime createdAt)

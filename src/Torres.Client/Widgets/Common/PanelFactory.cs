@@ -14,7 +14,6 @@ namespace Torres.Client.Widgets
 {
     internal static class PanelFactory
     {
-        private const int FailureNoticeTopSpacing = 14;
         private const int ButtonsPerSharedRow = 2;
 
         internal static VerticalStackPanel CreatePage()
@@ -303,30 +302,6 @@ namespace Torres.Client.Widgets
             });
 
             return failureBox;
-        }
-
-        internal static VerticalStackPanel CreateFailureMessage()
-        {
-            VerticalStackPanel failureMessage = CreateFailureBox(TextKeys.Common.ServerErrorTitle);
-            failureMessage.Widgets.Add(LabelFactory.CreateParagraph(TextKeys.Common.ServerErrorDetail));
-
-            return failureMessage;
-        }
-
-        internal static VerticalStackPanel CreateFailureNotice(LocalizedButton retryButton)
-        {
-            VerticalStackPanel failureMessage = CreateFailureMessage();
-
-            var failureNotice = new VerticalStackPanel
-            {
-                Spacing = Metrics.FieldSpacing,
-                Margin = new Thickness(0, FailureNoticeTopSpacing, 0, 0),
-                Visible = false,
-            };
-            failureNotice.Widgets.Add(failureMessage);
-            failureNotice.Widgets.Add(retryButton);
-
-            return failureNotice;
         }
 
         private static Panel CreateBadge(IBrush badgeBackground)

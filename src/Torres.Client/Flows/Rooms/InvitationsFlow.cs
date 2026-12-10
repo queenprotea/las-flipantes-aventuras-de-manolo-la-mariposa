@@ -112,7 +112,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedInvitations is not null)
             {
-                outcome = CreateServerError();
+                outcome = CreateFailure(Notice.CreateRequestFailure(finishedInvitations.HasServerAnswered));
             }
 
             return outcome;
@@ -128,18 +128,18 @@ namespace Torres.Client.Flows
             }
             else if (finishedAnswer is not null)
             {
-                outcome = CreateServerError();
+                outcome = CreateFailure(Notice.CreateRequestFailure(finishedAnswer.HasServerAnswered));
             }
 
             return outcome;
         }
 
-        private InvitationsOutcome CreateServerError()
+        private InvitationsOutcome CreateFailure(Notice failureNotice)
         {
             ForgetRequests();
-            InvitationsOutcome serverError = CreateNotice(Notice.CreateServerError());
+            InvitationsOutcome failure = CreateNotice(failureNotice);
 
-            return serverError;
+            return failure;
         }
 
         private InvitationsOutcome? FollowAnswer(RespondInvitationResult answer)
@@ -177,7 +177,7 @@ namespace Torres.Client.Flows
                     break;
 
                 case RespondInvitationStatus.DatabaseUnavailable:
-                    outcome = CreateServerError();
+                    outcome = CreateFailure(Notice.CreateServiceUnavailable());
                     break;
 
                 default:
@@ -191,7 +191,7 @@ namespace Torres.Client.Flows
         {
             if (joinedRoom is null)
             {
-                InvitationsOutcome serverError = CreateServerError();
+                InvitationsOutcome serverError = CreateFailure(Notice.CreateServerError());
 
                 return serverError;
             }

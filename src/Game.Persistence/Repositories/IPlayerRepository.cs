@@ -7,7 +7,7 @@ namespace Game.Persistence
     {
         Task<long> CountAsync();
 
-        Task<PlayerCreationOutcome> CreateAsync(string username, string email, string passwordHash);
+        Task<PlayerCreation> CreateAsync(string username, string email, string passwordHash);
 
         Task<Player?> FindByUsernameAsync(string username);
 

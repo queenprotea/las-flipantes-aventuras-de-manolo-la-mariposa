@@ -15,5 +15,21 @@ namespace Torres.Client.Tests
 
             Assert.False(hasChanged);
         }
+
+        [Fact]
+        public void Test_IsCurrent_OfTheLanguageInUse_ReturnsTrue()
+        {
+            bool isCurrentLanguage = _languagePreference.IsCurrent(LanguagePreference.Spanish);
+
+            Assert.True(isCurrentLanguage);
+        }
+
+        [Fact]
+        public void Test_IsCurrent_OfAnotherLanguage_ReturnsFalse()
+        {
+            bool isCurrentLanguage = _languagePreference.IsCurrent(LanguagePreference.English);
+
+            Assert.False(isCurrentLanguage);
+        }
     }
 }

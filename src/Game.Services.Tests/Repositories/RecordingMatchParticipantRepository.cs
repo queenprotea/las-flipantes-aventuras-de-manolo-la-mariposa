@@ -26,23 +26,12 @@ namespace Game.Services.Tests
             return listing;
         }
 
-        public Task AddAsync(int matchId, IReadOnlyList<MatchParticipant> seatedPlayers)
+        internal void AddSeated(IReadOnlyList<MatchParticipant> seatedPlayers)
         {
             lock (_participantLock)
             {
                 Participants.AddRange(seatedPlayers);
             }
-
-            Task adding = Task.CompletedTask;
-
-            return adding;
-        }
-
-        public Task WriteResultsAsync(int matchId, IReadOnlyList<MatchParticipant> playerResults)
-        {
-            Task writing = Task.CompletedTask;
-
-            return writing;
         }
     }
 }

@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Game.Persistence;
+
 using Microsoft.Extensions.Time.Testing;
 
 using Xunit;
@@ -37,13 +39,24 @@ namespace Game.Services.Tests
         }
 
         [Fact]
-        public async Task Test_RecordReportAsync_AfterStart_ReturnsTrue()
+        public async Task Test_RecordReportAsync_AfterStart_ReturnsCreated()
         {
             StartPolicy();
 
-            bool wasRecorded = await _reportRecorder.RecordReportAsync(SamplePlayers.BetoId, _anaMessage);
+            ReportCreationOutcome creationOutcome = await _reportRecorder.RecordReportAsync(SamplePlayers.BetoId, _anaMessage);
 
-            Assert.True(wasRecorded);
+            Assert.Equal(ReportCreationOutcome.Created, creationOutcome);
+        }
+
+        [Fact]
+        public async Task Test_RecordReportAsync_InARoomMissingFromTheDatabase_ReturnsRoomMissing()
+        {
+            StartPolicy();
+            _reportRepository.IsRoomMissing = true;
+
+            ReportCreationOutcome creationOutcome = await _reportRecorder.RecordReportAsync(SamplePlayers.BetoId, _anaMessage);
+
+            Assert.Equal(ReportCreationOutcome.RoomMissing, creationOutcome);
         }
 
         [Fact]

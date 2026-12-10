@@ -149,7 +149,7 @@ namespace Torres.Client.Flows
             }
             else if (finishedHistory is not null)
             {
-                _noticeKey = TextKeys.Common.ServerErrorTitle;
+                _noticeKey = Notice.ChooseFailureKey(finishedHistory.HasServerAnswered);
             }
         }
 
@@ -158,7 +158,7 @@ namespace Torres.Client.Flows
             FinishedRequest<SendChatMessageResult>? finishedSend = _sendRequest.TakeFinished();
             if ((finishedSend is not null) && !finishedSend.IsSuccessful)
             {
-                _noticeKey = TextKeys.Common.ServerErrorTitle;
+                _noticeKey = Notice.ChooseFailureKey(finishedSend.HasServerAnswered);
             }
             else if ((finishedSend is not null) && IsAcceptedSend(finishedSend.Reply))
             {
@@ -178,7 +178,15 @@ namespace Torres.Client.Flows
 
         private void FollowReportResult(ChatMessage reportedMessage, FinishedRequest<ReportChatMessageResult> finishedReport)
         {
-            if (!finishedReport.IsSuccessful || !ClosesReport(finishedReport.Reply))
+            if (!finishedReport.IsSuccessful)
+            {
+                _noticeKey = Notice.ChooseFailureKey(finishedReport.HasServerAnswered);
+            }
+            else if (finishedReport.Reply == ReportChatMessageResult.DatabaseUnavailable)
+            {
+                _noticeKey = TextKeys.Common.ServiceUnavailableTitle;
+            }
+            else if (!ClosesReport(finishedReport.Reply))
             {
                 _noticeKey = TextKeys.Common.ServerErrorTitle;
             }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Game.Persistence.Tests
 {
@@ -10,6 +11,7 @@ namespace Game.Persistence.Tests
     {
         private readonly DbContextOptions<TorresDbContext> _contextOptions = new DbContextOptionsBuilder<TorresDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(IgnoreTransactions)
             .Options;
 
         public TorresDbContext CreateDbContext()
@@ -17,6 +19,11 @@ namespace Game.Persistence.Tests
             var databaseContext = new TorresDbContext(_contextOptions);
 
             return databaseContext;
+        }
+
+        private static void IgnoreTransactions(WarningsConfigurationBuilder warnings)
+        {
+            warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning);
         }
 
         internal async Task AddAsync<TRecord>(params TRecord[] newRecords)

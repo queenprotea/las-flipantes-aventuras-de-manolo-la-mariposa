@@ -29,20 +29,20 @@ namespace Game.Services
 
         public async Task<ServerStatus> GetStatusAsync()
         {
-            long playerCount;
+            ServerStatus status;
             try
             {
-                playerCount = await _playerRepository.CountAsync();
+                long playerCount = await _playerRepository.CountAsync();
+                _log.DebugFormat(CultureInfo.InvariantCulture, StatusAnsweredMessage, playerCount);
+                status = ServerStatus.Ready;
             }
             catch (NpgsqlException exception)
             {
                 _log.Error(StatusReadFailedMessage, exception);
-                return ServerStatus.DatabaseUnavailable;
+                status = ServerStatus.DatabaseUnavailable;
             }
 
-            _log.InfoFormat(CultureInfo.InvariantCulture, StatusAnsweredMessage, playerCount);
-
-            return ServerStatus.Ready;
+            return status;
         }
     }
 }

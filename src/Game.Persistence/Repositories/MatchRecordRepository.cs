@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Game.Persistence
 {
@@ -37,16 +38,20 @@ namespace Game.Persistence
             return finding;
         }
 
-        public Task<int> CreateAsync(int roomId, int playerCount)
+        public Task<int> CreateWithParticipantsAsync(int roomId, int playerCount, IReadOnlyList<MatchParticipant> seatedPlayers)
         {
-            Task<int> creation = CreateInProgressAsync(roomId, playerCount);
+            ArgumentNullException.ThrowIfNull(seatedPlayers);
+
+            Task<int> creation = CreateInProgressAsync(roomId, playerCount, seatedPlayers);
 
             return creation;
         }
 
-        public Task FinishAsync(int matchId, string endReason, DateTime finishedAt)
+        public Task<bool> FinishWithResultsAsync(MatchFinish matchFinish)
         {
-            Task finishing = WriteFinishAsync(matchId, endReason, finishedAt);
+            ArgumentNullException.ThrowIfNull(matchFinish);
+
+            Task<bool> finishing = WriteFinishAsync(matchFinish);
 
             return finishing;
         }
@@ -93,9 +98,10 @@ namespace Game.Persistence
             return inProgressIds;
         }
 
-        private async Task<int> CreateInProgressAsync(int roomId, int playerCount)
+        private async Task<int> CreateInProgressAsync(int roomId, int playerCount, IReadOnlyList<MatchParticipant> seatedPlayers)
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
+            await using IDbContextTransaction matchCreation = await databaseContext.Database.BeginTransactionAsync();
 
             var newMatch = new MatchRecord
             {
@@ -105,21 +111,51 @@ namespace Game.Persistence
             };
             databaseContext.MatchRecords.Add(newMatch);
             await databaseContext.SaveChangesAsync();
+            foreach (MatchParticipant seatedPlayer in seatedPlayers)
+            {
+                databaseContext.MatchParticipants.Add(new MatchParticipant
+                {
+                    MatchId = newMatch.MatchId,
+                    SeatNumber = seatedPlayer.SeatNumber,
+                    PlayerId = seatedPlayer.PlayerId,
+                });
+            }
+
+            await databaseContext.SaveChangesAsync();
+            await matchCreation.CommitAsync();
             int createdMatchId = newMatch.MatchId;
 
             return createdMatchId;
         }
 
-        private async Task WriteFinishAsync(int matchId, string endReason, DateTime finishedAt)
+        private async Task<bool> WriteFinishAsync(MatchFinish matchFinish)
         {
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
+            await using IDbContextTransaction finishWriting = await databaseContext.Database.BeginTransactionAsync();
 
-            await databaseContext.MatchRecords
-                .Where(storedMatch => (storedMatch.MatchId == matchId) && (storedMatch.Status == MatchStatusCodes.InProgress))
+            foreach (MatchParticipant playerResult in matchFinish.PlayerResults)
+            {
+                await databaseContext.MatchParticipants
+                    .Where(storedParticipant => (storedParticipant.MatchId == matchFinish.MatchId) && (storedParticipant.SeatNumber == playerResult.SeatNumber))
+                    .ExecuteUpdateAsync(participantUpdate => participantUpdate
+                        .SetProperty(storedParticipant => storedParticipant.FinalScore, playerResult.FinalScore)
+                        .SetProperty(storedParticipant => storedParticipant.FinalPosition, playerResult.FinalPosition)
+                        .SetProperty(storedParticipant => storedParticipant.WasWithdrawn, playerResult.WasWithdrawn));
+            }
+
+            int finishedCount = await databaseContext.MatchRecords
+                .Where(storedMatch => (storedMatch.MatchId == matchFinish.MatchId) && (storedMatch.Status == MatchStatusCodes.InProgress))
                 .ExecuteUpdateAsync(matchUpdate => matchUpdate
                     .SetProperty(storedMatch => storedMatch.Status, MatchStatusCodes.Finished)
-                    .SetProperty(storedMatch => storedMatch.FinishedAt, finishedAt)
-                    .SetProperty(storedMatch => storedMatch.EndReason, endReason));
+                    .SetProperty(storedMatch => storedMatch.FinishedAt, matchFinish.FinishedAt)
+                    .SetProperty(storedMatch => storedMatch.EndReason, matchFinish.EndReason));
+            await databaseContext.MatchStates
+                .Where(storedState => storedState.MatchId == matchFinish.MatchId)
+                .ExecuteDeleteAsync();
+            await finishWriting.CommitAsync();
+            bool isFinished = finishedCount > 0;
+
+            return isFinished;
         }
 
         private async Task<int> CountFinishedAsync(int playerId)

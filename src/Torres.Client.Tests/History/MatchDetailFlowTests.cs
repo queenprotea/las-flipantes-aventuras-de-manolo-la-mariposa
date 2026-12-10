@@ -27,7 +27,18 @@ namespace Torres.Client.Tests
 
             MatchDetailOutcome? outcome = _matchDetailFlow.TakeOutcome();
 
-            Assert.Equal(new MatchDetailOutcome(null), outcome);
+            Assert.Equal(new MatchDetailOutcome(null, false), outcome);
+        }
+
+        [Fact]
+        public void Test_TakeOutcome_WhenTheServerAnswersWithAFault_ReportsThatTheServerAnswered()
+        {
+            _gameSessionConnection.MatchDetailReply = SampleClients.CreateFaultedCallAsync<MatchDetailResponse>();
+            _matchDetailFlow.Open();
+
+            MatchDetailOutcome? outcome = _matchDetailFlow.TakeOutcome();
+
+            Assert.Equal(new MatchDetailOutcome(null, true), outcome);
         }
     }
 }
