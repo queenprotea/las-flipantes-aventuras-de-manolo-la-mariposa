@@ -33,7 +33,7 @@ namespace Game.Services
             return keepsSession;
         }
 
-        public void ProvideFault(Exception error, MessageVersion version, ref Message fault)
+        public void ProvideFault(Exception error, MessageVersion version, ref Message? fault)
         {
             if (error is FaultException)
             {

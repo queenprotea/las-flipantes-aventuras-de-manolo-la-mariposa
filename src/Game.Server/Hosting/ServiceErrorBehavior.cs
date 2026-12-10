@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 using CoreWCF.Channels;
 using CoreWCF.Description;
@@ -27,7 +27,7 @@ namespace Game.Server
 
         public void ApplyDispatchBehavior(ServiceEndpoint endpoint, EndpointDispatcher endpointDispatcher)
         {
-            ICollection<IErrorHandler> errorHandlers = endpointDispatcher.ChannelDispatcher.ErrorHandlers;
+            Collection<IErrorHandler> errorHandlers = endpointDispatcher.ChannelDispatcher.ErrorHandlers;
             if (!errorHandlers.Contains(_errorLogger))
             {
                 errorHandlers.Add(_errorLogger);

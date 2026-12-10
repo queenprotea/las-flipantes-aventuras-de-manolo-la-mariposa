@@ -2,7 +2,6 @@ using System;
 
 using CoreWCF;
 using CoreWCF.Channels;
-using CoreWCF.Dispatcher;
 
 using Xunit;
 
@@ -17,7 +16,7 @@ namespace Game.Services.Tests
         private static readonly MessageVersion _messageVersion = MessageVersion.Soap12WSAddressing10;
 
         private readonly CallerSessions _callerSessions = new CallerSessions();
-        private readonly IErrorHandler _errorLogger;
+        private readonly ServiceErrorLogger _errorLogger;
 
         public ServiceErrorLoggerTests()
         {
@@ -51,6 +50,28 @@ namespace Game.Services.Tests
 
             string faultReason = ReadReason(fault);
             Assert.DoesNotContain(InternalDetail, faultReason, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void Test_ProvideFault_OfAPlayerFailure_ProvidesAFault()
+        {
+            _callerSessions.Open(SamplePlayers.Ana);
+            Message? fault = null;
+
+            _errorLogger.ProvideFault(new InvalidOperationException(InternalDetail), _messageVersion, ref fault);
+
+            Assert.NotNull(fault);
+        }
+
+        [Fact]
+        public void Test_ProvideFault_OfAGuestFailure_ProvidesAFault()
+        {
+            _callerSessions.Open(SamplePlayers.CaroGuest);
+            Message? fault = null;
+
+            _errorLogger.ProvideFault(new InvalidOperationException(InternalDetail), _messageVersion, ref fault);
+
+            Assert.NotNull(fault);
         }
 
         [Fact]

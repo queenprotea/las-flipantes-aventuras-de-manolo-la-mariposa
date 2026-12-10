@@ -10,6 +10,7 @@ namespace Game.Services.Tests
     public sealed class MaintenanceSupervisorTests
     {
         private static readonly TimeSpan _maintenancePeriod = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan _roomInactivityLimit = TimeSpan.FromMinutes(10);
 
         private readonly FakeTimeProvider _fakeTimeProvider = new FakeTimeProvider();
         private readonly CallerSessions _callerSessions = new CallerSessions();
@@ -31,6 +32,16 @@ namespace Game.Services.Tests
         [Fact]
         public async Task Test_StopAsync_BeforeStarting_FinishesWithoutError()
         {
+            Exception? stopFailure = await Record.ExceptionAsync(() => _supervisor.StopAsync());
+
+            Assert.Null(stopFailure);
+        }
+
+        [Fact]
+        public async Task Test_StopAsync_AfterStarting_FinishesWithoutError()
+        {
+            _supervisor.Start(_roomInactivityLimit);
+
             Exception? stopFailure = await Record.ExceptionAsync(() => _supervisor.StopAsync());
 
             Assert.Null(stopFailure);

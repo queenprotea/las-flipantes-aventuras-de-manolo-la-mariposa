@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
+using CoreWCF;
+
 using Game.Contracts;
 using Game.Persistence;
 
@@ -120,6 +122,65 @@ namespace Game.Services.Tests
             AvatarResponse avatar = await _profileService.GetAvatarThumbnailAsync(MissingAvatarReference);
 
             Assert.Equal(AvatarLookupStatus.NotFound, avatar.Status);
+        }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_OfAnAccount_ReturnsDeleted()
+        {
+            DeleteAccountResult deletionResult = await _profileService.DeleteAccountAsync();
+
+            Assert.Equal(DeleteAccountResult.Deleted, deletionResult);
+        }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_OfAnAccount_RemovesThePlayer()
+        {
+            await _profileService.DeleteAccountAsync();
+
+            Player? storedPlayer = _playerRepository.FindByUsername(SamplePlayers.AnaUsername);
+            Assert.Null(storedPlayer);
+        }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_OfAnAccount_ClosesTheSession()
+        {
+            await _profileService.DeleteAccountAsync();
+
+            PlayerSession? callerSession = _callerSessions.Registry.FindCaller();
+            Assert.Null(callerSession);
+        }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_OfAnAccountAlreadyRemoved_ReturnsDatabaseUnavailable()
+        {
+            _playerRepository.Players.Clear();
+
+            DeleteAccountResult deletionResult = await _profileService.DeleteAccountAsync();
+
+            Assert.Equal(DeleteAccountResult.DatabaseUnavailable, deletionResult);
+        }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_DuringAMatch_ReturnsMatchInProgress()
+        {
+            CreateRoomResult creation = await _roomService.CreateRoomAsync(RoomVisibility.Private);
+            int roomId = creation.Room?.RoomId ?? NoRoomId;
+            _callerSessions.ActAs(SamplePlayers.Beto);
+            await _roomService.JoinRoomAsync(roomId);
+            _roomRegistry.FindById(roomId)?.StartMatch(SamplePlayers.AnaId);
+            _callerSessions.ActAs(SamplePlayers.Ana);
+
+            DeleteAccountResult deletionResult = await _profileService.DeleteAccountAsync();
+
+            Assert.Equal(DeleteAccountResult.MatchInProgress, deletionResult);
+        }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_AsAGuest_ThrowsFaultException()
+        {
+            _callerSessions.Open(SamplePlayers.CaroGuest);
+
+            await Assert.ThrowsAsync<FaultException>(() => _profileService.DeleteAccountAsync());
         }
     }
 }

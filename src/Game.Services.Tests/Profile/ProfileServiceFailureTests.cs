@@ -39,5 +39,13 @@ namespace Game.Services.Tests
 
             Assert.Equal(UpdateProfileStatus.DatabaseUnavailable, updateResult.Status);
         }
+
+        [Fact]
+        public async Task Test_DeleteAccountAsync_WithTheDatabaseDown_ReturnsDatabaseUnavailable()
+        {
+            DeleteAccountResult deletionResult = await _profileService.DeleteAccountAsync();
+
+            Assert.Equal(DeleteAccountResult.DatabaseUnavailable, deletionResult);
+        }
     }
 }

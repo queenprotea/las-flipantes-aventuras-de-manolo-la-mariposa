@@ -43,10 +43,13 @@ src/Torres.Client/DoomLauncher.cs"
 # OperationContext de CoreWCF (solo existe dentro de una llamada real). También los
 # repositorios que solo trabajan con lo que la base en memoria de EF no soporta: la
 # vista del ranking y el guardado del estado de la partida con ExecuteUpdate.
+# Y las piezas de CoreWCF que solo el framework puede crear (ServiceErrorBehavior
+# necesita un EndpointDispatcher y ServiceMetadataAddress un ServiceOptions).
 SERVER_COVERAGE_EXCLUSIONS="src/Game.Server/Program.cs,src/Game.Server/Hosting/ServerHost.cs,\
 src/Game.Server/Hosting/ServerEndpoints.cs,src/Game.Server/Hosting/ServerStartup.cs,\
 src/Game.Server/Settings/HostSettings.cs,src/Game.Services/Session/CallerChannel.cs,\
-src/Game.Persistence/Repositories/RankingRepository.cs,src/Game.Persistence/Repositories/MatchStateRepository.cs"
+src/Game.Persistence/Repositories/RankingRepository.cs,src/Game.Persistence/Repositories/MatchStateRepository.cs,\
+src/Game.Server/Hosting/ServiceErrorBehavior.cs,src/Game.Server/Hosting/ServiceMetadataAddress.cs"
 
 case "$TARGET" in
   cliente)
