@@ -1,5 +1,3 @@
-using System;
-
 using log4net;
 
 using Microsoft.Extensions.Logging;
@@ -10,8 +8,6 @@ namespace Game.Server
     {
         public ILogger CreateLogger(string categoryName)
         {
-            ArgumentNullException.ThrowIfNull(categoryName);
-
             var categoryLogger = new Log4NetLogger(LogManager.GetLogger(typeof(Log4NetLoggerProvider).Assembly, categoryName));
 
             return categoryLogger;

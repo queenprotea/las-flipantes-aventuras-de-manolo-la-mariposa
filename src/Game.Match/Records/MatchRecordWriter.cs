@@ -19,15 +19,13 @@ namespace Game.Match
     {
         private const string FinishWrittenMessage = "Match {0} was recorded as {1}.";
         private const string FinishMissingMessage = "Match {0} is not in progress in the database; its result was not recorded.";
-        private const string FinishRetriedMessage = "The result of match {0} could not be written; it is tried again every {1} seconds, up to {2} attempts.";
-        private const string FinishAbandonedMessage = "The result of match {0} could not be written after {1} attempts; the match stays in progress in the database and the next start up records it as interrupted.";
+        private const string FinishRetriedMessage = "The result of match {0} could not be written; it is tried again every {1} seconds until the database answers or the server stops.";
         private const string FinishRejectedMessage = "The database rejected the result of match {0}; it is not tried again and the match stays in progress in the database.";
         private const string FinishNotWrittenMessage = "The result of match {0} could not be written before the server stopped; the match stays in progress in the database.";
         private const string CheckpointFailedMessage = "The state of match {0} could not be saved; after a server restart the match would go on from an older step. Further failures of this match are not logged until a state is saved again.";
         private const string CheckpointMatchMissingMessage = "Match {0} is not in the database; its state is not being saved. Further failures of this match are not logged until a state is saved again.";
         private const string CheckpointResumedMessage = "The state of match {0} is being saved again.";
         private const int FinishRetrySeconds = 5;
-        private const int MostFinishAttempts = 12;
         private const int FirstAttempt = 1;
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(MatchRecordWriter));
@@ -158,10 +156,6 @@ namespace Game.Match
             {
                 LogWriteFailure(FinishRejectedMessage, matchFinish.MatchId, failure);
             }
-            else if (attemptNumber >= MostFinishAttempts)
-            {
-                _log.Error(string.Format(CultureInfo.InvariantCulture, FinishAbandonedMessage, matchFinish.MatchId, MostFinishAttempts), failure);
-            }
             else
             {
                 RetryFinish(matchFinish, attemptNumber, failure);
@@ -172,7 +166,7 @@ namespace Game.Match
         {
             if (attemptNumber == FirstAttempt)
             {
-                _log.Warn(string.Format(CultureInfo.InvariantCulture, FinishRetriedMessage, matchFinish.MatchId, FinishRetrySeconds, MostFinishAttempts), failure);
+                _log.Warn(string.Format(CultureInfo.InvariantCulture, FinishRetriedMessage, matchFinish.MatchId, FinishRetrySeconds), failure);
             }
 
             Task finishRetry = RetryFinishLaterAsync(matchFinish, attemptNumber + 1);

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,8 +19,6 @@ namespace Game.Persistence
 
         public Task<bool> SaveAsync(MatchState savedState)
         {
-            ArgumentNullException.ThrowIfNull(savedState);
-
             Task<bool> saving = WriteStateAsync(savedState);
 
             return saving;

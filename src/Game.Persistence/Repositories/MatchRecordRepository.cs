@@ -40,8 +40,6 @@ namespace Game.Persistence
 
         public Task<int> CreateWithParticipantsAsync(int roomId, int playerCount, IReadOnlyList<MatchParticipant> seatedPlayers)
         {
-            ArgumentNullException.ThrowIfNull(seatedPlayers);
-
             Task<int> creation = CreateInProgressAsync(roomId, playerCount, seatedPlayers);
 
             return creation;
@@ -49,8 +47,6 @@ namespace Game.Persistence
 
         public Task<bool> FinishWithResultsAsync(MatchFinish matchFinish)
         {
-            ArgumentNullException.ThrowIfNull(matchFinish);
-
             Task<bool> finishing = WriteFinishAsync(matchFinish);
 
             return finishing;

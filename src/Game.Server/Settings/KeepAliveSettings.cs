@@ -17,8 +17,6 @@ namespace Game.Server
 
         public static KeepAliveSettings Read(IConfiguration configuration)
         {
-            ArgumentNullException.ThrowIfNull(configuration);
-
             KeepAliveSettings? settings = configuration.GetSection(SectionName).Get<KeepAliveSettings>();
             if ((settings is null) || (settings.PeriodSeconds <= 0) || (settings.MissesToDrop <= 0))
             {

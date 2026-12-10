@@ -6,9 +6,6 @@ namespace Game.Services
     {
         public KeepAliveTiming(TimeSpan period, int missesToDrop)
         {
-            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(period, TimeSpan.Zero);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(missesToDrop);
-
             Period = period;
             MissesToDrop = missesToDrop;
         }

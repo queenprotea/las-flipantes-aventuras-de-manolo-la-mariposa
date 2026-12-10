@@ -23,14 +23,11 @@ namespace Game.Services
 
         public ServiceErrorLogger(SessionRegistry sessionRegistry)
         {
-            ArgumentNullException.ThrowIfNull(sessionRegistry);
-
             _sessionRegistry = sessionRegistry;
         }
 
         public bool HandleError(Exception error)
         {
-            ArgumentNullException.ThrowIfNull(error);
             bool keepsSession = true;
 
             return keepsSession;
@@ -38,9 +35,6 @@ namespace Game.Services
 
         public void ProvideFault(Exception error, MessageVersion version, ref Message fault)
         {
-            ArgumentNullException.ThrowIfNull(error);
-            ArgumentNullException.ThrowIfNull(version);
-
             if (error is FaultException)
             {
                 return;

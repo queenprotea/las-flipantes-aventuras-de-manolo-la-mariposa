@@ -16,7 +16,7 @@ namespace Game.Server
     {
         private const string AvatarFolderFailedMessage = "The avatar folder could not be created; the server does not start.";
         private const string StartingBoardFailedMessage = "The starting board in the configuration is not valid; the server does not start.";
-        private const string StartupDatabaseFailedMessage = "The database could not be used while the server started; the server does not start.";
+        private const string StartupDatabaseFailedMessage = "The database could not be used while the server started or not available; the server does not start.";
         private const string StoredConfigurationFailedMessage = "The configuration stored in the database is not valid; the server does not start.";
 
         private static readonly ILog _log = LogManager.GetLogger(typeof(ServerStartup));

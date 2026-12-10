@@ -31,10 +31,6 @@ namespace Game.Persistence
 
         public async Task<PlayerCreation> CreateAsync(string username, string email, string passwordHash)
         {
-            ArgumentNullException.ThrowIfNull(username);
-            ArgumentNullException.ThrowIfNull(email);
-            ArgumentNullException.ThrowIfNull(passwordHash);
-
             await using TorresDbContext databaseContext = await _contextFactory.CreateDbContextAsync();
             var newPlayer = new Player
             {

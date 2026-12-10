@@ -18,7 +18,6 @@ namespace Game.Server
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull
         {
-            ArgumentNullException.ThrowIfNull(state);
             IDisposable? noScope = null;
 
             return noScope;
@@ -42,9 +41,6 @@ namespace Game.Server
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            ArgumentNullException.ThrowIfNull(state);
-            ArgumentNullException.ThrowIfNull(formatter);
-
             if (!IsEnabled(logLevel))
             {
                 return;

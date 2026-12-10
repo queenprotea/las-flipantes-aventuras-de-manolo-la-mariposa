@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 using CoreWCF.Channels;
@@ -20,21 +19,14 @@ namespace Game.Server
 
         public void AddBindingParameters(ServiceEndpoint endpoint, BindingParameterCollection bindingParameters)
         {
-            ArgumentNullException.ThrowIfNull(endpoint);
-            ArgumentNullException.ThrowIfNull(bindingParameters);
         }
 
         public void ApplyClientBehavior(ServiceEndpoint endpoint, ClientRuntime clientRuntime)
         {
-            ArgumentNullException.ThrowIfNull(endpoint);
-            ArgumentNullException.ThrowIfNull(clientRuntime);
         }
 
         public void ApplyDispatchBehavior(ServiceEndpoint endpoint, EndpointDispatcher endpointDispatcher)
         {
-            ArgumentNullException.ThrowIfNull(endpoint);
-            ArgumentNullException.ThrowIfNull(endpointDispatcher);
-
             ICollection<IErrorHandler> errorHandlers = endpointDispatcher.ChannelDispatcher.ErrorHandlers;
             if (!errorHandlers.Contains(_errorLogger))
             {
@@ -44,7 +36,6 @@ namespace Game.Server
 
         public void Validate(ServiceEndpoint endpoint)
         {
-            ArgumentNullException.ThrowIfNull(endpoint);
         }
     }
 }

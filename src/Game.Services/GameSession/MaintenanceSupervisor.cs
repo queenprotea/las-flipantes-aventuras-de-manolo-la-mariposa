@@ -23,8 +23,6 @@ namespace Game.Services
             ArgumentNullException.ThrowIfNull(roomService);
             ArgumentNullException.ThrowIfNull(avatarUploadRegistry);
             ArgumentNullException.ThrowIfNull(maintenanceTiming);
-            ArgumentNullException.ThrowIfNull(sessionRegistry);
-            ArgumentNullException.ThrowIfNull(keepAliveTiming);
 
             _roomService = roomService;
             _avatarUploadRegistry = avatarUploadRegistry;

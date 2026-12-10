@@ -15,8 +15,6 @@ namespace Game.Server
 
         internal void AddTo(ServiceOptions serviceOptions)
         {
-            ArgumentNullException.ThrowIfNull(serviceOptions);
-
             serviceOptions.BaseAddresses.Add(_metadataAddress);
         }
     }

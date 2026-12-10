@@ -47,8 +47,6 @@ namespace Game.Server
 
         public void ConfigureHost(WebApplicationBuilder builder)
         {
-            ArgumentNullException.ThrowIfNull(builder);
-
             SendFrameworkLogsToLog4Net(builder.Logging);
             builder.WebHost.UseNetTcp(_serverSettings.NetTcpPort);
             builder.Services.AddServiceModelServices();
@@ -61,8 +59,6 @@ namespace Game.Server
 
         public void Publish(WebApplication app)
         {
-            ArgumentNullException.ThrowIfNull(app);
-
             _errorBehavior = new ServiceErrorBehavior(new ServiceErrorLogger(app.Services.GetRequiredService<SessionRegistry>()));
             if (_serverSettings.PublishesServiceMetadata)
             {
